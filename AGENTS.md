@@ -38,6 +38,13 @@ Strtchy is a SvelteKit app for tracking stretching and recovery routines. It's b
 - Verified working: GET/POST/DELETE against `/api/routines` and `/api/movements` on that remote instance.
 - Note: no code reads the `FLORESTA_API_KEY` env var name; the key value itself is what's used.
 
+### Production Deploy & CI Monitoring
+
+- Pushing to `main` triggers `.github/workflows/docker-ghcr.yml` to build and push `ghcr.io/cazdlt/strtchy:latest` (public package).
+- Monitor builds locally with GitHub CLI: `gh run list --limit 3` or `gh run watch <run-id> --exit-status`.
+- Deploy/upgrade the GCP Always Free VM (`strtchy-free` in `zdlt-strtchy`, `us-east1-b`) via IAP SSH:
+  `gcloud compute ssh strtchy-free --project=zdlt-strtchy --zone=us-east1-b --tunnel-through-iap --command="cd ~/strtchy && git pull --ff-only && ./scripts/docker/deploy.sh"`
+
 ### Svelte 5 Runes
 
 - Use `$state()` for reactive state
@@ -92,6 +99,7 @@ scripts/
     seed.ts           # Seed data (37 movements, 6 built-in routines)
     run-migrations.ts # Canonical migration runner (production-safe)
   docker/
+    deploy.sh         # Production VM deploy (pull GHCR + migrate + healthcheck; --seed for init)
     start.sh          # Fresh Docker deploy (build + migrate + seed)
     upgrade.sh        # Docker upgrade (pull + rebuild + migrate)
   test/
