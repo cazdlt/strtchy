@@ -72,7 +72,7 @@ npm run dev
 | [`docs/status-and-roadmap.md`](docs/status-and-roadmap.md) | Current production status, launch checklist, prioritized backlog, and Phase 1–3 roadmap |
 | [`docs/architecture.md`](docs/architecture.md) | Directory layout, DB schema & migrations, auth/multi-tenancy, guest mode, practice player, 3D art, observability |
 | [`docs/deployment.md`](docs/deployment.md) | GCP VM infra, CI/CD (GHCR), remote ops (`scripts/gcp/remote.sh`), env vars, Litestream backups, Resend DNS |
-| [`docs/API.md`](docs/API.md) | REST API endpoints, auth, rate limits, and `/api/mcp` tools/resources/prompts |
-| [`design-system.md`](design-system.md) | "Zen Athletic 80s" visual direction, color tokens, typography, and component patterns |
+| [`docs/api.md`](docs/api.md) | REST API endpoints, auth, rate limits, and `/api/mcp` tools/resources/prompts |
+| [`docs/design-system.md`](docs/design-system.md) | "Zen Athletic 80s" visual direction, color tokens, typography, and component patterns |
 | [`AGENTS.md`](AGENTS.md) | Working rules, conventions, and quick pointers for AI coding agents |
 | [`spikes/3d-figures/FINDINGS.md`](spikes/3d-figures/FINDINGS.md) | 3D character sculpting, rigging, posing, and headless Playwright rendering pipeline |

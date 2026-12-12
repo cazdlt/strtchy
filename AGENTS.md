@@ -5,15 +5,15 @@ Concise operating rules and pointers for AI agents working in this repo. Detaile
 - **Status, backlog & roadmap**: [`docs/status-and-roadmap.md`](docs/status-and-roadmap.md)
 - **Architecture & implementation**: [`docs/architecture.md`](docs/architecture.md)
 - **Deployment & ops**: [`docs/deployment.md`](docs/deployment.md)
-- **REST API & MCP**: [`docs/API.md`](docs/API.md)
-- **Design system**: [`design-system.md`](design-system.md)
+- **REST API & MCP**: [`docs/api.md`](docs/api.md)
+- **Design system**: [`docs/design-system.md`](docs/design-system.md)
 
 ---
 
 ## Hard Rules
 
 - **NEVER start dev servers automatically** (`npm run dev`, `./scripts/dev.sh`, `vite dev`, `npx vite`). Assume the dev server is already running unless the user explicitly asks to start it.
-- **Always follow [`design-system.md`](design-system.md)** for any UI work. The visual direction is **"Zen Athletic 80s"** (Evening/Morning themes, geometric sharp corners, warm retro athletic palette — not generic dark purple/emerald gradients).
+- **Always follow [`docs/design-system.md`](docs/design-system.md)** for any UI work. The visual direction is **"Zen Athletic 80s"** (Evening/Morning themes, geometric sharp corners, warm retro athletic palette — not generic dark purple/emerald gradients).
 - **Use Svelte 5 runes**: `$state()`, `$derived()`, `$props()`, and `onclick` (never `$:` or `on:click`).
 - **Never run `npm run db:push` against production**: `db:push` is dev-only and can drop/recreate tables. Production changes must use tracked migrations (`npm run db:generate` → `npm run db:migrate`).
 

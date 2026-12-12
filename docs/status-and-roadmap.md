@@ -8,6 +8,17 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
 
 **State:** Live in production (Phase 1 — GCP Always Free VM) at `https://strtchy.kolibrika.com`.
 
+| Area | Status | Notes |
+| --- | --- | --- |
+| Core product (movements, routines, practice player) | Live | 37 built-in movements, 6 routines, bilateral & transient edits |
+| 3D art & voice cues | Live | Static 3D renders + normalized MP3 cues; video/live 3D in backlog |
+| Auth, multi-tenancy & guest mode | Live | BetterAuth v1, Resend password reset, guest auto-claim; email verification & Google OAuth pending |
+| REST API & MCP server | Live | `/api/*` + `/api/mcp` (16 tools, 3 resources, 1 prompt) |
+| Phase 1 infra & backups | Live | GCP `e2-micro`, GHCR CI/CD, Cloudflare Tunnel, Litestream B2 |
+| Observability & analytics | Shipped in code | Sentry + JSON logs + Umami; confirm live prod env vars & uptime monitor |
+| Monetization (freemium) | Planned | Hevy-style Free vs Pro tier |
+| Phase 2 (Postgres + Cloud Run) & Phase 3 (Capacitor) | Planned | Post-validation / pre-mobile store launch |
+
 ### Shipped & Working
 
 - **Core Product**
@@ -15,7 +26,7 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
   - Guided **Practice Player** (`PracticeSession.svelte.ts` + `PracticeTimer.svelte.ts`) supporting timed, rep-based, weighted, and resistance-band movements, bilateral left/right switching, configurable rests, transient pre-practice routine edits, screen Wake Lock, and session summaries.
   - **3D Movement Art & Routine Covers** rendered via the Thrixel/Three.js pipeline (`src/lib/art/`), plus broadcast-normalized MP3 **Voice Cues** with a profile toggle.
   - **PWA** via VitePWA (installable on mobile, offline asset caching).
-  - **Design System**: "Zen Athletic 80s" aesthetic with Evening (dark) and Morning (light) themes (`design-system.md`).
+  - **Design System**: "Zen Athletic 80s" aesthetic with Evening (dark) and Morning (light) themes ([`docs/design-system.md`](design-system.md)).
 - **Auth, Multi-Tenancy & Onboarding**
   - BetterAuth v1 email/password authentication with CSRF protection, secure production cookies, rate limiting (`src/hooks.server.ts`), and Resend-backed password reset emails.
   - Multi-tenant ownership isolation on all user queries and mutations; built-in seed records (`isCustom: false`) are protected from user modification.

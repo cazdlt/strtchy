@@ -1,6 +1,6 @@
 # Architecture & Implementation Details
 
-Technical reference for how **Strtchy** is structured and implemented. For visual design rules, see [`design-system.md`](../design-system.md). For REST/MCP contracts, see [`docs/API.md`](API.md). For infrastructure and deployment, see [`docs/deployment.md`](deployment.md).
+Technical reference for how **Strtchy** is structured and implemented. For visual design rules, see [`docs/design-system.md`](design-system.md). For REST/MCP contracts, see [`docs/api.md`](api.md). For infrastructure and deployment, see [`docs/deployment.md`](deployment.md).
 
 ---
 
