@@ -13,6 +13,7 @@ import { nanoid } from "nanoid";
 import { calculateRoutineDuration } from "$lib/utils/formatting";
 import { deleteRoutine, ForbiddenError } from "$lib/db/helpers/routines";
 import { getOrCreateGuestId } from "$lib/server/guest";
+import { logEvent } from "$lib/server/logger";
 
 // Helper to get previous workout stats for a movement
 async function getPreviousStats(
@@ -199,6 +200,14 @@ export const actions = {
       guestId,
       startedAt: now,
       notes,
+    });
+
+    logEvent("practice_started", {
+      requestId: locals.requestId,
+      routineId: params.id,
+      practiceId: practiceLogId,
+      isGuest: !locals.user,
+      isCustomRoutine: routine.isCustom,
     });
 
     redirect(302, `/practice/${practiceLogId}`);

@@ -16,7 +16,11 @@ The core multi-tenancy, authentication, onboarding, and container persistence bl
 - **CSRF & Secure Cookies**: BetterAuth (`src/lib/auth.ts`) enforces `disableCSRFCheck: false` and `useSecureCookies: process.env.NODE_ENV === "production"`.
 - **`BETTER_AUTH_SECRET` Runtime Check**: `src/lib/auth.ts` reads `process.env.BETTER_AUTH_SECRET` and throws an error on startup if missing in production (`NODE_ENV === "production"` and `!building`), keeping the dev fallback only for non-production environments.
 - **Persistent Uploads Volume**: `docker-compose.yml` mounts `./uploads:/app/static/uploads` alongside `./data:/app/data` so uploaded movement illustrations survive container restarts.
-- **Healthcheck Endpoint**: `GET /api/health` (`src/routes/api/health/+server.ts`) runs `SELECT 1` against SQLite via Drizzle and returns `200 { status: "ok", db: "connected", timestamp }` or `503` on failure.
+- **Healthcheck Endpoint**: `GET /api/health` (`src/routes/api/health/+server.ts`) runs `SELECT 1` against SQLite via Drizzle and returns `200 { status: "ok", db: "connected", dbLatencyMs, uptimeSeconds, memoryMb, timestamp }` or `503` on failure.
+- **Observability & Cookieless Analytics**:
+  - **Sentry (`@sentry/sveltekit`)**: Client (`src/hooks.client.ts`) and server (`src/hooks.server.ts`) error tracking and performance tracing with `sendDefaultPii: false`, configured at runtime via `PUBLIC_SENTRY_DSN` (plus optional `PUBLIC_SENTRY_ENVIRONMENT`, `PUBLIC_SENTRY_TRACES_SAMPLE_RATE`).
+  - **Structured JSON Server Logging**: `src/lib/server/logger.ts` and `src/hooks.server.ts` emit single-line JSON logs with `requestId` (`cf-ray` / `x-request-id`), HTTP method, route, status, `durationMs`, auth mode (`user`/`guest`/`anon`), and structured product events.
+  - **Umami Cookieless Analytics**: Conditionally loaded in `src/routes/+layout.svelte` via `PUBLIC_UMAMI_WEBSITE_ID` (and optional `PUBLIC_UMAMI_SRC`), with `src/lib/analytics.ts` tracking `practice_started`, `practice_completed`, `guest_claimed`, `signup`, and `routine_created`.
 
 ---
 
@@ -27,7 +31,7 @@ The core multi-tenancy, authentication, onboarding, and container persistence bl
 - **Memory Headroom**: `2 GB` swapfile (`vm.swappiness=10`) configured on boot. No Dokploy or in-VM `docker build` so RAM stays free for the runtime containers.
 - **CI/CD Container Builds**: [`.github/workflows/docker-ghcr.yml`](../.github/workflows/docker-ghcr.yml) builds the production Docker image on GitHub Actions and pushes `ghcr.io/cazdlt/strtchy:latest` to GHCR (without committing any build artifacts to Git). The VM runs [`scripts/docker/deploy.sh`](../scripts/docker/deploy.sh) (pull, restart, migrate, healthcheck — never `docker build`).
 - **Ingress & TLS**: **Cloudflare Tunnel** (`cloudflared` sidecar via `--profile tunnel`) connects outbound to Cloudflare and routes `https://yourdomain.com` → `http://strtchy:4173`. Zero public inbound ports (`80`, `443`, `3000`) are opened, and ephemeral IP changes never break DNS.
-- **Provisioning**: Reproducible one-shot script at [`scripts/gcp/provision-vm.sh`](../scripts/gcp/provision-vm.sh).
+- **Provisioning & Remote Ops**: Reproducible one-shot VM setup at [`scripts/gcp/provision-vm.sh`](../scripts/gcp/provision-vm.sh), and day-to-day remote management over IAP SSH at [`scripts/gcp/remote.sh`](../scripts/gcp/remote.sh) (`deploy`, `restart`, `env list|set|unset`, `status`, `logs`, `ssh`). For optimal IAP tunnel upload throughput on macOS, `remote.sh` sets `CLOUDSDK_PYTHON_SITEPACKAGES=1` (pair with `brew install numpy`).
 
 ### Secrets Management (`.env.production`)
 
@@ -39,7 +43,7 @@ The core multi-tenancy, authentication, onboarding, and container persistence bl
 - [ ] **Zero Public Inbound Ports**: `strtchy` binds to `127.0.0.1:4173`; all public traffic enters via Cloudflare Tunnel (`cloudflared`).
 - [ ] **SSH via IAP Only**: GCP firewall + UFW restrict port `22` to Google Cloud IAP (`35.235.240.0/20`) — not open to `0.0.0.0/0`.
 - [ ] **Automatic OS Patching**: `unattended-upgrades` enabled automatically by `provision-vm.sh`.
-- [ ] **Secrets**: Store `.env.production` on the VM with `chmod 600` (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `TUNNEL_TOKEN`, `LITESTREAM_B2_*`), never committed to git.
+- [ ] **Secrets**: Store `.env.production` on the VM with `chmod 600` (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `TUNNEL_TOKEN`, `LITESTREAM_B2_*`), never committed to git.
 
 ---
 
@@ -59,16 +63,29 @@ Strtchy uses SQLite (`better-sqlite3` in WAL mode) stored at `/app/data/prod/loc
 
 ---
 
+## Transactional Email (Resend + Cloudflare DNS)
+
+Password reset emails are sent via **Resend** in `src/lib/auth.ts` (`sendResetPassword`). If `RESEND_API_KEY` is unset, reset links are logged to stdout as JSON.
+
+- **Environment variables** (`.env` / `.env.production`):
+  - `RESEND_API_KEY`: Resend API key (`re_...`).
+  - `RESEND_FROM_EMAIL`: Sender address (defaults to `Strtchy <strtchy@kolibrika.com>`).
+  - `BETTER_AUTH_URL`: Must match the public URL (`https://strtchy.zamoradelatorre.com`) so reset links resolve correctly.
+- **Cloudflare (Free Plan) + Resend setup**:
+  1. **Verify `kolibrika.com` in Resend**: Add the **DKIM** (`TXT`) and **SPF** (`TXT` + `MX` on Resend's bounce subdomain, e.g. `send.kolibrika.com`) records in Cloudflare DNS with proxy disabled (`DNS only`).
+  2. **DMARC (recommended)**: Add a `_dmarc.kolibrika.com` `TXT` record (e.g. `v=DMARC1; p=none;`) to improve deliverability to Gmail/Outlook.
+  3. **Inbound replies (optional)**: Sending via Resend does not require a mailbox. If you want to receive replies sent to `strtchy@kolibrika.com`, enable **Cloudflare Email Routing** (free) and forward `strtchy@kolibrika.com` to your personal inbox—its root `MX` records do not conflict with Resend's `send` subdomain.
+
+---
+
 ## Immediate Post-Launch Roadmap
 
 Ordered by priority after initial production launch:
 
-1. **Brevo Transactional Email + Google OAuth**
-   - Migrate password reset and email verification transport in `src/lib/auth.ts` to **Brevo** (`BREVO_API_KEY`, `BREVO_FROM_EMAIL`).
+1. **Email Verification + Google OAuth**
+   - Add `sendVerificationEmail` via Resend and enable `requireEmailVerification` in `src/lib/auth.ts` (password reset via Resend is already implemented).
    - Add **Google OAuth** provider in BetterAuth for frictionless sign-up/login.
-2. **Cookieless Analytics + Observability**
-   - Add privacy-friendly, cookieless analytics (**Plausible** or **Umami**).
-   - Integrate **Sentry** (or GlitchTip) and structured server logging for runtime error tracking and latency visibility.
+2. **Cookieless Analytics + Observability** *(Implemented in codebase — set `PUBLIC_SENTRY_DSN` and `PUBLIC_UMAMI_WEBSITE_ID` in `.env.production` to activate in production)*.
 3. **Hevy-Style Freemium Monetization**
    - Keep core stretching routines, practice player, and basic tracking free.
    - Introduce a Pro tier for unlimited custom routines/movements, full history/analytics, and API/MCP access.

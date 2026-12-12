@@ -26,7 +26,7 @@ export const auth = betterAuth({
       const resendApiKey = process.env.RESEND_API_KEY;
       if (resendApiKey) {
         const fromEmail =
-          process.env.RESEND_FROM_EMAIL || "Strtchy <noreply@strtchy.app>";
+          process.env.RESEND_FROM_EMAIL || "Strtchy <strtchy@kolibrika.com>";
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {

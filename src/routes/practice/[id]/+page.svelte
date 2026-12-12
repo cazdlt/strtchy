@@ -6,6 +6,7 @@
 	import { PracticeSession } from '$lib/composables/PracticeSession.svelte';
 	import { formatTime } from '$lib/utils/formatting';
 	import { createAudioController } from '$lib/utils/audio';
+	import { trackEvent } from '$lib/analytics';
 	import type { InferSelectModel } from 'drizzle-orm';
 	import type { routineMovements, movements, practiceData } from '$lib/db/schema';
 
@@ -218,6 +219,11 @@
 		});
 
 		if (response.ok) {
+			trackEvent('practice_completed', {
+				routineId: data.practice.routineId,
+				durationSec: serverData.duration,
+				isGuest: data.isGuest,
+			});
 			session.clearStorage();
 			goto(`/practice/${data.practice.id}/summary`);
 		} else {

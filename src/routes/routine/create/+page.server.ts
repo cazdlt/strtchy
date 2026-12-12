@@ -9,6 +9,7 @@ import {
 } from "$lib/validation/schemas/routine";
 import type { PageServerLoad, Actions } from "./$types";
 import type { RoutineMovementConfig } from "$lib/validation/schemas/routine";
+import { logEvent } from "$lib/server/logger";
 
 // Transform flat frontend structure to nested backend structure
 function transformMovementsData(rawData: unknown[]): RoutineMovementConfig[] {
@@ -239,6 +240,12 @@ export const actions: Actions = {
 
     try {
       const routineId = await createRoutine(parsed.data, locals.user.id);
+      logEvent("routine_created", {
+        requestId: locals.requestId,
+        userId: locals.user.id,
+        routineId,
+        movementCount: parsed.data.movementsData.length,
+      });
       throw redirect(303, `/routine/${routineId}`);
     } catch (error) {
       if (error && typeof error === "object" && "status" in error) {

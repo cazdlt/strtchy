@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageHeader from '../../components/ui/PageHeader.svelte';
+	import { trackEvent } from '$lib/analytics';
 	import { ArrowRight, UserCirclePlus, Key, Copy, Check } from 'phosphor-svelte';
 	
 	let { form } = $props();
@@ -7,6 +8,19 @@
 	let email = $state('');
 	let password = $state('');
 	let copied = $state(false);
+	let trackedSignup = $state(false);
+
+	$effect(() => {
+		if (form?.success && !trackedSignup) {
+			trackedSignup = true;
+			trackEvent('signup', {
+				claimedGuestPractices: Boolean(form.claimedGuestPractices),
+			});
+			if (form.claimedGuestPractices) {
+				trackEvent('guest_claimed');
+			}
+		}
+	});
 
 	function copyApiKey() {
 		if (form?.apiKey) {

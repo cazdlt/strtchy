@@ -1,3 +1,4 @@
+import { sentrySvelteKit } from "@sentry/sveltekit/vite";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
@@ -5,6 +6,12 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   plugins: [
+    sentrySvelteKit({
+      autoUploadSourceMaps: Boolean(process.env.SENTRY_AUTH_TOKEN),
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+    }),
     tailwindcss(),
     sveltekit(),
     VitePWA({

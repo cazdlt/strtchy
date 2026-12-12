@@ -6,9 +6,10 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "./$types";
 import { generateApiKey } from "$lib/api/apiKey";
 import { claimGuestPractices } from "$lib/server/guest";
+import { logEvent, logger } from "$lib/server/logger";
 
 export const actions = {
-  default: async ({ request, cookies }: RequestEvent) => {
+  default: async ({ request, cookies, locals }: RequestEvent) => {
     const formData = await request.formData();
     const username = formData.get("username");
     const email = formData.get("email");
@@ -57,6 +58,7 @@ export const actions = {
         userId = userData?.id;
       }
 
+      let claimedCount = 0;
       if (userId) {
         await db
           .update(user)
@@ -67,18 +69,24 @@ export const actions = {
           })
           .where(eq(user.id, userId));
 
-        await claimGuestPractices(cookies, userId);
+        claimedCount = await claimGuestPractices(cookies, userId);
+        logEvent("signup", {
+          requestId: locals.requestId,
+          userId,
+          claimedGuestPractices: claimedCount,
+        });
       }
 
       return {
         success: true,
         apiKey: plaintext,
+        claimedGuestPractices: claimedCount > 0,
       };
     } catch (e: any) {
       if (e && typeof e === "object" && "location" in e) {
         throw e;
       }
-      console.error("Registration error:", e);
+      logger.error("registration_error", e, { requestId: locals.requestId });
       const message = e?.message || "Registration failed";
       return fail(400, { error: message });
     }

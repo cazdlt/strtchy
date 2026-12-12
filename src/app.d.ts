@@ -7,6 +7,7 @@ declare global {
     interface Locals {
       user: any | null;
       session: any | null;
+      requestId: string;
     }
     // interface PageData {}
     // interface PageState {}

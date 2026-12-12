@@ -1,8 +1,31 @@
+import * as Sentry from "@sentry/sveltekit";
+import { sequence } from "@sveltejs/kit/hooks";
+import { env as publicEnv } from "$env/dynamic/public";
 import { auth } from "$lib/auth";
 import { checkRateLimit } from "$lib/server/rate-limit";
+import { getGuestId } from "$lib/server/guest";
+import { logger } from "$lib/server/logger";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { building } from "$app/environment";
-import { redirect, type Handle } from "@sveltejs/kit";
+import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
+
+const sentryDsn = publicEnv.PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN;
+
+if (!building && sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    environment:
+      publicEnv.PUBLIC_SENTRY_ENVIRONMENT ||
+      process.env.SENTRY_ENVIRONMENT ||
+      process.env.NODE_ENV ||
+      "development",
+    tracesSampleRate: Number(
+      publicEnv.PUBLIC_SENTRY_TRACES_SAMPLE_RATE ||
+        process.env.SENTRY_TRACES_SAMPLE_RATE ||
+        "0.1",
+    ),
+  });
+}
 
 const AUTH_RATE_LIMIT = 15;
 const API_RATE_LIMIT = 60;
@@ -16,6 +39,25 @@ const PROTECTED_ROUTE_PATTERNS = [
   /^\/practices(\/.*)?$/,
   /^\/profile(\/.*)?$/,
 ];
+
+const NOISY_ASSET_PREFIXES = [
+  "/_app/",
+  "/assets/",
+  "/audio/",
+  "/uploads/",
+  "/favicon",
+  "/icon-",
+  "/apple-touch-icon",
+  "/maskable-",
+  "/sw.js",
+  "/workbox-",
+  "/manifest.webmanifest",
+  "/registerSW.js",
+];
+
+function isNoisyAsset(pathname: string): boolean {
+  return NOISY_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
 
 function getClientIp(event: Parameters<Handle>[0]["event"]): string {
   try {
@@ -32,7 +74,56 @@ function isProtectedRoute(pathname: string): boolean {
   return PROTECTED_ROUTE_PATTERNS.some((pattern) => pattern.test(pathname));
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
+const requestObservabilityHandle: Handle = async ({ event, resolve }) => {
+  const requestId =
+    event.request.headers.get("cf-ray") ||
+    event.request.headers.get("x-request-id") ||
+    crypto.randomUUID().slice(0, 8);
+  event.locals.requestId = requestId;
+
+  Sentry.setTag("requestId", requestId);
+
+  const start = performance.now();
+  const response = await resolve(event);
+  const durationMs = Math.round(performance.now() - start);
+  const { pathname } = event.url;
+
+  if (!isNoisyAsset(pathname) || response.status >= 400) {
+    const authMode = event.locals.user
+      ? "user"
+      : getGuestId(event.cookies)
+        ? "guest"
+        : "anon";
+
+    const meta = {
+      requestId,
+      method: event.request.method,
+      path: pathname,
+      routeId: event.route.id,
+      status: response.status,
+      durationMs,
+      auth: authMode,
+    };
+
+    if (response.status >= 500) {
+      logger.error("http_request", undefined, meta);
+    } else if (response.status >= 400) {
+      logger.warn("http_request", meta);
+    } else {
+      logger.info("http_request", meta);
+    }
+  }
+
+  try {
+    response.headers.set("x-request-id", requestId);
+  } catch {
+    // Immutable response headers (e.g. certain redirects/static responses)
+  }
+
+  return response;
+};
+
+const appHandle: Handle = async ({ event, resolve }) => {
   const { pathname } = event.url;
   const method = event.request.method;
   const ip = getClientIp(event);
@@ -52,6 +143,11 @@ export const handle: Handle = async ({ event, resolve }) => {
       RATE_WINDOW_MS,
     );
     if (!result.allowed) {
+      logger.warn("rate_limit_exceeded", {
+        requestId: event.locals.requestId,
+        scope: "auth",
+        path: pathname,
+      });
       return new Response(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
         {
@@ -66,6 +162,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   } else if (pathname.startsWith("/api/")) {
     const result = checkRateLimit(`api:${ip}`, API_RATE_LIMIT, RATE_WINDOW_MS);
     if (!result.allowed) {
+      logger.warn("rate_limit_exceeded", {
+        requestId: event.locals.requestId,
+        scope: "api",
+        path: pathname,
+      });
       return new Response(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
         {
@@ -88,9 +189,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   if (sessionResult) {
     event.locals.session = sessionResult.session;
     event.locals.user = sessionResult.user;
+    Sentry.setUser({ id: sessionResult.user.id });
   } else {
     event.locals.session = null;
     event.locals.user = null;
+    Sentry.setUser(null);
   }
 
   if (!event.locals.user && isProtectedRoute(pathname)) {
@@ -100,3 +203,40 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   return svelteKitHandler({ event, resolve, auth, building });
 };
+
+export const handle = sequence(
+  Sentry.sentryHandle(),
+  requestObservabilityHandle,
+  appHandle,
+);
+
+const baseHandleError: HandleServerError = ({
+  error,
+  event,
+  status,
+  message,
+}) => {
+  const requestId = event.locals.requestId;
+  if (status >= 500) {
+    logger.error("unhandled_server_error", error, {
+      requestId,
+      method: event.request.method,
+      path: event.url.pathname,
+      status,
+    });
+  } else if (status !== 404) {
+    logger.warn("server_error_response", {
+      requestId,
+      method: event.request.method,
+      path: event.url.pathname,
+      status,
+      message,
+    });
+  }
+
+  return {
+    message: status === 404 ? "Not found" : "An unexpected error occurred",
+  };
+};
+
+export const handleError = Sentry.handleErrorWithSentry(baseHandleError);

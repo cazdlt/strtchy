@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "$lib/db";
 import { practiceLogs } from "$lib/db/schema";
+import { logEvent } from "$lib/server/logger";
 
 export const GUEST_COOKIE_NAME = "strtchy_guest_id";
 
@@ -62,19 +63,26 @@ export function canAccessPractice(
 export async function claimGuestPractices(
   cookies: Cookies,
   userId: string,
-): Promise<void> {
+): Promise<number> {
   const guestId = getGuestId(cookies);
   if (!guestId) {
-    return;
+    return 0;
   }
 
-  await db
+  const claimed = await db
     .update(practiceLogs)
     .set({
       userId,
       guestId: null,
     })
-    .where(and(eq(practiceLogs.guestId, guestId), isNull(practiceLogs.userId)));
+    .where(and(eq(practiceLogs.guestId, guestId), isNull(practiceLogs.userId)))
+    .returning({ id: practiceLogs.id });
 
   cookies.delete(GUEST_COOKIE_NAME, { path: "/" });
+
+  if (claimed.length > 0) {
+    logEvent("guest_claimed", { userId, claimedCount: claimed.length });
+  }
+
+  return claimed.length;
 }

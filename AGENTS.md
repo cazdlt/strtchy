@@ -42,8 +42,11 @@ Strtchy is a SvelteKit app for tracking stretching and recovery routines. It's b
 
 - Pushing to `main` triggers `.github/workflows/docker-ghcr.yml` to build and push `ghcr.io/cazdlt/strtchy:latest` (public package).
 - Monitor builds locally with GitHub CLI: `gh run list --limit 3` or `gh run watch <run-id> --exit-status`.
-- Deploy/upgrade the GCP Always Free VM (`strtchy-free` in `zdlt-strtchy`, `us-east1-b`) via IAP SSH:
-  `gcloud compute ssh strtchy-free --project=zdlt-strtchy --zone=us-east1-b --tunnel-through-iap --command="cd ~/strtchy && git pull --ff-only && ./scripts/docker/deploy.sh"`
+- Manage and deploy the GCP Always Free VM (`strtchy-free` in `zdlt-strtchy`, `us-east1-b`) via IAP SSH using `./scripts/gcp/remote.sh`:
+  - `./scripts/gcp/remote.sh deploy` — `git pull --ff-only && ./scripts/docker/deploy.sh`
+  - `./scripts/gcp/remote.sh restart` — recreate `strtchy` container (preserves active profiles) + healthcheck
+  - `./scripts/gcp/remote.sh env {list|set KEY=VALUE...|unset KEY...}` — manage `.env.production`
+  - `./scripts/gcp/remote.sh {status|logs|ssh}` — inspect containers/health, tail logs, or open IAP SSH
 
 ### Svelte 5 Runes
 
@@ -102,6 +105,9 @@ scripts/
     deploy.sh         # Production VM deploy (pull GHCR + migrate + healthcheck; --seed for init)
     start.sh          # Fresh Docker deploy (build + migrate + seed)
     upgrade.sh        # Docker upgrade (pull + rebuild + migrate)
+  gcp/
+    provision-vm.sh   # Provision $0/mo GCP Always Free e2-micro VM + IAP firewall
+    remote.sh         # Remote VM management over IAP SSH (deploy, restart, env, status, logs, ssh)
   test/
     api.sh            # API endpoint tests (requires running server + API key)
 ```

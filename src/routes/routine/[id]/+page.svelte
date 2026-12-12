@@ -4,6 +4,7 @@
 	import { enhance } from '$app/forms';
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import GuestBanner from '$lib/components/GuestBanner.svelte';
+	import { trackEvent } from '$lib/analytics';
 	import { goto } from '$app/navigation';
 	import { nanoid } from 'nanoid';
 	import {
@@ -658,7 +659,16 @@
 	<!-- Fixed bottom Start Practice button -->
 	<div class="fixed bottom-0 left-0 right-0 p-6 bg-base/95 border-t-2 border-accent-track backdrop-blur-sm z-30">
 		<div class="max-w-4xl mx-auto px-6 sm:px-8 lg:px-12">
-			<form method="POST" action="?/startPractice" use:enhance>
+			<form
+				method="POST"
+				action="?/startPractice"
+				use:enhance={() => {
+					trackEvent('practice_started', {
+						routineId: data.routine.id,
+						isCustom: hasChanges,
+					});
+				}}
+			>
 				{#if hasChanges}
 					<input type="hidden" name="customMovements" value={JSON.stringify(getSerializedSnapshots())} />
 				{/if}

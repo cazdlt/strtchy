@@ -53,7 +53,7 @@
 
 			<section class="space-y-2 pb-6 border-b border-accent-track">
 				<h2 class="font-display text-2xl text-text-primary tracking-wider">
-					03. STRICTLY NECESSARY COOKIES ONLY
+					03. STRICTLY NECESSARY COOKIES &amp; COOKIELESS ANALYTICS
 				</h2>
 				<p class="font-body text-sm sm:text-base text-text-secondary leading-relaxed">
 					Strtchy uses only strictly necessary, first-party cookies required for core functionality:
@@ -61,6 +61,11 @@
 					when you practice without an account so your session can be saved if you choose to
 					register. We do <strong class="text-text-primary">not</strong> use third-party advertising
 					cookies, cross-site trackers, or invasive behavioral tracking.
+				</p>
+				<p class="font-body text-sm sm:text-base text-text-secondary leading-relaxed">
+					To measure aggregate usage and diagnose crashes, we use privacy-friendly, cookieless
+					analytics (Umami) and error monitoring (Sentry) configured without personally
+					identifiable information.
 				</p>
 			</section>
 

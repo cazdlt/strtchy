@@ -12,6 +12,7 @@ import { fail, redirect, error } from "@sveltejs/kit";
 import type { PageServerLoad, RequestEvent } from "./$types";
 import { nanoid } from "nanoid";
 import { canAccessPractice } from "$lib/server/guest";
+import { logEvent } from "$lib/server/logger";
 
 export const load: PageServerLoad = async ({
   params,
@@ -189,6 +190,14 @@ export const actions = {
         );
       }
     }
+
+    logEvent("practice_completed", {
+      requestId: locals.requestId,
+      practiceId: params.id,
+      routineId: practice.routineId,
+      durationSec: duration,
+      isGuest: !locals.user,
+    });
 
     redirect(302, `/practice/${params.id}/summary`);
   },
