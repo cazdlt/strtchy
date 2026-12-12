@@ -36,5 +36,10 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/strtchy:latest
             ghcr.io/${{ github.repository_owner }}/strtchy:${{ github.sha }}
+          build-args: |
+            SENTRY_ORG=${{ vars.SENTRY_ORG || 'kolibrika' }}
+            SENTRY_PROJECT=${{ vars.SENTRY_PROJECT || 'strtchy' }}
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

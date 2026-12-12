@@ -15,8 +15,18 @@ RUN npm ci && npm rebuild better-sqlite3
 # Copy source code
 COPY . .
 
-# Build the application
-RUN npm run build
+# Optional Sentry source map upload during CI build
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+ENV SENTRY_ORG=${SENTRY_ORG}
+ENV SENTRY_PROJECT=${SENTRY_PROJECT}
+
+# Build the application (mount SENTRY_AUTH_TOKEN as secret if provided so it never persists in image layers)
+RUN --mount=type=secret,id=sentry_auth_token \
+  if [ -s /run/secrets/sentry_auth_token ]; then \
+    export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; \
+  fi && \
+  npm run build
 
 # ---------------------------------------------------
 # Stage 2: Production

@@ -10,6 +10,9 @@ if (dsn) {
       env.PUBLIC_SENTRY_ENVIRONMENT ||
       (import.meta.env.PROD ? "production" : "development"),
     tracesSampleRate: Number(env.PUBLIC_SENTRY_TRACES_SAMPLE_RATE || "0.1"),
+    replaysSessionSampleRate: 0,
+    replaysOnErrorSampleRate: 1.0,
+    integrations: [Sentry.replayIntegration()],
   });
 }
 
