@@ -1,118 +1,78 @@
 # Strtchy
 
-A stretching and recovery routine tracker inspired by Hevy. Create custom movements, build routines, and track your practice sessions.
+A stretching and recovery routine tracker inspired by Hevy. Build custom movements and routines, run guided practices with timers, 3D visuals, and voice cues, and track recovery history across web, REST API, and MCP.
+
+**Production:** [https://strtchy.kolibrika.com](https://strtchy.kolibrika.com)
+
+---
 
 ## Features
 
-- Create custom stretching and recovery movements
-- Build personalized routines with movements, ordering, targets, and sets
-- Practice player with:
-  - Timed and rep-based exercises
-  - Bilateral exercise handling (left/right side completion)
-  - Rest periods between exercises and sets
-  - Initial "Get Ready" rest at practice start
-  - Audio cues and visual feedback
-- Track practice history and session summaries
-- User accounts for personalized content
-- PWA support for offline use
+- **Movement & Routine Library**: 37 built-in movements and 6 built-in routines out of the box, plus custom movements and routines per user.
+- **Guided Practice Player**:
+  - Timed, rep-based, weighted, and resistance-band exercises
+  - Bilateral left/right side tracking with configurable switch timers
+  - Configurable rest periods (Get Ready, between sets, between movements)
+  - Transient pre-practice routine edits without overwriting saved routines
+  - Broadcast-normalized MP3 voice cues, audio tones, and Screen Wake Lock
+- **3D Movement Art & Routine Covers**: Custom 3D renders with Evening (dark) and Morning (light) "Zen Athletic 80s" themes.
+- **Guest Mode + Account Claim**: Try built-in routines immediately without an account; guest practices automatically transfer when you sign up or log in.
+- **REST API & MCP Server**: Bearer-key REST API (`/api/*`) and Streamable HTTP MCP server (`/api/mcp`) for AI assistants.
+- **PWA**: Installable on mobile with offline asset support.
+
+---
 
 ## Tech Stack
 
-- SvelteKit (Svelte 5 with runes)
-- SQLite + Drizzle ORM
-- Tailwind CSS v4
-- BetterAuth v1 for authentication
-- Vite PWA
+- **Frontend / SSR**: SvelteKit 2 + Svelte 5 (runes), Tailwind CSS v4, Phosphor Icons, VitePWA
+- **Data**: SQLite (`better-sqlite3`, WAL mode) + Drizzle ORM
+- **Auth & Email**: BetterAuth v1 + Resend (password resets)
+- **Ops & Observability**: Docker Compose, GHCR, GCP Always Free VM, Cloudflare Tunnel, Litestream (Backblaze B2), Sentry, Umami
+
+---
 
 ## Quick Start
 
-### Development
+### Local Development
 
 ```bash
 # 1. Install dependencies
 npm install
 
-# 2. Copy .env and set DATABASE_URL
+# 2. Configure environment
 cp .env.example .env
 
-# 3. Initialize database (run migrations + seed data)
+# 3. Initialize SQLite database (schema + 37 movements + 6 routines)
 npm run db:setup
 
 # 4. Start dev server
 npm run dev
 ```
 
-### Production (Docker)
+### Common Commands
 
-```bash
-# 1. Set up .env.production
-cp .env.example .env.production
-# Edit .env.production with production values
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local Vite dev server |
+| `npm run check` | Run `svelte-check` TypeScript and Svelte checks |
+| `npm run build` | Production build (`@sveltejs/adapter-node`) |
+| `npm run db:setup` | Push schema and seed dev database (`./data/dev/local.db`) |
+| `npm run db:reset` | Wipe dev database and re-run setup |
+| `npm run db:backup` | Export SQLite snapshot to `./backups/` |
+| `npm run db:migrate` | Run pending tracked SQL migrations (production-safe) |
+| `npm run db:generate` | Generate a new Drizzle migration from `src/lib/db/schema.ts` |
+| `npm run db:push` | Sync schema directly in dev (never use in production) |
 
-# 2. Deploy
-./scripts/docker/start.sh
-```
+---
 
-### Production (Node.js)
+## Documentation Map
 
-```bash
-npm run build              # Build the application
-DATABASE_URL=./data/prod/local.db npm run db:migrate  # Apply migrations
-DATABASE_URL=./data/prod/local.db npm run db:setup   # Seed if fresh
-npm run preview            # Start production preview server
-```
-
-## Database Structure
-
-The app uses separate databases for different environments:
-
-- **Development**: `./data/dev/local.db`
-- **Production**: `./data/prod/local.db`
-
-Both databases are automatically initialized with seed data on first run (27 movements, 3 built-in routines).
-
-## Database Operations
-
-All commands read `DATABASE_URL` from `.env`:
-
-| Command | Description |
-|---------|-------------|
-| `npm run db:setup` | Reset + push schema + seed data (use for fresh dev DBs) |
-| `npm run db:reset` | Delete database and re-run setup |
-| `npm run db:backup` | Export database to `./backups/<timestamp>.sql` |
-| `npm run db:migrate` | **Run pending migrations** (safe, idempotent, tracks state) |
-| `npm run db:generate` | Generate a new migration from current schema diff |
-| `npm run db:push` | ⚠️ Directly push schema (dev only, **not for prod**) |
-
-### Migration System (Production Safe)
-
-The project uses Drizzle migrations with a custom runner that handles edge cases:
-
-- **Migrations live in**: `drizzle/*.sql`
-- **Journal tracked in**: `drizzle/meta/_journal.json`
-- **Applied state stored in DB table**: `__drizzle_migrations`
-
-**Typical schema change workflow:**
-
-```bash
-# 1. Edit src/lib/db/schema.ts
-# 2. Generate migration from schema diff
-npm run db:generate       # Creates drizzle/000X_*.sql + snapshot + journal entry
-
-# 3. Test locally
-npm run db:migrate        # Applies pending migrations safely
-
-# 4. Deploy to production
-#    Run npm run db:migrate on the production environment
-```
-
-**Why not `db:push` for production?**
-`db:push` syncs schema directly and drops/recreates tables. It does **not** migrate data. Use `db:migrate` on production, which runs SQL migrations that can transform existing data (like the `practice_data` column rename + data backfill in `0001_update_practice_data.sql`).
-
-## Usage
-
-- Browse built-in movements and routines as a guest
-- Create an account to save custom movements and routines
-- Build routines with movement ordering, targets, and sets
-- Run practices with guided timers and audio cues
-- View practice history and session summaries
+| Document | Contents |
+| --- | --- |
+| [`docs/status-and-roadmap.md`](docs/status-and-roadmap.md) | Current production status, launch checklist, prioritized backlog, and Phase 1–3 roadmap |
+| [`docs/architecture.md`](docs/architecture.md) | Directory layout, DB schema & migrations, auth/multi-tenancy, guest mode, practice player, 3D art, observability |
+| [`docs/deployment.md`](docs/deployment.md) | GCP VM infra, CI/CD (GHCR), remote ops (`scripts/gcp/remote.sh`), env vars, Litestream backups, Resend DNS |
+| [`docs/API.md`](docs/API.md) | REST API endpoints, auth, rate limits, and `/api/mcp` tools/resources/prompts |
+| [`design-system.md`](design-system.md) | "Zen Athletic 80s" visual direction, color tokens, typography, and component patterns |
+| [`AGENTS.md`](AGENTS.md) | Working rules, conventions, and quick pointers for AI coding agents |
+| [`spikes/3d-figures/FINDINGS.md`](spikes/3d-figures/FINDINGS.md) | 3D character sculpting, rigging, posing, and headless Playwright rendering pipeline |

@@ -1,178 +1,116 @@
-# Strtchy REST API
+# Strtchy REST API & MCP Reference
 
-A comprehensive REST API for managing movements, routines, and practice sessions in the Strtchy stretching app.
+HTTP API and Model Context Protocol (MCP) reference for managing movements, routines, and practice sessions in **Strtchy**.
 
-## Base URL
+## Base URLs
 
+```text
+http://localhost:5173             # Local development
+https://strtchy.kolibrika.com     # Production
 ```
-http://localhost:5173  # Development
-https://your-domain.com  # Production
-```
+
+---
 
 ## Authentication
 
-All write operations (POST, PATCH, DELETE) require an API key in the `Authorization` header:
+All resource endpoints (`/api/movements`, `/api/routines`, `/api/practices`) require authentication via either:
 
-```http
-Authorization: Bearer <api_key>
-```
+1. **API Key** (recommended for scripts, integrations, and MCP clients):
+   ```http
+   Authorization: Bearer strtchy_<32_chars>
+   ```
+2. **Browser Session Cookie** (used automatically by the web app).
 
-### Getting an API Key
+### Managing API Keys
 
-API keys are managed through the web interface at `/settings/api`. Each user can have one API key at a time.
+Generate or rotate your API key in the web app at **`/profile`** (one active key per user). Keys use the `strtchy_` prefix and are shown once upon creation.
 
-**Key Format:**
+### Ownership & Multi-Tenancy
 
-- Prefix: `strtchy_`
-- Length: 32 characters after prefix
-- Example: `strtchy_a1b2c3d4e5f6...`
+- `GET` endpoints return built-in seed data (`isCustom: false`) plus records owned by the authenticated user.
+- `PATCH` and `DELETE` endpoints verify ownership and return `403 Forbidden` if you attempt to modify built-in records or another user's data.
 
-**Important:** The API key is only shown once when generated. Store it securely.
+### Rate Limits
 
-### Authentication Endpoints
+Enforced in `src/hooks.server.ts`:
+- Auth `POST` routes: **15 requests / minute** per IP + path.
+- `/api/*`: **60 requests / minute** per IP.
 
-| Endpoint                                                  | Auth Required | Description                    |
-| --------------------------------------------------------- | ------------- | ------------------------------ |
-| `GET /api/movements`                                      | No            | List all movements (public)    |
-| `GET /api/movements/[id]`                                 | No            | Get single movement (public)   |
-| `POST /api/movements`                                     | Yes           | Create movement                |
-| `PATCH /api/movements/[id]`                               | Yes           | Update movement                |
-| `DELETE /api/movements/[id]`                              | Yes           | Delete movement                |
-| `GET /api/routines`                                       | No            | List all routines (public)     |
-| `GET /api/routines/[id]`                                  | No            | Get single routine (public)    |
-| `POST /api/routines`                                      | Yes           | Create routine                 |
-| `PATCH /api/routines/[id]`                                | Yes           | Update routine                 |
-| `DELETE /api/routines/[id]`                               | Yes           | Delete routine                 |
-| `PATCH /api/routines/[id]/movements/[routineMovementId]`  | Yes           | Update routine movement config |
-| `DELETE /api/routines/[id]/movements/[routineMovementId]` | Yes           | Remove movement from routine   |
+---
 
-## Response Format
+## Endpoint Summary
 
-All responses follow a consistent structure:
+| Endpoint | Methods | Auth | Description |
+| --- | --- | --- | --- |
+| `/api/health` | `GET` | Public | DB connectivity, latency, uptime, memory |
+| `/api/movements` | `GET`, `POST` | Required | List or create movements |
+| `/api/movements/[id]` | `GET`, `PATCH`, `DELETE` | Required | Get, update, or delete a movement |
+| `/api/routines` | `GET`, `POST` | Required | List or create routines |
+| `/api/routines/[id]` | `GET`, `PATCH`, `DELETE` | Required | Get, update (including `movementsData`), or delete a routine |
+| `/api/practices` | `GET`, `POST` | Required | List or log practice sessions |
+| `/api/practices/[id]` | `GET`, `PATCH`, `DELETE` | Required | Get, update, or delete a practice session |
+| `/api/practices/stats` | `GET` | Required | Aggregated practice statistics (`?days=30`) |
+| `/api/mcp` | `GET`, `POST`, `DELETE`, `OPTIONS` | Optional for reads, required for writes | Streamable HTTP MCP server (JSON-RPC 2.0) |
 
-### Success Response
+---
 
+## Response Conventions
+
+**Success:**
 ```json
-{
-  "success": true,
-  "data": { ... }
-}
+{ "success": true, "<resource>": { ... } }
 ```
 
-### Error Response
-
+**Error:**
 ```json
-{
-  "success": false,
-  "error": "Error message"
-}
+{ "success": false, "error": "Error message" }
 ```
 
-### Validation Error Response
-
+**Validation Error (`400`):**
 ```json
 {
   "success": false,
   "error": "Validation failed",
-  "details": [{ "field": "fieldName", "message": "Error description" }]
+  "details": [{ "field": "name", "message": "Name is required" }]
 }
 ```
 
-## Status Codes
+**Status Codes:** `200` OK · `201` Created · `400` Validation/Bad Request · `401` Unauthorized · `403` Forbidden · `404` Not Found · `409` Conflict (duplicate name) · `429` Rate Limited · `500` Internal Error · `503` Unhealthy (`/api/health`).
 
-| Code | Description                               |
-| ---- | ----------------------------------------- |
-| 200  | Success                                   |
-| 201  | Created                                   |
-| 400  | Bad Request / Validation Error            |
-| 401  | Unauthorized (invalid or missing API key) |
-| 404  | Not Found                                 |
-| 409  | Conflict (duplicate name)                 |
-| 500  | Internal Server Error                     |
+---
+
+## Healthcheck
+
+### `GET /api/health`
+
+Public endpoint used by Docker and external uptime monitors.
+
+```json
+{
+  "status": "ok",
+  "db": "connected",
+  "dbLatencyMs": 1,
+  "uptimeSeconds": 12345,
+  "memoryMb": 64,
+  "timestamp": "2026-12-12T16:00:00.000Z"
+}
+```
 
 ---
 
 ## Movements API
 
-### List All Movements
+### `GET /api/movements`
 
-```http
-GET /api/movements
-```
+Returns built-in movements and the authenticated user's custom movements, ordered by `createdAt` descending.
 
-Returns all movements ordered by creation date (newest first).
+### `GET /api/movements/{id}`
 
-**Response (200):**
+Returns `{ "success": true, "movement": { ... } }`.
 
-```json
-{
-  "success": true,
-  "movements": [
-    {
-      "id": "mv_hamstring-stretch",
-      "name": "Hamstring Stretch",
-      "description": "Stretch the back of your thigh",
-      "type": "timed",
-      "illustrationPath": "/uploads/movements/hamstring-stretch.jpg",
-      "isCustom": true,
-      "userId": "user_abc123",
-      "weightUnit": null,
-      "isBilateral": true,
-      "switchSidesDuration": 5,
-      "timePerRep": null,
-      "equipment": ["yoga mat"],
-      "metadata": {
-        "defaultTarget": { "type": "time", "value": 30, "unit": null },
-        "suggestedTags": ["lower body", "flexibility"]
-      },
-      "createdAt": "2024-01-15T10:30:00.000Z"
-    }
-  ]
-}
-```
+### `POST /api/movements`
 
-### Get Single Movement
-
-```http
-GET /api/movements/{id}
-```
-
-**Path Parameters:**
-
-- `id` - Movement ID (e.g., `mv_hamstring-stretch`)
-
-**Response (200):**
-
-```json
-{
-  "success": true,
-  "movement": { ... }
-}
-```
-
-**Response (404):**
-
-```json
-{
-  "success": false,
-  "error": "Movement not found"
-}
-```
-
-### Create Movement
-
-```http
-POST /api/movements
-```
-
-**Headers:**
-
-```http
-Content-Type: application/json
-Authorization: Bearer <api_key>
-```
-
-**Request Body:**
+Creates a custom movement (`201 Created`).
 
 ```json
 {
@@ -184,218 +122,46 @@ Authorization: Bearer <api_key>
   "timePerRep": null,
   "isBilateral": true,
   "switchSidesDuration": 5,
-  "equipment": ["yoga mat"],
-  "illustration": null
+  "equipment": ["yoga mat"]
 }
 ```
 
-**Fields:**
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string | Yes | 1–100 chars; unique per user |
+| `description` | string | No | Max 500 chars |
+| `type` | enum | Yes | `timed`, `reps`, `weighted`, `resistance_band` |
+| `defaultValue` | number | Yes | Positive integer |
+| `defaultUnit` | enum | No | `lbs`, `kg`, `bodyweight` |
+| `timePerRep` | number | No | Seconds per rep (min 1) |
+| `isBilateral` | boolean | No | Default `false` |
+| `switchSidesDuration` | number | No | Seconds to switch sides (min 0, default `5`) |
+| `equipment` | string[] | No | Array or comma-separated string |
+| `illustration` | File | No | Multipart upload (JPEG/PNG/WebP, max 5 MB) |
 
-| Field                 | Type     | Required | Description                                               |
-| --------------------- | -------- | -------- | --------------------------------------------------------- |
-| `name`                | string   | Yes      | Movement name (1-100 chars)                               |
-| `description`         | string   | No       | Description (max 500 chars)                               |
-| `type`                | enum     | Yes      | `timed`, `reps`, `weighted`, `resistance_band`            |
-| `defaultValue`        | number   | Yes      | Default target value (positive integer)                   |
-| `defaultUnit`         | enum     | No       | `lbs`, `kg`, `bodyweight` (for weighted/resistance types) |
-| `timePerRep`          | number   | No       | Seconds per rep (for rep types, min 1)                    |
-| `isBilateral`         | boolean  | No       | Whether exercise requires both sides (default: false)     |
-| `switchSidesDuration` | number   | No       | Seconds to switch sides (min 0, default: 5)               |
-| `equipment`           | string[] | No       | List of equipment names (comma-separated string or array) |
-| `illustration`        | File     | No       | Image file (JPEG/PNG/WebP, max 5MB)                       |
+### `PATCH /api/movements/{id}`
 
-**Movement Types:**
+Partial update of a user-owned movement.
 
-- `timed` - Time-based exercise (hold for X seconds)
-- `reps` - Repetition-based exercise (do X reps)
-- `weighted` - Weighted exercise with weight value
-- `resistance_band` - Resistance band exercise
+### `DELETE /api/movements/{id}`
 
-**Response (201):**
-
-```json
-{
-  "success": true,
-  "movement": { ... }
-}
-```
-
-**Response (400):** Validation error
-
-```json
-{
-  "success": false,
-  "error": "Validation failed",
-  "details": [{ "field": "name", "message": "Name is required" }]
-}
-```
-
-**Response (409):** Duplicate name
-
-```json
-{
-  "success": false,
-  "error": "Movement \"Hamstring Stretch\" already exists"
-}
-```
-
-### Update Movement
-
-```http
-PATCH /api/movements/{id}
-```
-
-**Headers:**
-
-```http
-Content-Type: application/json
-Authorization: Bearer <api_key>
-```
-
-**Request Body:** All fields are optional (partial update):
-
-```json
-{
-  "name": "New Name",
-  "description": "New description",
-  "defaultValue": 60,
-  "isBilateral": false
-}
-```
-
-**Response (200):**
-
-```json
-{
-  "success": true,
-  "movement": { ... }
-}
-```
-
-**Response (404):** Movement not found
-
-**Response (409):** Duplicate name
-
-### Delete Movement
-
-```http
-DELETE /api/movements/{id}
-```
-
-**Headers:**
-
-```http
-Authorization: Bearer <api_key>
-```
-
-**Response (200):**
-
-```json
-{
-  "success": true,
-  "message": "Movement deleted"
-}
-```
-
-**Response (404):** Movement not found
+Deletes a user-owned movement.
 
 ---
 
 ## Routines API
 
-### List All Routines
+### `GET /api/routines`
 
-```http
-GET /api/routines
-```
+Returns built-in routines and the authenticated user's custom routines with `movementsCount`.
 
-Returns all routines with movement counts, ordered by creation date (newest first).
+### `GET /api/routines/{id}`
 
-**Response (200):**
+Returns the routine with its ordered `movements` array (each entry includes the nested `movement` object).
 
-```json
-{
-  "success": true,
-  "routines": [
-    {
-      "id": "rt_morning-flow",
-      "name": "Morning Flow",
-      "description": "Wake up your body",
-      "restBetweenMovements": 10,
-      "restBetweenSets": 30,
-      "autoAdvance": true,
-      "audioEnabled": true,
-      "keepAwake": true,
-      "isCustom": true,
-      "userId": "user_abc123",
-      "createdAt": "2024-01-15T10:30:00.000Z",
-      "movementsCount": 5
-    }
-  ]
-}
-```
+### `POST /api/routines`
 
-### Get Single Routine
-
-```http
-GET /api/routines/{id}
-```
-
-**Path Parameters:**
-
-- `id` - Routine ID (e.g., `rt_morning-flow`)
-
-**Response (200):**
-
-```json
-{
-  "success": true,
-  "routine": {
-    "id": "rt_morning-flow",
-    "name": "Morning Flow",
-    "description": "Wake up your body",
-    "restBetweenMovements": 10,
-    "restBetweenSets": 30,
-    "autoAdvance": true,
-    "audioEnabled": true,
-    "keepAwake": true,
-    "isCustom": true,
-    "userId": "user_abc123",
-    "createdAt": "2024-01-15T10:30:00.000Z",
-    "movements": [
-      {
-        "id": "rm_morning-flow-hamstring-stretch-0",
-        "routineId": "rt_morning-flow",
-        "movementId": "mv_hamstring-stretch",
-        "order": 0,
-        "target": { "type": "time", "value": 30, "unit": null },
-        "sets": 3,
-        "isBilateral": true,
-        "switchSidesDuration": 5,
-        "weight": null,
-        "weightUnit": null,
-        "notes": null,
-        "movement": { ... }
-      }
-    ]
-  }
-}
-```
-
-### Create Routine
-
-```http
-POST /api/routines
-```
-
-**Headers:**
-
-```http
-Content-Type: application/json
-Authorization: Bearer <api_key>
-```
-
-**Request Body:**
+Creates a custom routine (`201 Created`). Accepts `movementsData` as a native JSON array (or JSON-encoded string).
 
 ```json
 {
@@ -414,421 +180,112 @@ Authorization: Bearer <api_key>
       "sets": 3,
       "isBilateral": true,
       "switchSidesDuration": 5
-    },
-    {
-      "movementId": "mv_quad-stretch",
-      "order": 1,
-      "target": { "type": "time", "value": 30 },
-      "sets": 3,
-      "isBilateral": true,
-      "switchSidesDuration": 5
     }
   ]
 }
 ```
 
-**Fields:**
+### `PATCH /api/routines/{id}`
 
-| Field                  | Type    | Required | Description                                       |
-| ---------------------- | ------- | -------- | ------------------------------------------------- |
-| `name`                 | string  | Yes      | Routine name (1-100 chars)                        |
-| `description`          | string  | No       | Description (max 500 chars)                       |
-| `restBetweenMovements` | number  | Yes      | Seconds between movements (min 0)                 |
-| `restBetweenSets`      | number  | Yes      | Seconds between sets (min 0)                      |
-| `autoAdvance`          | boolean | No       | Auto-advance to next exercise (default: true)     |
-| `audioEnabled`         | boolean | No       | Enable audio cues (default: true)                 |
-| `keepAwake`            | boolean | No       | Keep screen awake during practice (default: true) |
-| `movementsData`        | array   | Yes      | Array of movement configurations                  |
+Partial update of a user-owned routine. Supports updating routine metadata and/or replacing `movementsData` in the same request.
 
-**movementsData Fields:**
+### `DELETE /api/routines/{id}`
 
-| Field                 | Type    | Required | Description                            |
-| --------------------- | ------- | -------- | -------------------------------------- |
-| `movementId`          | string  | Yes      | ID of the movement to add              |
-| `order`               | number  | Yes      | Order index (0, 1, 2, ...)             |
-| `target.type`         | enum    | Yes      | `time` or `reps`                       |
-| `target.value`        | number  | Yes      | Target value (positive)                |
-| `target.unit`         | string  | No       | Custom unit tag                        |
-| `target.customTag`    | string  | No       | Custom tag for the target              |
-| `sets`                | number  | No       | Number of sets (default: 1)            |
-| `isBilateral`         | boolean | No       | Exercise is bilateral (default: false) |
-| `switchSidesDuration` | number  | No       | Seconds to switch sides (default: 5)   |
-| `weight`              | number  | No       | Weight value for weighted exercises    |
-| `weightUnit`          | enum    | No       | `lbs`, `kg`, `bodyweight`              |
-| `notes`               | string  | No       | Notes for this movement (max 500)      |
-
-**Response (201):**
-
-```json
-{
-  "success": true,
-  "routine": { ... }
-}
-```
-
-### Update Routine
-
-```http
-PATCH /api/routines/{id}
-```
-
-**Headers:**
-
-```http
-Content-Type: application/json
-Authorization: Bearer <api_key>
-```
-
-**Request Body:** All fields are optional:
-
-```json
-{
-  "name": "New Routine Name",
-  "restBetweenMovements": 15,
-  "autoAdvance": false
-}
-```
-
-Note: The `movementsData` field cannot be updated via this endpoint. Use the individual routine movement endpoints instead.
-
-**Response (200):**
-
-```json
-{
-  "success": true,
-  "routine": { ... }
-}
-```
-
-### Delete Routine
-
-```http
-DELETE /api/routines/{id}
-```
-
-**Headers:**
-
-```http
-Authorization: Bearer <api_key>
-```
-
-**Response (200):**
-
-```json
-{
-  "success": true,
-  "message": "Routine deleted"
-}
-```
+Deletes a user-owned routine.
 
 ---
 
-## Routine Movements API
+## Practices API
 
-### Update Movement Configuration
+### `GET /api/practices`
 
-```http
-PATCH /api/routines/{routineId}/movements/{routineMovementId}
-```
+Lists the authenticated user's practice logs with pagination.
 
-**Path Parameters:**
+**Query Parameters:**
+- `limit` (default `20`), `offset` (default `0`)
+- `routineId` — filter by routine
+- `completedOnly=true` — only completed sessions
+- `from`, `to` — ISO date range filters
 
-- `routineId` - Routine ID (e.g., `rt_morning-flow`)
-- `routineMovementId` - Routine movement ID (e.g., `rm_morning-flow-hamstring-stretch-0`)
+Returns `{ "success": true, "practices": [...], "pagination": { ... } }`.
 
-**Headers:**
+### `POST /api/practices`
 
-```http
-Content-Type: application/json
-Authorization: Bearer <api_key>
-```
+Logs a practice session with optional per-set `practiceData` entries (`201 Created`).
 
-**Request Body:** All fields are optional (partial update):
+### `GET /api/practices/{id}`
 
-```json
-{
-  "target": { "value": 45 },
-  "sets": 4,
-  "notes": "Hold deeper",
-  "isBilateral": true,
-  "switchSidesDuration": 10
-}
-```
+Returns a single user-owned practice log with its `practiceData` set snapshots.
 
-**Response (200):**
+### `PATCH /api/practices/{id}`
 
-```json
-{
-  "success": true,
-  "routineMovement": { ... }
-}
-```
+Updates a user-owned practice log (e.g., notes, `completedAt`, `duration`, set data).
 
-### Remove Movement from Routine
+### `DELETE /api/practices/{id}`
 
-```http
-DELETE /api/routines/{routineId}/movements/{routineMovementId}
-```
+Deletes a user-owned practice log and cascades its `practiceData`.
 
-**Response (200):**
+### `GET /api/practices/stats`
 
-```json
-{
-  "success": true,
-  "message": "Movement removed from routine"
-}
-```
+Returns aggregated practice statistics for the authenticated user.
+
+**Query Parameters:**
+- `days` — lookback window in days (default `30`, min `1`).
 
 ---
 
-## Error Handling
+## MCP Server (`/api/mcp`)
 
-### Validation Errors
+Strtchy exposes a **Model Context Protocol (MCP)** server over Streamable HTTP (JSON-RPC 2.0) at `/api/mcp` (`src/routes/api/mcp/+server.ts`, `src/lib/mcp/server.ts`).
 
-When validation fails, the response includes details about each error:
+### MCP Authentication
 
-```json
-{
-  "success": false,
-  "error": "Validation failed",
-  "details": [
-    { "field": "name", "message": "Name is required" },
-    { "field": "type", "message": "Invalid enum value" }
-  ]
-}
-```
+Pass your API key using any of:
+- `Authorization: Bearer strtchy_...`
+- `x-api-key: strtchy_...`
+- `?apiKey=strtchy_...` query parameter
+- Existing browser session cookie
 
-### Authentication Errors
+Read-only tools (`list_movements`, `get_movement`, `list_routines`, `get_routine`) work without auth for built-in catalog data; all write and practice tools require an authenticated user.
 
-```json
-{
-  "success": false,
-  "error": "Unauthorized"
-}
-```
+### Available MCP Tools (16)
 
-### Not Found Errors
+| Category | Tools |
+| --- | --- |
+| **Movements** | `list_movements`, `get_movement`, `create_movement`, `update_movement`, `delete_movement` |
+| **Routines** | `list_routines`, `get_routine`, `create_routine`, `update_routine`, `delete_routine` |
+| **Practices** | `list_practices`, `get_practice`, `log_practice`, `update_practice`, `delete_practice`, `get_practice_stats` |
 
-```json
-{
-  "success": false,
-  "error": "Movement not found"
-}
-```
+### MCP Resources & Prompts
 
-### Conflict Errors
+- **Resources**: Strtchy Movements Catalog, Strtchy Routines Catalog, Strtchy Practice Stats Summary.
+- **Prompt**: `design-recovery-routine` (`focus`, `durationMinutes`).
 
-```json
-{
-  "success": false,
-  "error": "Movement \"Hamstring Stretch\" already exists"
-}
-```
-
----
-
-## Example: cURL Commands
-
-### List Movements
+### Example: Probe MCP Endpoint
 
 ```bash
-curl -X GET http://localhost:5173/api/movements
-```
-
-### Get Movement
-
-```bash
-curl -X GET http://localhost:5173/api/movements/mv_hamstring-stretch
-```
-
-### Create Movement (authenticated)
-
-```bash
-curl -X POST http://localhost:5173/api/movements \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer strtchy_YOUR_API_KEY" \
-  -d '{
-    "name": "Calf Stretch",
-    "type": "timed",
-    "defaultValue": 30,
-    "isBilateral": true
-  }'
-```
-
-### Update Movement (authenticated)
-
-```bash
-curl -X PATCH http://localhost:5173/api/movements/mv_calf-stretch \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer strtchy_YOUR_API_KEY" \
-  -d '{"defaultValue": 45}'
-```
-
-### Delete Movement (authenticated)
-
-```bash
-curl -X DELETE http://localhost:5173/api/movements/mv_calf-stretch \
+curl -s https://strtchy.kolibrika.com/api/mcp \
   -H "Authorization: Bearer strtchy_YOUR_API_KEY"
 ```
 
-### Create Routine (authenticated)
+---
+
+## Quick cURL Examples
 
 ```bash
-curl -X POST http://localhost:5173/api/routines \
+# List movements
+curl -s https://strtchy.kolibrika.com/api/movements \
+  -H "Authorization: Bearer strtchy_YOUR_API_KEY"
+
+# Create a movement
+curl -s -X POST https://strtchy.kolibrika.com/api/movements \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer strtchy_YOUR_API_KEY" \
-  -d '{
-    "name": "Evening Stretch",
-    "restBetweenMovements": 10,
-    "restBetweenSets": 30,
-    "movementsData": [
-      {
-        "movementId": "mv_hamstring-stretch",
-        "order": 0,
-        "target": {"type": "time", "value": 30},
-        "sets": 2,
-        "isBilateral": true
-      }
-    ]
-  }'
+  -d '{"name":"Calf Stretch","type":"timed","defaultValue":30,"isBilateral":true}'
+
+# Practice stats (last 30 days)
+curl -s "https://strtchy.kolibrika.com/api/practices/stats?days=30" \
+  -H "Authorization: Bearer strtchy_YOUR_API_KEY"
 ```
 
----
-
-## TypeScript Types
-
-```typescript
-// Movement Types
-type MovementType = "timed" | "reps" | "weighted" | "resistance_band";
-type WeightUnit = "lbs" | "kg" | "bodyweight";
-type TargetType = "time" | "reps";
-
-interface Movement {
-  id: string;
-  name: string;
-  description: string | null;
-  type: MovementType;
-  illustrationPath: string | null;
-  isCustom: boolean;
-  userId: string | null;
-  weightUnit: WeightUnit | null;
-  isBilateral: boolean;
-  switchSidesDuration: number;
-  timePerRep: number | null;
-  equipment: string[] | null;
-  metadata: {
-    defaultTarget?: {
-      type: TargetType;
-      value: number;
-      unit?: string;
-    };
-    suggestedTags?: string[];
-  } | null;
-  createdAt: Date;
-}
-
-// Routine Types
-interface Routine {
-  id: string;
-  name: string;
-  description: string | null;
-  restBetweenMovements: number;
-  restBetweenSets: number;
-  autoAdvance: boolean;
-  audioEnabled: boolean;
-  keepAwake: boolean;
-  isCustom: boolean;
-  userId: string | null;
-  createdAt: Date;
-  movements?: RoutineMovement[];
-  movementsCount?: number;
-}
-
-interface RoutineMovement {
-  id: string;
-  routineId: string;
-  movementId: string;
-  order: number;
-  target: {
-    type: TargetType;
-    value: number;
-    unit?: string;
-    customTag?: string;
-  };
-  sets: number;
-  isBilateral: boolean;
-  switchSidesDuration: number;
-  weight: number | null;
-  weightUnit: WeightUnit | null;
-  notes: string | null;
-  movement?: Movement;
-}
-```
-
----
-
-## File Structure
-
-```
-src/
-├── lib/
-│   ├── validation/
-│   │   ├── schemas/
-│   │   │   ├── movement.ts
-│   │   │   └── routine.ts
-│   │   └── helpers/
-│   │       ├── parsers.ts
-│   │       ├── duplicates.ts
-│   │       └── errors.ts
-│   ├── db/helpers/
-│   │   ├── movements.ts
-│   │   ├── routines.ts
-│   │   └── files.ts
-│   └── api/
-│       ├── auth.ts         # API key authentication
-│       ├── apiKey.ts       # API key generation/validation
-│       └── errors.ts       # Error formatting
-└── routes/api/
-    ├── movements/
-    │   ├── +server.ts
-    │   └── [id]/
-    │       └── +server.ts
-    └── routines/
-        ├── +server.ts
-        └── [id]/
-            ├── +server.ts
-            └── movements/[routineMovementId]/
-                └── +server.ts
-```
-
----
-
-## API Key Management
-
-API keys are managed through the web interface at `/settings/api`.
-
-### Features:
-
-- **Generate**: Create a new API key (replaces any existing key)
-- **View Prefix**: See the first 16 characters of your key for identification
-- **Revoke**: Delete your API key to prevent further access
-
-### Security:
-
-- API keys are hashed using SHA-256 before storage
-- Only the prefix is stored in plain text for identification
-- Keys are only shown once upon generation
-- Last used timestamp is tracked for each key
-
----
-
-## Shared Logic
-
-All API endpoints reuse the same validation and database logic as the web forms:
-
-- **Validation**: Zod schemas ensure data integrity
-- **Duplicate Checking**: Prevents duplicate names
-- **ID Generation**: Uses existing slug-based ID generation
-- **Database Operations**: Shared helpers for CRUD operations
-
-This ensures **100% consistency** between API and web interface.
+For an automated smoke test covering movements, routines, practices, and MCP, see [`scripts/test/api.sh`](../scripts/test/api.sh).
