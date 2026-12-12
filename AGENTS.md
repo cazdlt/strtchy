@@ -228,3 +228,16 @@ Migrations are stored in `drizzle/*.sql` with metadata in `drizzle/meta/`:
 - Configured with VitePWA plugin
 - Works offline after first load
 - Installable as mobile app
+
+## Observability (Sentry)
+
+- **Project**: `kolibrika/strtchy` (`javascript-sveltekit`), `@sentry/sveltekit`
+- **Initialization**: `src/hooks.server.ts` (server + `sentryHandle` + `handleErrorWithSentry`) and `src/hooks.client.ts` (client + error-only Session Replay: `replaysSessionSampleRate: 0`, `replaysOnErrorSampleRate: 1.0`)
+- **Runtime env vars** (`.env` locally, `.env.production` on VM via `./scripts/gcp/remote.sh env set`):
+  - `PUBLIC_SENTRY_DSN`
+  - `PUBLIC_SENTRY_ENVIRONMENT` (`development` locally, `production` on VM)
+  - `PUBLIC_SENTRY_TRACES_SAMPLE_RATE` (`1.0` locally, `0.1` in production for free Developer plan quotas)
+- **Build-time source maps** (`vite.config.ts` + `Dockerfile` + `.github/workflows/docker-ghcr.yml`):
+  - `SENTRY_AUTH_TOKEN` is stored as a GitHub Actions secret and mounted via BuildKit `--mount=type=secret,id=sentry_auth_token` during CI builds (never baked into image layers or VM `.env.production`)
+  - `SENTRY_ORG=kolibrika` and `SENTRY_PROJECT=strtchy` are passed as Docker `build-args`
+- **Free plan guardrails**: Continuous profiling and Sentry log ingestion are omitted; server logs stay as structured JSON on stdout (`src/lib/server/logger.ts`).
