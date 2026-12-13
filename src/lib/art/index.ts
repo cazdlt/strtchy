@@ -47,6 +47,21 @@ const ROUTINE_ALIASES: Record<string, string> = {
 	'rt_cuerpo-completo': '15-Minute Full Body',
 	'15-minute-full-body': '15-Minute Full Body',
 	'15-minute full body': '15-Minute Full Body',
+	'foundations & posterior chain': 'Cimientos y Cadena Posterior',
+	'rt_foundations-posterior-chain': 'Cimientos y Cadena Posterior',
+	'rt_cimientos-y-cadena-posterior': 'Cimientos y Cadena Posterior',
+	'hip unlock': 'Desbloqueo de Cadera',
+	'rt_hip-unlock': 'Desbloqueo de Cadera',
+	'rt_desbloqueo-de-cadera': 'Desbloqueo de Cadera',
+	'bulletproof shoulders': 'Hombros Blindados',
+	'rt_bulletproof-shoulders': 'Hombros Blindados',
+	'rt_hombros-blindados': 'Hombros Blindados',
+	'fresh legs recovery': 'Piernas Frescas',
+	'rt_fresh-legs-recovery': 'Piernas Frescas',
+	'rt_piernas-frescas': 'Piernas Frescas',
+	'evening unwind': 'Estiramiento Nocturno',
+	'rt_evening-unwind': 'Estiramiento Nocturno',
+	'rt_estiramiento-nocturno': 'Estiramiento Nocturno',
 };
 
 /** Cover photo for a routine: a staged shot for built-ins, a calm backdrop otherwise. */

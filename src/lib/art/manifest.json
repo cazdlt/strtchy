@@ -267,7 +267,11 @@
 		"Desbloqueo de Cadera": "/assets/routines/desbloqueo-de-cadera.jpg",
 		"Hombros Blindados": "/assets/routines/hombros-blindados.jpg",
 		"Piernas Frescas": "/assets/routines/piernas-frescas.jpg",
-		"Estiramiento Nocturno": "/assets/routines/estiramiento-nocturno.jpg"
+		"Estiramiento Nocturno": "/assets/routines/estiramiento-nocturno.jpg",
+		"Post-Run Mobility": "/assets/routines/post-run-mobility.jpg",
+		"Desk Neck & Back Reset": "/assets/routines/desk-neck-back-reset.jpg",
+		"Pre-Squat Warmup": "/assets/routines/pre-squat-warmup.jpg",
+		"Before-Bed Unwind": "/assets/routines/before-bed-unwind.jpg"
 	},
 	"plates": [
 		"/assets/routines/plate-yoga.jpg",

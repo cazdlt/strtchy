@@ -1,6 +1,7 @@
 import { db } from "../db";
 import * as schema from "../db/schema";
 import type { movements, routines, routineMovements } from "../db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 import { readdirSync } from "fs";
 import { join } from "path";
 import { betterAuth } from "better-auth";
@@ -10,6 +11,8 @@ import {
   generateRoutineId,
   generateRoutineMovementId,
 } from "../utils/id";
+import { resolveCanonicalMovementName } from "../art/aliases";
+import { LEGACY_ROUTINE_NAMES, RETIRED_ROUTINE_MERGES } from "../i18n/catalog.es";
 import seedData from "./data.json";
 import artManifest from "../art/manifest.json";
 
@@ -108,58 +111,141 @@ export async function seedDatabase() {
       console.log("✓ Skipping test user in production");
     }
 
+    const existingBuiltInMovements = await db.query.movements.findMany({
+      where: (m, { eq: eqCol }) => eqCol(m.isCustom, false),
+    });
+    const existingMovementByCanonical = new Map<
+      string,
+      (typeof existingBuiltInMovements)[number]
+    >();
+    for (const em of existingBuiltInMovements) {
+      const canonical = resolveCanonicalMovementName({
+        id: em.id,
+        name: em.name,
+        isCustom: false,
+      });
+      if (canonical) {
+        existingMovementByCanonical.set(canonical, em);
+      }
+    }
+
     const movementIdMap = new Map<string, string>();
     for (const m of seedData.movements as SeedMovement[]) {
-      const id = generateMovementId(m.name);
-      const movement: typeof movements.$inferInsert = {
-        id,
-        name: m.name,
-        description: m.description,
-        type: m.type as "timed" | "reps" | "weighted" | "resistance_band",
-        // 3D render (spikes/3d-figures/export-app.mjs), else a legacy SVG.
-        illustrationPath:
-          (artManifest.movements as Record<string, { icon: string }>)[m.name]
-            ?.icon ??
-          (svgMap[m.illustrationKey as keyof typeof svgMap] || null),
-        isCustom: false,
-        weightUnit: m.weightUnit as "lbs" | "kg" | "bodyweight" | undefined,
-        isBilateral: m.isBilateral ?? false,
-        switchSidesDuration: m.switchSidesDuration ?? 5,
-        timePerRep: m.timePerRep ?? (m.type !== "timed" ? 3 : null),
-        equipment: m.equipment ?? null,
-        metadata: {
-          defaultTarget: m.defaultTarget as {
-            type: "time" | "reps";
-            value: number;
-            unit?: string;
-          },
+      const existing = existingMovementByCanonical.get(m.name);
+      const id = existing?.id ?? generateMovementId(m.name);
+      const illustrationPath =
+        (artManifest.movements as Record<string, { icon: string }>)[m.name]
+          ?.icon ??
+        (svgMap[m.illustrationKey as keyof typeof svgMap] || null);
+      const timePerRep = m.timePerRep ?? (m.type !== "timed" ? 3 : null);
+      const metadata = {
+        defaultTarget: m.defaultTarget as {
+          type: "time" | "reps";
+          value: number;
+          unit?: string;
         },
-        createdAt: new Date(),
       };
-      await db.insert(schema.movements).values(movement).onConflictDoNothing();
+
+      if (existing) {
+        await db
+          .update(schema.movements)
+          .set({
+            name: m.name,
+            description: m.description,
+            type: m.type as "timed" | "reps" | "weighted" | "resistance_band",
+            illustrationPath,
+            weightUnit: m.weightUnit as "lbs" | "kg" | "bodyweight" | undefined,
+            isBilateral: m.isBilateral ?? false,
+            switchSidesDuration: m.switchSidesDuration ?? 5,
+            timePerRep,
+            equipment: m.equipment ?? null,
+            metadata,
+          })
+          .where(eq(schema.movements.id, existing.id));
+      } else {
+        const movement: typeof movements.$inferInsert = {
+          id,
+          name: m.name,
+          description: m.description,
+          type: m.type as "timed" | "reps" | "weighted" | "resistance_band",
+          // 3D render (spikes/3d-figures/export-app.mjs), else a legacy SVG.
+          illustrationPath,
+          isCustom: false,
+          weightUnit: m.weightUnit as "lbs" | "kg" | "bodyweight" | undefined,
+          isBilateral: m.isBilateral ?? false,
+          switchSidesDuration: m.switchSidesDuration ?? 5,
+          timePerRep,
+          equipment: m.equipment ?? null,
+          metadata,
+          createdAt: new Date(),
+        };
+        await db.insert(schema.movements).values(movement).onConflictDoNothing();
+      }
       movementIdMap.set(m.name, id);
     }
-    console.log(`✓ Seeded ${seedData.movements.length} movements`);
+    console.log(`✓ Synced ${seedData.movements.length} built-in movements`);
+
+    const canonicalToLegacyRoutineName = new Map<string, string>();
+    for (const [legacy, canonical] of Object.entries(LEGACY_ROUTINE_NAMES)) {
+      canonicalToLegacyRoutineName.set(canonical, legacy);
+    }
+
+    const existingBuiltInRoutines = await db.query.routines.findMany({
+      where: (r, { eq: eqCol }) => eqCol(r.isCustom, false),
+    });
+    const existingRoutineById = new Map(
+      existingBuiltInRoutines.map((r) => [r.id, r]),
+    );
 
     const routineIdMap = new Map<string, string>();
     for (const r of seedData.routines as SeedRoutine[]) {
-      const id = generateRoutineId(r.name);
-      const routine: typeof routines.$inferInsert = {
-        id,
-        name: r.name,
-        description: r.description,
-        restBetweenMovements: r.restBetweenMovements,
-        restBetweenSets: r.restBetweenSets,
-        autoAdvance: r.autoAdvance,
-        audioEnabled: r.audioEnabled,
-        keepAwake: r.keepAwake,
-        isCustom: false,
-        createdAt: new Date(),
-      };
-      await db.insert(schema.routines).values(routine).onConflictDoNothing();
+      const canonicalId = generateRoutineId(r.name);
+      const legacyName = canonicalToLegacyRoutineName.get(r.name);
+      const legacyId = legacyName ? generateRoutineId(legacyName) : null;
+      const existing =
+        existingRoutineById.get(canonicalId) ??
+        (legacyId ? existingRoutineById.get(legacyId) : undefined);
+
+      const id = existing?.id ?? canonicalId;
+
+      if (existing) {
+        await db
+          .update(schema.routines)
+          .set({
+            name: r.name,
+            description: r.description,
+            restBetweenMovements: r.restBetweenMovements,
+            restBetweenSets: r.restBetweenSets,
+            autoAdvance: r.autoAdvance,
+            audioEnabled: r.audioEnabled,
+            keepAwake: r.keepAwake,
+          })
+          .where(eq(schema.routines.id, existing.id));
+      } else {
+        const routine: typeof routines.$inferInsert = {
+          id,
+          name: r.name,
+          description: r.description,
+          restBetweenMovements: r.restBetweenMovements,
+          restBetweenSets: r.restBetweenSets,
+          autoAdvance: r.autoAdvance,
+          audioEnabled: r.audioEnabled,
+          keepAwake: r.keepAwake,
+          isCustom: false,
+          createdAt: new Date(),
+        };
+        await db.insert(schema.routines).values(routine).onConflictDoNothing();
+      }
       routineIdMap.set(r.name, id);
     }
-    console.log(`✓ Seeded ${seedData.routines.length} routines`);
+    console.log(`✓ Synced ${seedData.routines.length} built-in routines`);
+
+    const syncedRoutineIds = Array.from(routineIdMap.values());
+    if (syncedRoutineIds.length > 0) {
+      await db
+        .delete(schema.routineMovements)
+        .where(inArray(schema.routineMovements.routineId, syncedRoutineIds));
+    }
 
     for (const rm of seedData.routineMovements as SeedRoutineMovement[]) {
       const movementId = movementIdMap.get(rm.movementName);
@@ -203,7 +289,24 @@ export async function seedDatabase() {
           .onConflictDoNothing();
       }
     }
-    console.log("✓ Seeded routine movements");
+    console.log("✓ Synced built-in routine movements");
+
+    for (const [oldName, targetName] of Object.entries(RETIRED_ROUTINE_MERGES)) {
+      const oldId = generateRoutineId(oldName);
+      const targetId = routineIdMap.get(targetName);
+      if (targetId && existingRoutineById.has(oldId)) {
+        await db
+          .update(schema.practiceLogs)
+          .set({ routineId: targetId })
+          .where(eq(schema.practiceLogs.routineId, oldId));
+        await db
+          .delete(schema.routines)
+          .where(
+            and(eq(schema.routines.id, oldId), eq(schema.routines.isCustom, false)),
+          );
+        console.log(`✓ Merged retired routine ${oldId} -> ${targetId}`);
+      }
+    }
 
     console.log("Database seed completed successfully!");
   } catch (error) {

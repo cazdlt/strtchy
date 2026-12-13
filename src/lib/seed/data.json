@@ -2,25 +2,25 @@
   "movements": [
     {
       "name": "Plantar Fascia Release",
-      "description": "De pie, rueda una pelota bajo la planta del pie desde el talón hasta los metatarsos. Mantén presión en puntos de tensión y flexiona los dedos.",
+      "description": "Standing, roll a massage ball under your arch from heel to forefoot. Pause on tender spots and gently curl and spread your toes.",
       "type": "timed",
-      "equipment": ["Pelota de masaje"],
+      "equipment": ["Massage ball"],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 5
     },
     {
       "name": "Calf Stretch",
-      "description": "Apoya la mitad delantera del pie en un bloque y el talón en el suelo. Mantén la pierna recta para el gemelo y flexiona ligeramente la rodilla para el sóleo.",
+      "description": "Place the ball of your foot on a yoga block with your heel on the floor. Keep the leg straight to target the gastrocnemius, then bend the knee slightly for the soleus.",
       "type": "timed",
-      "equipment": ["Bloque"],
+      "equipment": ["Yoga block"],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 5
     },
     {
       "name": "Forward Fold",
-      "description": "De pie, inclínate hacia adelante desde la cadera con una microflexión en las rodillas. Deja colgar la cabeza y relaja la zona lumbar.",
+      "description": "Standing, hinge forward from the hips with a slight micro-bend in the knees. Let your head hang heavy and allow your lower back to decompress.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -28,16 +28,16 @@
     },
     {
       "name": "Arch Raises",
-      "description": "De pie con una banda alrededor de los tobillos. Empuja los bordes externos de los pies contra el suelo elevando el arco plantar sin levantar los dedos.",
+      "description": "Standing with a band around your ankles, press the outer edges of your feet into the floor to lift your arches without curling or lifting your toes.",
       "type": "reps",
-      "equipment": ["Banda elástica"],
+      "equipment": ["Resistance band"],
       "defaultTarget": { "type": "reps", "value": 10 },
       "timePerRep": 5,
       "isBilateral": false
     },
     {
       "name": "Single-Leg Glute Bridge",
-      "description": "Boca arriba, una pierna flexionada apoyada y la otra estirada al aire. Eleva la cadera empujando con el talón apoyado y contrae el glúteo sin arquear la lumbar.",
+      "description": "Lie on your back with one foot planted and the other leg extended. Drive through the planted heel to lift your hips and squeeze the glute without overarching your lower back.",
       "type": "reps",
       "equipment": [],
       "defaultTarget": { "type": "reps", "value": 10 },
@@ -47,7 +47,7 @@
     },
     {
       "name": "Single-Leg Balance",
-      "description": "Descalzo sobre una pierna, mueve la pierna libre adelante, al lado y atrás sin tocar el suelo. El pie de apoyo debe estabilizar activamente.",
+      "description": "Barefoot on one leg, reach your free leg forward, to the side, and back without touching the floor. Keep the stance foot actively gripping and stabilizing.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 45, "unit": "s" },
@@ -56,7 +56,7 @@
     },
     {
       "name": "Seated Straddle",
-      "description": "Sentado con las piernas separadas. Inclina el torso hacia adelante desde la pelvis manteniendo la espalda recta.",
+      "description": "Sit tall with your legs spread wide. Hinge forward from the pelvis while keeping your spine long and chest open.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -64,7 +64,7 @@
     },
     {
       "name": "Cobra Extension",
-      "description": "Boca abajo, extiende los brazos levantando el pecho. Mantén la pelvis en el suelo, glúteos relajados y hombros abajo.",
+      "description": "Lie face down and press into your hands to lift your chest. Keep your pelvis grounded, glutes relaxed, and shoulders drawn down away from your ears.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 45, "unit": "s" },
@@ -72,17 +72,17 @@
     },
     {
       "name": "Passive Hang",
-      "description": "Cuélgate de una barra relajando completamente los hombros y el abdomen para descomprimir la columna.",
+      "description": "Hang from a pull-up bar while relaxing your shoulders and core completely to decompress your spine and open the overhead shoulder line.",
       "type": "timed",
-      "equipment": ["Barra"],
+      "equipment": ["Pull-up bar"],
       "defaultTarget": { "type": "time", "value": 45, "unit": "s" },
       "isBilateral": false
     },
     {
       "name": "Monster Walks",
-      "description": "En posición de media sentadilla con una banda en los tobillos o rodillas. Da pasos laterales controlando que las rodillas no colapsen hacia adentro.",
+      "description": "In an athletic half-squat with a band around your ankles or knees, take controlled lateral steps while keeping your knees tracking out over your toes.",
       "type": "reps",
-      "equipment": ["Banda elástica"],
+      "equipment": ["Resistance band"],
       "defaultTarget": { "type": "reps", "value": 15 },
       "timePerRep": 4,
       "isBilateral": true,
@@ -90,25 +90,25 @@
     },
     {
       "name": "Quad Release",
-      "description": "Boca abajo con un rodillo bajo los muslos. Rueda lentamente desde la cadera hasta la rodilla. Detente en puntos de tensión y flexiona la rodilla suavemente.",
+      "description": "Lie face down with a foam roller under your thighs. Roll slowly from hip to knee, pausing on tight spots and gently bending and extending the knee.",
       "type": "timed",
-      "equipment": ["Rodillo de espuma"],
+      "equipment": ["Foam roller"],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 5
     },
     {
       "name": "Kneeling Wall Stretch",
-      "description": "Rodilla en el suelo y espinilla trasera contra la pared. Adelanta la otra pierna en estocada. Contrae el glúteo trasero para empujar la cadera hacia adelante.",
+      "description": "Kneel with your rear shin up against a wall and step the opposite foot forward into a lunge. Squeeze the trailing glute to drive your hips forward upright.",
       "type": "timed",
-      "equipment": ["Pared"],
+      "equipment": ["Wall"],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 10
     },
     {
       "name": "90/90 Hip Switch",
-      "description": "Sentado con ambas piernas flexionadas a 90 grados. Rota las caderas de un lado a otro manteniendo el torso lo más erguido posible.",
+      "description": "Sit with both knees bent at 90 degrees. Rotate both hips smoothly from one side to the other while keeping your torso as upright as possible.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -116,7 +116,7 @@
     },
     {
       "name": "Butterfly Stretch",
-      "description": "Sentado con las plantas de los pies juntas. Sujeta los pies, mantén la espalda recta e inclina el torso hacia adelante desde la cadera.",
+      "description": "Sit with the soles of your feet pressed together. Hold your feet, keep your spine tall, and hinge forward gently from the hips.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -124,7 +124,7 @@
     },
     {
       "name": "Pigeon Stretch",
-      "description": "Lleva una rodilla hacia la muñeca del mismo lado y cruza el pie hacia la muñeca opuesta. Extiende la pierna trasera y baja el torso al suelo.",
+      "description": "Bring one knee forward toward the same-side wrist and angle the shin across. Extend your back leg straight behind you and lower your torso toward the floor.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -133,7 +133,7 @@
     },
     {
       "name": "Lunge with Rotation",
-      "description": "En estocada profunda, apoya la mano contraria al pie delantero en el suelo. Gira el torso y eleva el brazo libre apuntando al techo.",
+      "description": "From a deep lunge, place the hand opposite your front foot on the floor. Rotate your torso toward the front leg and reach your free arm toward the ceiling.",
       "type": "reps",
       "equipment": [],
       "defaultTarget": { "type": "reps", "value": 8 },
@@ -143,7 +143,7 @@
     },
     {
       "name": "Dead Bug",
-      "description": "Boca arriba con brazos y piernas a 90 grados. Presiona la zona lumbar contra el suelo mientras extiendes un brazo y la pierna contraria lentamente.",
+      "description": "Lie on your back with arms straight up and knees bent at 90 degrees. Press your lower back flat into the floor as you slowly extend one arm and the opposite leg.",
       "type": "reps",
       "equipment": [],
       "defaultTarget": { "type": "reps", "value": 10 },
@@ -152,7 +152,7 @@
     },
     {
       "name": "Side Plank",
-      "description": "Apoyo sobre un antebrazo y los bordes de los pies. Contrae el abdomen y empuja el suelo con el codo para no hundir el hombro.",
+      "description": "Balance on one forearm and the outer edge of your bottom foot. Brace your core and press the floor away through your elbow so your shoulder stays packed.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 30, "unit": "s" },
@@ -161,7 +161,7 @@
     },
     {
       "name": "Side Child's Pose",
-      "description": "Arrodillado sobre los talones. Desliza ambas manos hacia adelante y luego camínalas hacia un lado hasta sentir el estiramiento en el dorsal opuesto. Mantén el pecho bajo.",
+      "description": "Kneel back toward your heels, reach both hands forward, then walk them over to one side until you feel a deep stretch through the opposite lat. Keep your chest low.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 45, "unit": "s" },
@@ -170,54 +170,54 @@
     },
     {
       "name": "Thoracic Roller Extensions",
-      "description": "Coloca un rodillo en la espalda media. Con las manos tras la nuca, arquea la parte superior de la espalda sobre el rodillo sin mover la zona lumbar.",
+      "description": "Place a foam roller under your mid-back with hands supporting your head. Gently extend your upper back over the roller without arching your lower back.",
       "type": "reps",
-      "equipment": ["Rodillo de espuma"],
+      "equipment": ["Foam roller"],
       "defaultTarget": { "type": "reps", "value": 10 },
       "timePerRep": 5,
       "isBilateral": false
     },
     {
       "name": "Trap Release",
-      "description": "Presiona una pelota entre la pared y tu trapecio superior. Aplica peso corporal y mueve el brazo arriba y abajo para masajear el músculo.",
+      "description": "Pin a massage ball between a wall and your upper trapezius. Lean in with steady pressure and slowly raise and lower your arm to release tight fibers.",
       "type": "timed",
-      "equipment": ["Pelota de masaje", "Pared"],
+      "equipment": ["Massage ball", "Wall"],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 10
     },
     {
       "name": "Wall Pec Stretch",
-      "description": "Apoya el antebrazo en la pared a 90 grados. Da un paso adelante y gira levemente el torso en dirección opuesta al brazo.",
+      "description": "Rest your forearm on a wall or doorway at 90 degrees. Step forward gently and rotate your torso slightly away from the anchored arm.",
       "type": "timed",
-      "equipment": ["Pared"],
+      "equipment": ["Wall"],
       "defaultTarget": { "type": "time", "value": 45, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 8
     },
     {
       "name": "Band Pull-Aparts",
-      "description": "Sujeta una banda a la altura del pecho. Mantén los brazos estirados y separa las manos hasta que la banda toque tu cuerpo, juntando los omóplatos.",
+      "description": "Hold a resistance band at chest height with straight arms. Pull your hands apart until the band touches your chest, squeezing your shoulder blades together.",
       "type": "reps",
-      "equipment": ["Banda elástica"],
+      "equipment": ["Resistance band"],
       "defaultTarget": { "type": "reps", "value": 15 },
       "timePerRep": 3,
       "isBilateral": false
     },
     {
       "name": "Scapular Wall Slides",
-      "description": "Con una banda en los antebrazos, apóyalos contra la pared. Desliza los brazos hacia arriba manteniendo la tensión hacia afuera.",
+      "description": "Loop a band around your forearms and press them against a wall. Slide your arms overhead smoothly while maintaining outward tension on the band.",
       "type": "reps",
-      "equipment": ["Banda elástica", "Pared"],
+      "equipment": ["Resistance band", "Wall"],
       "defaultTarget": { "type": "reps", "value": 12 },
       "timePerRep": 5,
       "isBilateral": false
     },
     {
       "name": "Y-Raises",
-      "description": "Con el torso inclinado hacia adelante y espalda recta, eleva mancuernas ligeras formando una Y con los brazos. Inicia el movimiento desde las escápulas.",
+      "description": "Hinge forward with a flat back and raise light dumbbells upward into a Y shape. Initiate every rep from the lower traps and shoulder blades.",
       "type": "reps",
-      "equipment": ["Mancuernas"],
+      "equipment": ["Dumbbells"],
       "defaultTarget": { "type": "reps", "value": 12 },
       "timePerRep": 4,
       "weightUnit": "lbs",
@@ -225,7 +225,7 @@
     },
     {
       "name": "Front Plank",
-      "description": "Apoyo en antebrazos y puntas de los pies. Contrae abdomen y glúteos mientras empujas el suelo para separar los omóplatos.",
+      "description": "Support yourself on forearms and toes with a neutral spine. Brace your abs and glutes while pressing the floor away to protract your shoulder blades slightly.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -233,16 +233,16 @@
     },
     {
       "name": "Face Pulls",
-      "description": "Jala una banda hacia tu rostro separando las manos al final del movimiento, rotando los hombros hacia atrás. Controla el regreso.",
+      "description": "Pull a resistance band toward your face while separating your hands and externally rotating your shoulders at the finish. Control the return.",
       "type": "reps",
-      "equipment": ["Banda elástica"],
+      "equipment": ["Resistance band"],
       "defaultTarget": { "type": "reps", "value": 15 },
       "timePerRep": 3,
       "isBilateral": false
     },
     {
       "name": "Hollow Hold",
-      "description": "Boca arriba, pega la zona lumbar al suelo. Eleva hombros y piernas unos centímetros y mantén la tensión sin arquear la espalda baja.",
+      "description": "Lie on your back and press your lower back firmly into the floor. Lift your shoulders and straight legs a few inches off the ground and hold steady tension.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 30, "unit": "s" },
@@ -250,9 +250,9 @@
     },
     {
       "name": "Ankle Inversion",
-      "description": "Con una banda anclada lateralmente al pie, rota el tobillo hacia adentro contra la resistencia de forma lenta y controlada.",
+      "description": "With a band anchored laterally around your forefoot, turn your ankle inward against resistance in a slow, controlled arc.",
       "type": "reps",
-      "equipment": ["Banda elástica"],
+      "equipment": ["Resistance band"],
       "defaultTarget": { "type": "reps", "value": 15 },
       "timePerRep": 4,
       "isBilateral": true,
@@ -260,7 +260,7 @@
     },
     {
       "name": "Downward Dog",
-      "description": "Desde cuadrupedia, eleva la cadera formando una V invertida. Empuja el suelo con las manos y alarga la columna, flexionando las rodillas si es necesario.",
+      "description": "From hands and knees, press your hips up and back into an inverted V. Push firmly through your palms to lengthen your spine, bending the knees if needed.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -268,16 +268,16 @@
     },
     {
       "name": "Supine Hamstring Stretch",
-      "description": "Boca arriba, coloca una banda en el pie y eleva la pierna recta. Tira suavemente para acercar la pierna al torso sin levantar la cadera.",
+      "description": "Lie on your back with a band looped around one foot and extend the leg upward. Gently draw the leg closer without letting your opposite hip lift.",
       "type": "timed",
-      "equipment": ["Banda elástica"],
+      "equipment": ["Resistance band"],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
       "isBilateral": true,
       "switchSidesDuration": 5
     },
     {
       "name": "Cat-Cow",
-      "description": "En cuadrupedia, alterna entre arquear la espalda hacia abajo al inhalar y redondearla hacia arriba empujando el suelo al exhalar.",
+      "description": "On hands and knees, alternate smoothly between arching your back as you inhale and rounding your spine toward the ceiling as you exhale.",
       "type": "reps",
       "equipment": [],
       "defaultTarget": { "type": "reps", "value": 10 },
@@ -286,7 +286,7 @@
     },
     {
       "name": "Lying Spinal Twist",
-      "description": "Boca arriba, cruza una rodilla sobre tu cuerpo hacia el suelo mientras mantienes el brazo opuesto extendido y anclado al piso.",
+      "description": "Lie on your back, draw one knee across your body toward the floor, and keep your opposite arm extended out and anchored to the ground.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -295,7 +295,7 @@
     },
     {
       "name": "Knees to Chest",
-      "description": "Boca arriba, abraza tus rodillas contra el pecho. Realiza movimientos suaves para masajear la zona lumbar contra el suelo.",
+      "description": "Lie on your back and hug both knees softly toward your chest. Rock gently side to side to release lower-back tension.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -303,7 +303,7 @@
     },
     {
       "name": "Quadruped Wrist Rocks",
-      "description": "En cuadrupedia con las manos bajo los hombros, balancea tu peso ligeramente hacia adelante hasta sentir el estiramiento en las muñecas y regresa.",
+      "description": "On hands and knees with wrists stacked under shoulders, rock your weight gently forward until you feel a stretch through your wrists, then return.",
       "type": "reps",
       "equipment": [],
       "defaultTarget": { "type": "reps", "value": 12 },
@@ -312,7 +312,7 @@
     },
     {
       "name": "Deep Squat Hold",
-      "description": "Baja a una sentadilla profunda manteniendo los talones apoyados. Usa los codos para empujar suavemente las rodillas hacia afuera y mantén el pecho erguido.",
+      "description": "Drop into a deep squat with your heels planted. Press your elbows gently against the inside of your knees while keeping your chest lifted.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 60, "unit": "s" },
@@ -320,7 +320,7 @@
     },
     {
       "name": "Thread the Needle",
-      "description": "Desde cuadrupedia, desliza un brazo por debajo del torso hasta que el hombro y la cabeza toquen el suelo. Siente la torsión en la espalda media.",
+      "description": "From hands and knees, slide one arm underneath your torso until your shoulder and temple rest lightly on the floor, feeling a thoracic rotation.",
       "type": "timed",
       "equipment": [],
       "defaultTarget": { "type": "time", "value": 30, "unit": "s" },
@@ -331,7 +331,7 @@
   "routines": [
     {
       "name": "15-Minute Full Body",
-      "description": "Rutina eficiente de cuerpo completo utilizando movimientos compuestos de movilidad. Ideal para mantenimiento diario.",
+      "description": "Efficient full-body mobility sequence using compound movements. Ideal for daily maintenance and joint prep.",
       "restBetweenMovements": 10,
       "restBetweenSets": 15,
       "autoAdvance": true,
@@ -339,8 +339,8 @@
       "keepAwake": true
     },
     {
-      "name": "Cimientos y Cadena Posterior",
-      "description": "Foco principal en pies, tobillos, isquiotibiales y fascia toracolumbar para mejorar las mecánicas de impacto.",
+      "name": "Foundations & Posterior Chain",
+      "description": "Focused on feet, ankles, hamstrings, and the thoracolumbar fascia to build resilient ground mechanics and posterior stability.",
       "restBetweenMovements": 15,
       "restBetweenSets": 20,
       "autoAdvance": true,
@@ -348,8 +348,8 @@
       "keepAwake": true
     },
     {
-      "name": "Desbloqueo de Cadera",
-      "description": "Trabajo de flexores, cuádriceps y movilidad rotacional. Ideal para contrarrestar posturas sedentes prolongadas.",
+      "name": "Hip Unlock",
+      "description": "Targets hip flexors, quads, and rotational hip mobility to counteract long hours of sitting and restore squat and stride depth.",
       "restBetweenMovements": 15,
       "restBetweenSets": 20,
       "autoAdvance": true,
@@ -357,31 +357,13 @@
       "keepAwake": true
     },
     {
-      "name": "Hombros Blindados",
-      "description": "Enfocado en la salud escapular, apertura torácica y estabilización del manguito rotador.",
+      "name": "Bulletproof Shoulders",
+      "description": "Focused on scapular control, thoracic extension, and rotator cuff stability for resilient overhead and pressing mechanics.",
       "restBetweenMovements": 15,
       "restBetweenSets": 20,
       "autoAdvance": true,
       "audioEnabled": true,
       "keepAwake": true
-    },
-    {
-      "name": "Piernas Frescas",
-      "description": "Rutina de recuperación enfocada en la descarga excéntrica y la cadena fascial, ideal tras entrenamientos de fondo.",
-      "restBetweenMovements": 15,
-      "restBetweenSets": 15,
-      "autoAdvance": true,
-      "audioEnabled": true,
-      "keepAwake": true
-    },
-    {
-      "name": "Estiramiento Nocturno",
-      "description": "Activación parasimpática mediante movimientos fluidos para liberar tensión residual en zona lumbar y caderas.",
-      "restBetweenMovements": 10,
-      "restBetweenSets": 10,
-      "autoAdvance": true,
-      "audioEnabled": true,
-      "keepAwake": false
     },
     {
       "name": "Post-Run Mobility",
@@ -437,37 +419,37 @@
     },
     {
       "routineName": "15-Minute Full Body",
-      "movementName": "Deep Squat Hold",
+      "movementName": "Band Pull-Aparts",
       "order": 3,
-      "target": { "type": "time", "value": 60, "unit": "s" },
+      "target": { "type": "reps", "value": 15 },
       "sets": 1
     },
     {
       "routineName": "15-Minute Full Body",
-      "movementName": "Downward Dog",
+      "movementName": "Deep Squat Hold",
       "order": 4,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
       "routineName": "15-Minute Full Body",
-      "movementName": "Lunge with Rotation",
+      "movementName": "Downward Dog",
       "order": 5,
+      "target": { "type": "time", "value": 60, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "15-Minute Full Body",
+      "movementName": "Lunge with Rotation",
+      "order": 6,
       "target": { "type": "reps", "value": 8 },
       "sets": 1
     },
     {
       "routineName": "15-Minute Full Body",
       "movementName": "Pigeon Stretch",
-      "order": 6,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "15-Minute Full Body",
-      "movementName": "Band Pull-Aparts",
       "order": 7,
-      "target": { "type": "reps", "value": 15 },
+      "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
@@ -478,28 +460,28 @@
       "sets": 1
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Plantar Fascia Release",
       "order": 1,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Calf Stretch",
       "order": 2,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Single-Leg Balance",
       "order": 3,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Arch Raises",
       "order": 4,
       "target": { "type": "reps", "value": 10 },
@@ -507,103 +489,103 @@
       "restBetweenSets": 15
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Forward Fold",
       "order": 5,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
-      "movementName": "Seated Straddle",
-      "order": 6,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 2,
-      "restBetweenSets": 15
-    },
-    {
-      "routineName": "Cimientos y Cadena Posterior",
-      "movementName": "Cobra Extension",
-      "order": 7,
-      "target": { "type": "time", "value": 45, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Passive Hang",
-      "order": 8,
+      "order": 6,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 2,
       "restBetweenSets": 20
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
-      "movementName": "Single-Leg Glute Bridge",
-      "order": 9,
-      "target": { "type": "reps", "value": 10 },
+      "routineName": "Foundations & Posterior Chain",
+      "movementName": "Seated Straddle",
+      "order": 7,
+      "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 2,
       "restBetweenSets": 15
     },
     {
-      "routineName": "Cimientos y Cadena Posterior",
+      "routineName": "Foundations & Posterior Chain",
       "movementName": "Ankle Inversion",
-      "order": 10,
+      "order": 8,
       "target": { "type": "reps", "value": 15 },
       "sets": 2,
       "restBetweenSets": 15
     },
     {
-      "routineName": "Desbloqueo de Cadera",
+      "routineName": "Foundations & Posterior Chain",
+      "movementName": "Cobra Extension",
+      "order": 9,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Foundations & Posterior Chain",
+      "movementName": "Single-Leg Glute Bridge",
+      "order": 10,
+      "target": { "type": "reps", "value": 10 },
+      "sets": 2,
+      "restBetweenSets": 15
+    },
+    {
+      "routineName": "Hip Unlock",
       "movementName": "Monster Walks",
       "order": 1,
       "target": { "type": "reps", "value": 15 },
       "sets": 1
     },
     {
-      "routineName": "Desbloqueo de Cadera",
-      "movementName": "Quad Release",
-      "order": 2,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Desbloqueo de Cadera",
+      "routineName": "Hip Unlock",
       "movementName": "Kneeling Wall Stretch",
-      "order": 3,
+      "order": 2,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 2,
       "restBetweenSets": 15
     },
     {
-      "routineName": "Desbloqueo de Cadera",
-      "movementName": "90/90 Hip Switch",
+      "routineName": "Hip Unlock",
+      "movementName": "Lunge with Rotation",
+      "order": 3,
+      "target": { "type": "reps", "value": 8 },
+      "sets": 1
+    },
+    {
+      "routineName": "Hip Unlock",
+      "movementName": "Quad Release",
       "order": 4,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Desbloqueo de Cadera",
-      "movementName": "Butterfly Stretch",
+      "routineName": "Hip Unlock",
+      "movementName": "90/90 Hip Switch",
       "order": 5,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Desbloqueo de Cadera",
-      "movementName": "Pigeon Stretch",
+      "routineName": "Hip Unlock",
+      "movementName": "Butterfly Stretch",
       "order": 6,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Desbloqueo de Cadera",
-      "movementName": "Lunge with Rotation",
+      "routineName": "Hip Unlock",
+      "movementName": "Pigeon Stretch",
       "order": 7,
-      "target": { "type": "reps", "value": 8 },
+      "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Desbloqueo de Cadera",
+      "routineName": "Hip Unlock",
       "movementName": "Hollow Hold",
       "order": 8,
       "target": { "type": "time", "value": 30, "unit": "s" },
@@ -611,21 +593,21 @@
       "restBetweenSets": 20
     },
     {
-      "routineName": "Desbloqueo de Cadera",
+      "routineName": "Hip Unlock",
       "movementName": "Side Plank",
       "order": 9,
       "target": { "type": "time", "value": 30, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Side Child's Pose",
       "order": 1,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Thoracic Roller Extensions",
       "order": 2,
       "target": { "type": "reps", "value": 10 },
@@ -633,21 +615,21 @@
       "restBetweenSets": 15
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Trap Release",
       "order": 3,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Wall Pec Stretch",
       "order": 4,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Band Pull-Aparts",
       "order": 5,
       "target": { "type": "reps", "value": 15 },
@@ -655,7 +637,7 @@
       "restBetweenSets": 15
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Scapular Wall Slides",
       "order": 6,
       "target": { "type": "reps", "value": 12 },
@@ -663,7 +645,7 @@
       "restBetweenSets": 20
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Y-Raises",
       "order": 7,
       "target": { "type": "reps", "value": 12 },
@@ -673,23 +655,23 @@
       "weightUnit": "lbs"
     },
     {
-      "routineName": "Hombros Blindados",
-      "movementName": "Front Plank",
-      "order": 8,
-      "target": { "type": "time", "value": 45, "unit": "s" },
-      "sets": 2,
-      "restBetweenSets": 20
-    },
-    {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Face Pulls",
-      "order": 9,
+      "order": 8,
       "target": { "type": "reps", "value": 15 },
       "sets": 2,
       "restBetweenSets": 15
     },
     {
-      "routineName": "Hombros Blindados",
+      "routineName": "Bulletproof Shoulders",
+      "movementName": "Front Plank",
+      "order": 9,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 2,
+      "restBetweenSets": 20
+    },
+    {
+      "routineName": "Bulletproof Shoulders",
       "movementName": "Quadruped Wrist Rocks",
       "order": 10,
       "target": { "type": "reps", "value": 12 },
@@ -697,105 +679,6 @@
       "restBetweenSets": 15
     },
     {
-      "routineName": "Piernas Frescas",
-      "movementName": "Plantar Fascia Release",
-      "order": 1,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "Quad Release",
-      "order": 2,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "Calf Stretch",
-      "order": 3,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "Kneeling Wall Stretch",
-      "order": 4,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "Pigeon Stretch",
-      "order": 5,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "Downward Dog",
-      "order": 6,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "Supine Hamstring Stretch",
-      "order": 7,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 2,
-      "restBetweenSets": 15
-    },
-    {
-      "routineName": "Piernas Frescas",
-      "movementName": "90/90 Hip Switch",
-      "order": 8,
-      "target": { "type": "time", "value": 75, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Estiramiento Nocturno",
-      "movementName": "Side Child's Pose",
-      "order": 1,
-      "target": { "type": "time", "value": 75, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Estiramiento Nocturno",
-      "movementName": "Cat-Cow",
-      "order": 2,
-      "target": { "type": "reps", "value": 12 },
-      "sets": 1
-    },
-    {
-      "routineName": "Estiramiento Nocturno",
-      "movementName": "Lying Spinal Twist",
-      "order": 3,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Estiramiento Nocturno",
-      "movementName": "Knees to Chest",
-      "order": 4,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Estiramiento Nocturno",
-      "movementName": "Butterfly Stretch",
-      "order": 5,
-      "target": { "type": "time", "value": 90, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Estiramiento Nocturno",
-      "movementName": "Seated Straddle",
-      "order": 6,
-      "target": { "type": "time", "value": 90, "unit": "s" },
-      "sets": 1
-    },
-    {
       "routineName": "Post-Run Mobility",
       "movementName": "Calf Stretch",
       "order": 1,
@@ -804,23 +687,23 @@
     },
     {
       "routineName": "Post-Run Mobility",
-      "movementName": "Supine Hamstring Stretch",
+      "movementName": "Kneeling Wall Stretch",
       "order": 2,
       "target": { "type": "time", "value": 40, "unit": "s" },
       "sets": 1
     },
     {
       "routineName": "Post-Run Mobility",
-      "movementName": "Kneeling Wall Stretch",
-      "order": 3,
-      "target": { "type": "time", "value": 40, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Post-Run Mobility",
       "movementName": "Quad Release",
-      "order": 4,
+      "order": 3,
       "target": { "type": "time", "value": 35, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "90/90 Hip Switch",
+      "order": 4,
+      "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     },
     {
@@ -828,6 +711,13 @@
       "movementName": "Pigeon Stretch",
       "order": 5,
       "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "Supine Hamstring Stretch",
+      "order": 6,
+      "target": { "type": "time", "value": 40, "unit": "s" },
       "sets": 1
     },
     {
@@ -846,30 +736,30 @@
     },
     {
       "routineName": "Desk Neck & Back Reset",
-      "movementName": "Thoracic Roller Extensions",
+      "movementName": "Scapular Wall Slides",
       "order": 3,
       "target": { "type": "reps", "value": 8 },
       "sets": 1
     },
     {
       "routineName": "Desk Neck & Back Reset",
-      "movementName": "Cat-Cow",
+      "movementName": "Thoracic Roller Extensions",
       "order": 4,
       "target": { "type": "reps", "value": 8 },
       "sets": 1
     },
     {
       "routineName": "Desk Neck & Back Reset",
-      "movementName": "Thread the Needle",
+      "movementName": "Cat-Cow",
       "order": 5,
-      "target": { "type": "time", "value": 25, "unit": "s" },
+      "target": { "type": "reps", "value": 8 },
       "sets": 1
     },
     {
       "routineName": "Desk Neck & Back Reset",
-      "movementName": "Scapular Wall Slides",
+      "movementName": "Thread the Needle",
       "order": 6,
-      "target": { "type": "reps", "value": 8 },
+      "target": { "type": "time", "value": 25, "unit": "s" },
       "sets": 1
     },
     {
@@ -881,16 +771,16 @@
     },
     {
       "routineName": "Pre-Squat Warmup",
-      "movementName": "90/90 Hip Switch",
+      "movementName": "Lunge with Rotation",
       "order": 2,
-      "target": { "type": "time", "value": 45, "unit": "s" },
+      "target": { "type": "reps", "value": 6 },
       "sets": 1
     },
     {
       "routineName": "Pre-Squat Warmup",
-      "movementName": "Lunge with Rotation",
+      "movementName": "90/90 Hip Switch",
       "order": 3,
-      "target": { "type": "reps", "value": 6 },
+      "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     },
     {
@@ -902,16 +792,16 @@
     },
     {
       "routineName": "Pre-Squat Warmup",
-      "movementName": "Deep Squat Hold",
+      "movementName": "Thoracic Roller Extensions",
       "order": 5,
-      "target": { "type": "time", "value": 60, "unit": "s" },
+      "target": { "type": "reps", "value": 10 },
       "sets": 1
     },
     {
       "routineName": "Pre-Squat Warmup",
-      "movementName": "Thoracic Roller Extensions",
+      "movementName": "Deep Squat Hold",
       "order": 6,
-      "target": { "type": "reps", "value": 10 },
+      "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
     },
     {
@@ -930,7 +820,7 @@
     },
     {
       "routineName": "Before-Bed Unwind",
-      "movementName": "Forward Fold",
+      "movementName": "Butterfly Stretch",
       "order": 3,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
@@ -944,22 +834,15 @@
     },
     {
       "routineName": "Before-Bed Unwind",
-      "movementName": "Butterfly Stretch",
+      "movementName": "Lying Spinal Twist",
       "order": 5,
-      "target": { "type": "time", "value": 60, "unit": "s" },
-      "sets": 1
-    },
-    {
-      "routineName": "Before-Bed Unwind",
-      "movementName": "Cobra Extension",
-      "order": 6,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     },
     {
       "routineName": "Before-Bed Unwind",
-      "movementName": "Lying Spinal Twist",
-      "order": 7,
+      "movementName": "Knees to Chest",
+      "order": 6,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     }

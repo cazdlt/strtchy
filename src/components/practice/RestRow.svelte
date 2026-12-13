@@ -8,6 +8,7 @@
 		isActive = false,
 		isCompleted = false,
 		onSkip,
+		onAdjustTime,
 		isPaused = false
 	}: {
 		label?: string;
@@ -16,6 +17,7 @@
 		isActive?: boolean;
 		isCompleted?: boolean;
 		onSkip?: () => void;
+		onAdjustTime?: (delta: number) => void;
 		isPaused?: boolean;
 	} = $props();
 
@@ -63,12 +65,26 @@
 	</div>
 
 	{#if isActive}
-		<button
-			onclick={onSkip}
-			disabled={isPaused}
-			class="bg-accent-primary hover:bg-accent-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-primary text-white px-3 py-1.5 text-[11px] font-display font-bold uppercase tracking-wide transition-colors relative z-10"
-		>
-			Skip
-		</button>
+		<div class="flex items-center gap-1.5 relative z-10">
+			{#if onAdjustTime}
+				<button
+					onclick={() => onAdjustTime(10)}
+					disabled={isPaused}
+					class="bg-surface hover:bg-accent-track disabled:opacity-50 disabled:cursor-not-allowed border border-accent-track text-text-secondary hover:text-text-primary px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors"
+					aria-label="Add 10 seconds to rest"
+				>
+					+10s
+				</button>
+			{/if}
+			{#if onSkip}
+				<button
+					onclick={onSkip}
+					disabled={isPaused}
+					class="bg-accent-primary hover:bg-accent-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-primary text-white px-3 py-1.5 text-[11px] font-display font-bold uppercase tracking-wide transition-colors"
+				>
+					Skip
+				</button>
+			{/if}
+		</div>
 	{/if}
 </div>

@@ -188,9 +188,20 @@
 		: 'border-accent-track hover:border-accent-primary'}"
 >
 	<!-- Set label + mobile action buttons -->
-	<div class="flex items-center justify-between sm:w-12 sm:block sm:justify-start">
-		<div class="text-sm font-display text-text-secondary">
-			{getSetDisplay()}
+	<div class="flex items-center justify-between sm:w-20 sm:block sm:justify-start">
+		<div class="flex items-center gap-1.5 sm:flex-col sm:items-start sm:gap-0.5">
+			<span class="text-sm font-display text-text-secondary">
+				{getSetDisplay()}
+			</span>
+			{#if isBilateral && side}
+				<span
+					class="px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider border {isActive
+						? 'bg-accent-primary/15 text-accent-primary border-accent-primary/40'
+						: 'bg-surface-elevated text-text-muted border-accent-track'}"
+				>
+					{side === 'left' ? 'Left' : 'Right'}
+				</span>
+			{/if}
 		</div>
 
 		<!-- Mobile: skip + complete -->
@@ -254,7 +265,7 @@
 	<div class="flex-1 min-w-0">
 		{#if movementType === 'timed'}
 			{#if showTimer}
-				<div class="flex items-center gap-3 justify-center sm:justify-start">
+				<div class="flex flex-wrap items-center gap-2 sm:gap-3 justify-center sm:justify-start">
 					<button
 						onclick={() => session.toggleActiveSetTimerPaused()}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 bg-accent-primary hover:bg-accent-primary-light flex items-center justify-center text-white"
@@ -279,10 +290,30 @@
 							<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
 						</svg>
 					</button>
-					<div class="font-bold w-24 text-center transition-all">
-						<span class="text-3xl {activeSetTimerPaused ? 'text-warning' : 'text-text-primary'}">{formatTime(activeSetTimerValue)}</span>
-						<span class="text-text-muted text-lg mx-1">/</span>
-						<span class="text-text-secondary text-lg {isTargetOverridden ? 'text-accent-primary' : ''}">{formatTime(effectiveTarget)}</span>
+					<div class="flex items-center gap-1.5">
+						<button
+							onclick={() => session.adjustActiveSetDuration(-5)}
+							disabled={isPaused}
+							class="min-h-11 sm:h-9 px-2.5 text-xs font-mono font-bold bg-surface-elevated hover:bg-accent-track disabled:opacity-40 disabled:cursor-not-allowed border border-accent-track flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
+							aria-label="Subtract 5 seconds"
+							title="-5s"
+						>
+							-5s
+						</button>
+						<div class="font-bold w-24 text-center transition-all">
+							<span class="text-3xl {activeSetTimerPaused ? 'text-warning' : 'text-text-primary'}">{formatTime(activeSetTimerValue)}</span>
+							<span class="text-text-muted text-lg mx-1">/</span>
+							<span class="text-text-secondary text-lg {isTargetOverridden ? 'text-accent-primary' : ''}">{formatTime(effectiveTarget)}</span>
+						</div>
+						<button
+							onclick={() => session.adjustActiveSetDuration(5)}
+							disabled={isPaused}
+							class="min-h-11 sm:h-9 px-2.5 text-xs font-mono font-bold bg-surface-elevated hover:bg-accent-track disabled:opacity-40 disabled:cursor-not-allowed border border-accent-track flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
+							aria-label="Add 5 seconds"
+							title="+5s"
+						>
+							+5s
+						</button>
 					</div>
 				</div>
 			{:else}

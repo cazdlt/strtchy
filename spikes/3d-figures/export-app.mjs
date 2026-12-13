@@ -34,7 +34,11 @@ const COVER_SHOTS = {
 	'Desbloqueo de Cadera': { env: 'yoga', model: 'mei-a', id: 'pigeon', pose: 'fold', opts: { azimuth: 45, heightFrac: 0.45 } },
 	'Hombros Blindados': { env: 'gym', model: 'karim', id: 'band-pull-aparts', pose: null, opts: { azimuth: 25, heightFrac: 0.5 } },
 	'Piernas Frescas': { env: 'country', model: 'amara', id: 'supine-hamstring-stretch', pose: null, opts: { azimuth: 75, heightFrac: 0.42, feetY: 0.8 } },
-	'Estiramiento Nocturno': { env: 'beach', model: 'kenji', id: 'knees-to-chest', pose: null, opts: { azimuth: 75, heightFrac: 0.45, feetY: 0.86 } }
+	'Estiramiento Nocturno': { env: 'beach', model: 'kenji', id: 'knees-to-chest', pose: null, opts: { azimuth: 75, heightFrac: 0.45, feetY: 0.86 } },
+	'Post-Run Mobility': { env: 'wild', model: 'sione', id: 'quad-release', pose: null, opts: { azimuth: 55, heightFrac: 0.44, feetY: 0.84 } },
+	'Desk Neck & Back Reset': { env: 'home', model: 'ruth', id: 'thread-the-needle', pose: null, opts: { azimuth: 55, heightFrac: 0.44, feetY: 0.84 } },
+	'Pre-Squat Warmup': { env: 'gym', model: 'priya', id: 'deep-squat-hold', pose: null, opts: { azimuth: 45, heightFrac: 0.46, feetY: 0.84 } },
+	'Before-Bed Unwind': { env: 'yoga', model: 'c1a', id: 'lying-spinal-twist', pose: null, opts: { azimuth: 60, heightFrac: 0.42, feetY: 0.84 } }
 };
 // Full-bleed backgrounds for the sign-in / sign-up pages (static/assets/hero/<name>.jpg).
 const HEROES = {

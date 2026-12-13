@@ -18,6 +18,7 @@ function slugify(text) {
 const generalCues = [
   { slug: 'get-ready', phrase: 'Get ready' },
   { slug: 'switch-sides', phrase: 'Switch sides' },
+  { slug: 'each-side', phrase: 'Each side' },
   { slug: 'rest', phrase: 'Rest' },
   { slug: 'halfway', phrase: 'Halfway' },
   { slug: 'practice-complete', phrase: 'Practice complete' },

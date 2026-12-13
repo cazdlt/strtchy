@@ -53,6 +53,7 @@ export const MOVEMENT_MAPPINGS: MovementIdentity[] = [
 export const UTILITY_CUES = new Set([
   'get-ready',
   'switch-sides',
+  'each-side',
   'rest',
   'next-up',
   'practice-complete',

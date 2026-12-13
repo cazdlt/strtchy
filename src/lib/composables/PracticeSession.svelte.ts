@@ -201,6 +201,9 @@ export class PracticeSession {
         this.audio?.playVoiceCue('get-ready', 500);
         if (this.movements[0]?.name) {
           this.audio?.playVoiceCue({ name: this.movements[0].name, id: this.movements[0].movementId }, 1400);
+          if (this.movements[0].isBilateral) {
+            this.audio?.playVoiceCue('each-side', 3000);
+          }
         }
       }
       this.timer.startRest(
@@ -244,6 +247,7 @@ export class PracticeSession {
     value: number,
     opts?: { weight?: number | null; weightUnit?: string | null; rating?: number | null },
   ) {
+    this.timer.stopActiveSet();
     const key = generateSetKey(movementId, setNumber, side);
     const record: SetRecord = {
       movementId,
@@ -269,6 +273,7 @@ export class PracticeSession {
   }
 
   skipSet(movementId: string, setNumber: number, side: Side) {
+    this.timer.stopActiveSet();
     const key = generateSetKey(movementId, setNumber, side);
     const record: SetRecord = {
       movementId,
@@ -365,29 +370,35 @@ export class PracticeSession {
     // Movement complete — advance to next
     const currentIdx = this.movements.findIndex((m) => m.id === movementId);
     if (currentIdx < this.movements.length - 1) {
-      const nextMovement = this.movements[currentIdx + 1];
-      if (this.restBetweenMovements > 0) {
-        this.audio?.play('restStart');
-        if (this.settings.voiceEnabled && nextMovement?.name) {
-          this.audio?.playVoiceCue('next-up', 700);
-          this.audio?.playVoiceCue({ name: nextMovement.name, id: nextMovement.movementId }, 1600);
+      this.#startBetweenMovementsRest(currentIdx, this.movements[currentIdx + 1]);
+    }
+  }
+
+  #startBetweenMovementsRest(currentIdx: number, nextMovement: MovementSnapshot) {
+    if (this.restBetweenMovements > 0) {
+      this.audio?.play('restStart');
+      if (this.settings.voiceEnabled && nextMovement?.name) {
+        this.audio?.playVoiceCue('next-up', 700);
+        this.audio?.playVoiceCue({ name: nextMovement.name, id: nextMovement.movementId }, 1600);
+        if (nextMovement.isBilateral) {
+          this.audio?.playVoiceCue('each-side', 3200);
         }
-        this.timer.startRest(
-          this.restBetweenMovements,
-          'between-movements',
-          nextMovement.name,
-          undefined,
-          () => {
-            this.audio?.play('restEnd');
-            this.#syncCurrentIndexToNextIncomplete();
-            this.#checkAndStartTimer();
-          },
-          () => this.audio?.play('countdown'),
-        );
-      } else {
-        this.currentMovementIndex = currentIdx + 1;
-        this.#checkAndStartTimer();
       }
+      this.timer.startRest(
+        this.restBetweenMovements,
+        'between-movements',
+        nextMovement.name,
+        undefined,
+        () => {
+          this.audio?.play('restEnd');
+          this.#syncCurrentIndexToNextIncomplete();
+          this.#checkAndStartTimer();
+        },
+        () => this.audio?.play('countdown'),
+      );
+    } else {
+      this.currentMovementIndex = currentIdx + 1;
+      this.#checkAndStartTimer();
     }
   }
 
@@ -498,18 +509,41 @@ export class PracticeSession {
     const movement = this.movements[next.movementIndex];
     if (!movement) return;
 
-    if (movement.type === 'timed' && movement.target.value > 0) {
+    const duration = this.getTargetOverride(next.movementId, next.setNumber, next.side) ?? movement.target.value;
+
+    if (movement.type === 'timed' && duration > 0) {
       this.audio?.play('setStart');
       this.timer.startActiveSet(
-        movement.target.value,
+        duration,
         () => {}, // UI reads from timer.activeSetInfo
         () => {
+          const completedValue = this.getTargetOverride(next.movementId, next.setNumber, next.side) ?? duration;
           this.audio?.play('setComplete');
-          this.completeSet(next.movementId, next.setNumber, next.side, movement.target.value);
+          this.completeSet(next.movementId, next.setNumber, next.side, completedValue);
         },
         () => this.audio?.play('countdown'),
+        () => {
+          if (this.settings.voiceEnabled) {
+            this.audio?.playVoiceCue('halfway');
+          } else {
+            this.audio?.play('halfway');
+          }
+        },
+        () => this.audio?.play('tenSecondsLeft'),
       );
     }
+  }
+
+  adjustActiveSetDuration(delta: number) {
+    const next = this.findNextIncompleteSet();
+    const newDuration = this.timer.adjustActiveSetDuration(delta);
+    if (newDuration !== null && next) {
+      this.setTargetOverride(next.movementId, next.setNumber, next.side, newDuration);
+    }
+  }
+
+  adjustRestDuration(delta: number) {
+    this.timer.adjustRestDuration(delta);
   }
 
   resetActiveSetTimer() {
@@ -567,6 +601,7 @@ export class PracticeSession {
     const next = [...this.movements];
     [next[idx], next[newIdx]] = [next[newIdx], next[idx]];
     this.movements = next.map((m, i) => ({ ...m, order: i }));
+    this.#syncCurrentIndexToNextIncomplete();
     this.hasRoutineChanges = true;
   }
 
@@ -575,10 +610,76 @@ export class PracticeSession {
     if (idx === -1) return;
     const movement = this.movements[idx];
     const newSets = Math.max(1, movement.sets + delta);
+
+    if (newSets < movement.sets) {
+      let completedChanged = false;
+      let skippedChanged = false;
+      let overridesChanged = false;
+
+      for (const [key, record] of this.completedSets) {
+        if (record.movementId === movementId && record.setNumber > newSets) {
+          this.completedSets.delete(key);
+          completedChanged = true;
+        }
+      }
+      for (const [key, record] of this.skippedSets) {
+        if (record.movementId === movementId && record.setNumber > newSets) {
+          this.skippedSets.delete(key);
+          skippedChanged = true;
+        }
+      }
+      for (let s = newSets + 1; s <= movement.sets; s++) {
+        for (const side of ['left', 'right', null] as Side[]) {
+          const overrideKey = generateSetKey(movementId, s, side);
+          if (this.targetOverrides.delete(overrideKey)) {
+            overridesChanged = true;
+          }
+        }
+      }
+
+      if (completedChanged) this.completedSets = new Map(this.completedSets);
+      if (skippedChanged) this.skippedSets = new Map(this.skippedSets);
+      if (overridesChanged) this.targetOverrides = new Map(this.targetOverrides);
+    }
+
     this.movements = this.movements.map((m, i) =>
       i === idx ? { ...m, sets: newSets } : m,
     );
     this.hasRoutineChanges = true;
+
+    const totalForMovement = movement.isBilateral ? newSets * 2 : newSets;
+    const completedForMovement = this.#countCompletedForMovement(movementId);
+
+    if (
+      (this.timer.state === 'rest' || this.timer.state === 'switchSides') &&
+      (this.timer.restInfo?.type === 'between-sets' || this.timer.restInfo?.type === 'switch-sides') &&
+      this.currentMovementIndex === idx &&
+      completedForMovement >= totalForMovement
+    ) {
+      this.timer.stopRest();
+      if (this.settings.autoPlay && idx < this.movements.length - 1 && this.restBetweenMovements > 0) {
+        this.#startBetweenMovementsRest(idx, this.movements[idx + 1]);
+      } else {
+        this.#syncCurrentIndexToNextIncomplete();
+        this.#checkAndStartTimer();
+      }
+      return;
+    }
+
+    if (
+      this.timer.state === 'activeSet' &&
+      this.currentMovementIndex === idx &&
+      completedForMovement >= totalForMovement
+    ) {
+      this.timer.stopActiveSet();
+      this.#syncCurrentIndexToNextIncomplete();
+      this.#checkAndStartTimer();
+      return;
+    }
+
+    if (!this.timer.restInfo && !this.timer.activeSetInfo) {
+      this.#syncCurrentIndexToNextIncomplete();
+    }
   }
 
   updateNotes(movementId: string, note: string) {

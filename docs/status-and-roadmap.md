@@ -10,7 +10,7 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Core product (movements, routines, practice player) | Live | 37 built-in movements, 10 built-in routines (incl. 4 niche hook routines), direct `/routine/[id]/play` links |
+| Core product (movements, routines, practice player) | Live | 37 built-in movements, 8 built-in routines (incl. niche hook routines), direct `/routine/[id]/play` links |
 | 3D art & voice cues | Live | Static 3D renders + normalized MP3 cues |
 | Auth, multi-tenancy & guest mode | Live | BetterAuth v1, Google OAuth, Resend password reset, guest auto-claim |
 | REST API & MCP server | Live | `/api/*` + `/api/mcp` (16 tools, 3 resources, 1 prompt); public `/integrations` docs page live |
@@ -22,7 +22,7 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
 ### Shipped & Working
 
 - **Core Product**
-  - Movement library with **37 built-in movements** and **10 built-in routines** (including 4 niche hook routines: *Post-Run Mobility*, *Desk Neck & Back Reset*, *Pre-Squat Warmup*, *Before-Bed Unwind*), plus custom movements and routines per user.
+  - Movement library with **37 built-in movements** and **8 built-in routines** (including niche hook routines: *Post-Run Mobility*, *Desk Neck & Back Reset*, *Pre-Squat Warmup*, *Before-Bed Unwind*), plus custom movements and routines per user.
   - Direct-to-player shareable routine links (`/routine/[id]/play`) and **Copy Play Link** action on built-in routines (opens guided player immediately in guest mode with no login wall).
   - Guided **Practice Player** (`PracticeSession.svelte.ts` + `PracticeTimer.svelte.ts`) supporting timed, rep-based, weighted, and resistance-band movements, bilateral left/right switching, configurable rests, transient pre-practice routine edits, screen Wake Lock, and session summaries.
   - **3D Movement Art & Routine Covers** rendered via the Thrixel/Three.js pipeline (`src/lib/art/`), plus broadcast-normalized MP3 **Voice Cues** with a profile toggle.
@@ -87,6 +87,7 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 - **Practice Reminders**: Web Push notifications and/or optional email reminders (via Resend) to drive repeat sessions.
 - **MCP Server Expansion**: Add prompts, tools, and workflow ergonomics based on real usage from early AI/fitness users.
 - **Practice History & Analytics**: Richer streaks, volume/time trends, and routine completion insights on `/practices` once users accumulate multi-week history.
+- **IAM & Role-Based Access Control (RBAC)**: Flexible role/permission model (initial example: `admin`, `instructor`/`coach`, `user` — exact roles TBD) via BetterAuth, enabling admin accounts for platform/content management and future instructor/trainer accounts alongside standard user accounts.
 
 ### P3 — Later (After Validated Repeat Usage)
 

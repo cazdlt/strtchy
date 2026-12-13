@@ -667,7 +667,7 @@
 												<TypeIcon weight="duotone" size={14} class="text-accent-primary" />
 												<span>{getTypeLabel(rm.movement.type)}</span>
 												{#if rm.isBilateral}
-													<span>· L/R</span>
+													<span class="text-accent-primary">· L/R · Each side</span>
 												{/if}
 											</div>
 										</div>

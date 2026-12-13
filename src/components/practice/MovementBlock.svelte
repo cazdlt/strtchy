@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
-	import { Info } from 'phosphor-svelte';
+	import { ArrowsLeftRight, Info } from 'phosphor-svelte';
 	import SetRow from './SetRow.svelte';
 	import RestRow from './RestRow.svelte';
 	import MovementArt from '../ui/MovementArt.svelte';
@@ -186,21 +186,30 @@
 				</svg>
 			</button>
 		</div>
+		{#if art}
+			<button
+				type="button"
+				onclick={() => onShowDetails?.()}
+				class="w-10 h-10 bg-inset shrink-0 border border-accent-track hover:border-accent-primary transition-colors overflow-hidden"
+				aria-label="Preview {movement.name}"
+				title="Preview animation & cues"
+			>
+				<MovementArt {movement} class="w-full h-full" />
+			</button>
+		{/if}
 		<button
 			onclick={() => (collapsed = !collapsed)}
 			class="flex-1 min-w-0 text-left hover:bg-surface-elevated transition-colors p-2 -m-2"
 		>
 			<div class="flex items-center gap-2 flex-wrap">
-				{#if art}
-					<MovementArt {movement} class="w-10 h-10 bg-inset shrink-0" />
-				{/if}
 				<h3 class="font-title font-bold text-text-primary">{movement.name}</h3>
 				<span class="inline-flex items-center px-2 py-0.5 text-xs font-body uppercase tracking-wider bg-surface-elevated text-text-secondary border border-accent-track">
 					{movement.type}
 				</span>
 				{#if movement.isBilateral}
-					<span class="inline-flex items-center px-2 py-0.5 text-xs font-body uppercase tracking-wider bg-accent-primary/20 text-accent-primary border border-accent-primary/30">
-						L/R
+					<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-accent-primary/20 text-accent-primary border border-accent-primary/30">
+						<ArrowsLeftRight weight="bold" size={12} />
+						L / R · Each side
 					</span>
 				{/if}
 			</div>
@@ -271,7 +280,7 @@
 				<div class="flex items-center gap-3">
 					<button
 						onclick={() => onAdjustSets?.(-1)}
-						disabled={movement.sets <= 1}
+						disabled={liveMovement.sets <= 1}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center bg-surface-elevated border border-accent-track text-text-secondary hover:text-text-primary hover:border-accent-primary disabled:opacity-50 transition-colors"
 						aria-label="Remove set"
 					>
@@ -328,6 +337,7 @@
 						isActive={active}
 						isCompleted={completed}
 						onSkip={active ? () => session.skipRest() : undefined}
+						onAdjustTime={active ? (d) => session.adjustRestDuration(d) : undefined}
 						isPaused={session.timer.isPaused}
 					/>
 				{/if}

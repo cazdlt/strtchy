@@ -8,7 +8,9 @@ export type SoundType =
   | "restEnd"
   | "switchSides"
   | "practiceComplete"
-  | "rep";
+  | "rep"
+  | "halfway"
+  | "tenSecondsLeft";
 
 export function slugifyAudioName(text: string): string {
   return resolveAudioCueSlug(text);
@@ -94,8 +96,10 @@ export class AudioController {
     const commonCues = [
       'get-ready',
       'switch-sides',
+      'each-side',
       'rest',
       'next-up',
+      'halfway',
       'practice-complete',
     ];
     for (const cue of [...commonCues, ...movementNamesOrRefs]) {
@@ -382,6 +386,19 @@ export class AudioController {
       case "rep":
         // Crisp, subtle tactile click
         this.playPercussionClick(650, 0.035, 0, 0.16);
+        break;
+      case "halfway":
+        // Soft single warm bell tone when voice cues are off
+        this.playWarmTone(587.33, 0.25, 0, {
+          type: "sine",
+          filterFreq: 2200,
+          peakGain: 0.14,
+        });
+        break;
+      case "tenSecondsLeft":
+        // Subtle two-tap cue distinct from the 3-second countdown
+        this.playPercussionClick(840, 0.045, 0, 0.14);
+        this.playPercussionClick(960, 0.045, 0.14, 0.15);
         break;
     }
   }

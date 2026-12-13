@@ -123,9 +123,18 @@
 
 	// Movement detail modal state
 	let selectedMovementId = $state<string | null>(null);
-	const movementDetailsMap = $derived(
-		new Map<string, any>(initialData.allRoutineMovements.map((rm: any) => [rm.movementId, rm.movement]))
-	);
+	const movementDetailsMap = $derived.by(() => {
+		const map = new Map<string, any>();
+		for (const group of Object.values(data.groupedMovements || {}) as Array<any[]>) {
+			for (const m of group) {
+				map.set(m.id, m);
+			}
+		}
+		for (const rm of initialData.allRoutineMovements as any[]) {
+			map.set(rm.movementId, rm.movement);
+		}
+		return map;
+	});
 	const selectedMovement = $derived(
 		selectedMovementId ? movementDetailsMap.get(selectedMovementId) ?? null : null
 	);
@@ -466,13 +475,15 @@
 		{#if session.hasStarted && session.settings.autoPlay}
 			{@const restInfo = session.timer.restInfo}
 			{@const isRestActive = session.timer.state === 'rest' && restInfo?.type === 'get-ready'}
-			{@const currentDuration = 15}
+			{@const currentDuration = restInfo?.type === 'get-ready' ? restInfo.duration : 15}
 			<InlineRestTimer
 				remainingTime={isRestActive ? (restInfo?.remaining ?? currentDuration) : currentDuration}
 				totalDuration={currentDuration}
 				type="get-ready"
 				nextExerciseName={restInfo?.nextMovementName || session.movements[0]?.name || ''}
+				nextMovement={session.movements[0] ?? null}
 				onSkip={isRestActive ? () => session.skipRest() : undefined}
+				onAdjustTime={isRestActive ? (d) => session.adjustRestDuration(d) : undefined}
 				isActive={isRestActive}
 				isCompleted={firstMovementCompleted}
 				isPaused={isPaused}
@@ -528,13 +539,16 @@
 				{@const isRestActive = session.timer.state === 'rest' && session.timer.restInfo?.type === 'between-movements' && session.currentMovementIndex === index}
 				{@const nextMovement = session.movements[index + 1]}
 				{@const isNextMovementStarted = session.isSetCompleted(nextMovement.id, 1, nextMovement.isBilateral ? 'left' : null)}
+				{@const restTotalDuration = isRestActive && session.timer.restInfo ? session.timer.restInfo.duration : data.practice.routine.restBetweenMovements}
 
 				<InlineRestTimer
 					remainingTime={isRestActive ? (session.timer.restInfo?.remaining ?? data.practice.routine.restBetweenMovements) : data.practice.routine.restBetweenMovements}
-					totalDuration={data.practice.routine.restBetweenMovements}
+					totalDuration={restTotalDuration}
 					type="between-movements"
 					nextExerciseName={nextMovement.name}
+					{nextMovement}
 					onSkip={isRestActive ? () => session.skipRest() : undefined}
+					onAdjustTime={isRestActive ? (d) => session.adjustRestDuration(d) : undefined}
 					isActive={isRestActive}
 					isCompleted={isNextMovementStarted}
 					isPaused={isPaused}
