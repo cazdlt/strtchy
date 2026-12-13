@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="evening">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strtchy — Mapa Visual y Flujos de Usuario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme="evening"] {
+      --color-base: #151515;
+      --color-surface: #1f1f1f;
+      --color-surface-elevated: #2a2a2a;
+      --color-surface-warm: #252220;
+      --color-inset: #0f0f0f;
+      --color-inset-hover: #1a1a1a;
+      --color-text-primary: #faf8f5;
+      --color-text-secondary: #d4d0c7;
+      --color-text-muted: #a09b92;
+      --color-accent-primary: #5b8db8;
+      --color-accent-primary-light: #7ba3c4;
+      --color-accent-secondary: #8ab4d9;
+      --color-accent-warm: #e07a5f;
+      --color-accent-track: #3d3a36;
+      --color-success: #7aa87a;
+      --color-warning: #c9a35a;
+      --color-error: #b87a7a;
+      --shadow-elevated: 0 4px 24px rgba(224, 122, 95, 0.12), 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="morning"] {
+      --color-base: #f5f1ea;
+      --color-surface: #ffffff;
+      --color-surface-elevated: #faf8f5;
+      --color-surface-warm: #f0ebe3;
+      --color-inset: #e8e3db;
+      --color-inset-hover: #e0dad1;
+      --color-text-primary: #1a1814;
+      --color-text-secondary: #4a4640;
+      --color-text-muted: #7a756b;
+      --color-accent-primary: #2d5a85;
+      --color-accent-primary-light: #4a7ba7;
+      --color-accent-secondary: #6a9bc7;
+      --color-accent-warm: #c55a40;
+      --color-accent-track: #e0d9d0;
+      --color-success: #5a9a5a;
+      --color-warning: #b8924a;
+      --color-error: #a85a5a;
+      --shadow-elevated: 0 4px 24px rgba(197, 90, 64, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--color-base);
+      color: var(--color-text-primary);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--color-inset);
+      color: var(--color-accent-secondary);
+      padding: 0.1rem 0.35rem;
+      border: 1px solid var(--color-accent-track);
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--color-surface);
+      border-bottom: 2px solid var(--color-accent-track);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 0.75rem; }
+
+    .brand-logo {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-logo span { color: var(--color-accent-warm); }
+
+    .brand-tag {
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-accent-track);
+      padding: 0.15rem 0.5rem;
+    }
+
+    .nav-links { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--color-text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--color-text-primary);
+      background: var(--color-surface-elevated);
+      border-color: var(--color-accent-primary);
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      background: var(--color-inset);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-accent-track);
+      padding: 0.42rem 0.8rem;
+      font-family: "DM Mono", monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .theme-toggle:hover { border-color: var(--color-accent-warm); }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem;
+    }
+
+    .section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 5.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 2px solid var(--color-accent-track);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 0.06em;
+    }
+
+    .section-subtitle {
+      font-family: "DM Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Controls / Tabs */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-accent-track);
+      padding: 0.6rem 1rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--color-surface-elevated);
+      color: var(--color-text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--color-accent-primary);
+      color: #ffffff;
+      border-color: var(--color-accent-primary);
+    }
+
+    .visual-stage {
+      background: var(--color-surface);
+      border: 1px solid var(--color-accent-track);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .stage-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-accent-track);
+    }
+
+    .stage-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      font-family: "DM Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--color-text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+
+    .dot-public { background: var(--color-success); }
+    .dot-guest { background: var(--color-warning); }
+    .dot-auth { background: var(--color-accent-primary); }
+    .dot-decision { background: var(--color-accent-warm); }
+
+    /* Interactive SVG Canvas */
+    .svg-scroll {
+      overflow-x: auto;
+      background: var(--color-inset);
+      border: 1px solid var(--color-accent-track);
+      padding: 1rem;
+    }
+
+    svg.diagram {
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      display: block;
+    }
+
+    .node-group { cursor: pointer; transition: opacity 0.15s ease; }
+    .node-group:hover .node-box { stroke: var(--color-accent-warm); stroke-width: 2.2; }
+    .node-group.selected .node-box { stroke: var(--color-accent-warm); stroke-width: 2.5; }
+    .node-group.dimmed { opacity: 0.28; }
+
+    .edge-path {
+      fill: none;
+      stroke: var(--color-accent-track);
+      stroke-width: 2;
+      transition: stroke 0.15s ease, opacity 0.15s ease;
+    }
+
+    .edge-path.highlight {
+      stroke: var(--color-accent-warm);
+      stroke-width: 2.6;
+    }
+
+    .edge-path.dimmed { opacity: 0.2; }
+
+    .edge-label {
+      font-family: "DM Mono", monospace;
+      font-size: 11px;
+      fill: var(--color-text-muted);
+    }
+
+    .inspector {
+      margin-top: 1rem;
+      background: var(--color-inset);
+      border: 1px solid var(--color-accent-track);
+      border-left: 3px solid var(--color-accent-warm);
+      padding: 1rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .inspector-main { flex: 1; min-width: 260px; }
+    .inspector-main h4 { font-size: 1rem; margin-bottom: 0.25rem; }
+    .inspector-main p { font-size: 0.88rem; color: var(--color-text-secondary); }
+
+    .inspector-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      font-family: "DM Mono", monospace;
+      font-size: 0.74rem;
+      padding: 0.22rem 0.55rem;
+      border: 1px solid var(--color-accent-track);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+    }
+
+    /* Practice Player Visual State Machine */
+    .player-controls {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toggle-chip {
+      cursor: pointer;
+      background: var(--color-inset);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-accent-track);
+      padding: 0.4rem 0.75rem;
+      font-family: "DM Mono", monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .toggle-chip.on {
+      border-color: var(--color-success);
+      color: var(--color-success);
+      background: var(--color-surface-elevated);
+    }
+
+    .action-btn {
+      cursor: pointer;
+      background: var(--color-accent-warm);
+      color: #ffffff;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      font-family: "DM Mono", monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .action-btn:hover { opacity: 0.92; }
+
+    .timeline-track {
+      display: flex;
+      align-items: stretch;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding: 1rem;
+      background: var(--color-inset);
+      border: 1px solid var(--color-accent-track);
+    }
+
+    .state-block {
+      flex: 1 0 145px;
+      cursor: pointer;
+      background: var(--color-surface);
+      border: 1px solid var(--color-accent-track);
+      border-top: 3px solid var(--color-accent-primary);
+      padding: 0.8rem;
+      text-align: left;
+      color: var(--color-text-primary);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .state-block:hover { transform: translateY(-2px); }
+
+    .state-block.active {
+      background: var(--color-surface-warm);
+      border-color: var(--color-accent-warm);
+      border-top-color: var(--color-accent-warm);
+    }
+
+    .state-block.rest { border-top-color: var(--color-warning); }
+    .state-block.done { border-top-color: var(--color-success); }
+
+    .state-phase {
+      font-family: "DM Mono", monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .state-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .state-timer {
+      font-family: "DM Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--color-accent-secondary);
+    }
+
+    .state-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--color-text-muted);
+      font-family: "DM Mono", monospace;
+      font-size: 1rem;
+      user-select: none;
+    }
+
+    .signals-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .signal-card {
+      background: var(--color-inset);
+      border: 1px solid var(--color-accent-track);
+      padding: 0.85rem;
+    }
+
+    .signal-label {
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .signal-val {
+      font-size: 0.88rem;
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">STRT<span>CHY</span></div>
+      <span class="brand-tag">Visual Flows</span>
+    </div>
+    <nav class="nav-links" aria-label="Secciones visuales">
+      <a class="nav-link" href="#flujos">Flujos de Usuario</a>
+      <a class="nav-link" href="#mapa">Mapa de Pantallas</a>
+      <a class="nav-link" href="#player">Simulador del Player</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button">Tema: Evening</button>
+  </header>
+
+  <main class="container">
+    <!-- 1. Diagramas de Flujo de Usuario -->
+    <section class="section" id="flujos">
+      <div class="section-header">
+        <h2>1. Flujos de Usuario</h2>
+        <span class="section-subtitle">Casos de uso de producto · Haz clic en cada paso para ver qué hace el usuario</span>
+      </div>
+
+      <div class="tab-row" id="flowTabs"></div>
+
+      <div class="visual-stage">
+        <div class="stage-bar">
+          <div class="stage-title" id="flowTitle"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-public"></span>Explorar / Sin cuenta</span>
+            <span class="legend-item"><span class="dot dot-guest"></span>Práctica activa</span>
+            <span class="legend-item"><span class="dot dot-auth"></span>Tu cuenta</span>
+            <span class="legend-item"><span class="dot dot-decision"></span>Decisión del usuario</span>
+          </div>
+        </div>
+
+        <div class="svg-scroll" id="flowCanvasWrap"></div>
+        <div class="inspector" id="flowInspector"></div>
+      </div>
+    </section>
+
+    <!-- 2. Mapa Visual de Pantallas -->
+    <section class="section" id="mapa">
+      <div class="section-header">
+        <h2>2. Mapa Visual de Pantallas</h2>
+        <span class="section-subtitle">Cómo navega una persona por toda la app · Haz clic en cualquier pantalla</span>
+      </div>
+
+      <div class="visual-stage">
+        <div class="stage-bar">
+          <div class="stage-title">Recorrido completo dentro de Strtchy</div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-public"></span>Abierta a todos</span>
+            <span class="legend-item"><span class="dot dot-guest"></span>Sesión de práctica</span>
+            <span class="legend-item"><span class="dot dot-auth"></span>Personal (con cuenta)</span>
+          </div>
+        </div>
+        <div class="svg-scroll" id="sitemapWrap"></div>
+        <div class="inspector" id="sitemapInspector"></div>
+      </div>
+    </section>
+
+    <!-- 3. Simulador Visual del Practice Player -->
+    <section class="section" id="player">
+      <div class="section-header">
+        <h2>3. Línea de Tiempo del Practice Player</h2>
+        <span class="section-subtitle">Estados de <code>PracticeSession</code> + <code>PracticeTimer</code></span>
+      </div>
+
+      <div class="visual-stage">
+        <div class="stage-bar">
+          <div class="player-controls">
+            <button class="toggle-chip on" id="toggleBilateral" type="button">Bilateral: ON</button>
+            <button class="toggle-chip on" id="toggleVoice" type="button">Voice Cues: ON</button>
+            <button class="toggle-chip on" id="toggleWake" type="button">Wake Lock: ON</button>
+          </div>
+          <button class="action-btn" id="nextStateBtn" type="button">Avanzar estado →</button>
+        </div>
+
+        <div class="timeline-track" id="playerTimeline"></div>
+
+        <div class="signals-row" id="playerSignals"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem("strtchy-docs-theme") || "evening";
+    root.setAttribute("data-theme", savedTheme);
+    themeToggle.textContent = savedTheme === "evening" ? "Tema: Evening" : "Tema: Morning";
+
+    themeToggle.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "evening" ? "morning" : "evening";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("strtchy-docs-theme", next);
+      themeToggle.textContent = next === "evening" ? "Tema: Evening" : "Tema: Morning";
+    });
+
+    const COLORS = {
+      public: "var(--color-success)",
+      guest: "var(--color-warning)",
+      auth: "var(--color-accent-primary)",
+      decision: "var(--color-accent-warm)"
+    };
+
+    // 1. Flowcharts Data (user-centric flows)
+    const flowDiagrams = [
+      {
+        id: "explore-start",
+        label: "1. Explorar y Practicar (Sin cuenta)",
+        title: "Descubrir ejercicios, probar una rutina de inmediato y conservar el progreso al registrarse",
+        nodes: [
+          { id: "landing", x: 30, y: 110, w: 155, h: 66, type: "public", title: "Descubrir", sub: "/ · /routines", detail: "Llega a Strtchy y explora las 6 rutinas listas para usar y los 37 ejercicios con ilustraciones 3D." },
+          { id: "inspect", x: 235, y: 110, w: 165, h: 66, type: "public", title: "Revisar Detalle", sub: "/routine/[id] · /movements", detail: "Ve qué equipo necesita, si hay ejercicios bilaterales, tiempos y descansos antes de empezar." },
+          { id: "practice", x: 455, y: 110, w: 165, h: 66, type: "guest", title: "Practicar Ya", sub: "/practice/[id]", detail: "Inicia la sesión guiada sin crear cuenta, con temporizador, voz, audio y pantalla activa." },
+          { id: "decision", x: 675, y: 105, w: 155, h: 76, type: "decision", title: "¿Guardar historial?", sub: "Al finalizar", detail: "Ve su resumen de práctica. Puede seguir probando libremente o crear su cuenta para no perder su historial." },
+          { id: "claim", x: 880, y: 40, w: 160, h: 64, type: "auth", title: "Crear Cuenta", sub: "/register · /login", detail: "Al registrarse o entrar, todas las prácticas que hizo como invitado pasan automáticamente a su perfil." },
+          { id: "continue", x: 880, y: 175, w: 160, h: 64, type: "public", title: "Seguir Probando", sub: "Modo invitado", detail: "Sus sesiones recientes siguen visibles en este navegador hasta que decida crear una cuenta." }
+        ],
+        edges: [
+          { from: "landing", to: "inspect", label: "Elegir" },
+          { from: "inspect", to: "practice", label: "Iniciar" },
+          { from: "practice", to: "decision", label: "Terminar" },
+          { from: "decision", to: "claim", label: "Sí, guardar" },
+          { from: "decision", to: "continue", label: "Luego" }
+        ]
+      },
+      {
+        id: "customize-practice",
+        label: "2. Personalizar Sesión y Progresión",
+        title: "Adaptar una única práctica (antes o en vivo) y registrar pesos, tiempos, reps y sensaciones",
+        nodes: [
+          { id: "pre", x: 30, y: 110, w: 170, h: 66, type: "public", title: "Ajuste Previo", sub: "/routine/[id]", detail: "Antes de darle Play, reordena ejercicios, quita/añade alguno o ajusta sets, tiempos y pesos solo para hoy." },
+          { id: "live-struct", x: 255, y: 110, w: 175, h: 66, type: "guest", title: "Cambios en Vivo", sub: "/practice/[id]", detail: "Durante la práctica puede añadir un ejercicio extra, reordenar los siguientes o sumar/restar sets." },
+          { id: "live-prog", x: 485, y: 110, w: 185, h: 66, type: "guest", title: "Progresión por Set", sub: "Pesos · Reps · Rating", detail: "Modifica tiempo o reps reales, sube/baja el peso usado, marca sets saltados, añade notas y califica la dificultad." },
+          { id: "save-ask", x: 725, y: 105, w: 155, h: 76, type: "decision", title: "¿Actualizar rutina?", sub: "Si cambió estructura", detail: "Si modificó una rutina propia, decide si esos cambios quedan permanentes o solo aplican a esta sesión." },
+          { id: "summary", x: 920, y: 110, w: 130, h: 66, type: "auth", title: "Resumen", sub: "/summary", detail: "Muestra exactamente lo ejecutado hoy y guarda la foto fiel de esa sesión en su historial." }
+        ],
+        edges: [
+          { from: "pre", to: "live-struct", label: "Empezar" },
+          { from: "live-struct", to: "live-prog", label: "Ejecutar" },
+          { from: "live-prog", to: "save-ask", label: "Finalizar" },
+          { from: "save-ask", to: "summary", label: "Confirmar" }
+        ]
+      },
+      {
+        id: "create-library",
+        label: "3. Crear Ejercicios y Rutinas",
+        title: "Construir tu biblioteca personal de ejercicios y armar rutinas a tu medida",
+        nodes: [
+          { id: "need", x: 30, y: 110, w: 165, h: 66, type: "auth", title: "Tu Biblioteca", sub: "/movements · /routines", detail: "Cuando los ejercicios o rutinas base no cubren tu entrenamiento, creas los tuyos propios." },
+          { id: "new-mov", x: 255, y: 40, w: 185, h: 66, type: "auth", title: "Nuevo Ejercicio", sub: "/movement/create", detail: "Elige tipo (tiempo, reps, peso o banda), si es bilateral, tiempo por rep, equipo y sube tu propia imagen." },
+          { id: "new-rt", x: 255, y: 180, w: 185, h: 66, type: "auth", title: "Nueva Rutina", sub: "/routine/create", detail: "Combina ejercicios base y propios, define orden, sets, metas, descansos, auto-avance y audio." },
+          { id: "edit", x: 510, y: 110, w: 175, h: 66, type: "auth", title: "Evolucionar", sub: ".../edit", detail: "Edita tus ejercicios o rutinas cuando quieras subir cargas, cambiar descansos o depurar movimientos." },
+          { id: "use", x: 750, y: 110, w: 170, h: 66, type: "guest", title: "Practicar", sub: "/practice/[id]", detail: "Tus creaciones conviven con las rutinas base y están listas para usarse en cualquier momento." }
+        ],
+        edges: [
+          { from: "need", to: "new-mov", label: "Crear ejercicio" },
+          { from: "need", to: "new-rt", label: "Crear rutina" },
+          { from: "new-mov", to: "edit", label: "Usar / Ajustar" },
+          { from: "new-rt", to: "edit", label: "Refinar" },
+          { from: "edit", to: "use", label: "Entrenar" }
+        ]
+      },
+      {
+        id: "progress-history",
+        label: "4. Revisar Progreso e Historial",
+        title: "Consultar sesiones pasadas para medir constancia y planificar la siguiente carga",
+        nodes: [
+          { id: "dash", x: 30, y: 110, w: 165, h: 66, type: "auth", title: "Dashboard", sub: "/ (con cuenta)", detail: "Vista rápida de tus rutinas recientes y acceso directo a retomar o iniciar una práctica." },
+          { id: "list", x: 260, y: 110, w: 175, h: 66, type: "auth", title: "Historial", sub: "/practices", detail: "Listado de todas tus prácticas completadas con fecha, rutina y duración." },
+          { id: "detail", x: 500, y: 110, w: 185, h: 66, type: "auth", title: "Detalle de Sesión", sub: "Sets · Pesos · Notas", detail: "Ves qué sets completaste o saltaste, pesos/tiempos reales y calificación de esfuerzo de ese día." },
+          { id: "next", x: 750, y: 110, w: 175, h: 66, type: "guest", title: "Siguiente Sesión", sub: "/routine/[id]", detail: "Con esos datos decides si hoy subes peso, aumentas repeticiones o mantienes el ritmo." }
+        ],
+        edges: [
+          { from: "dash", to: "list", label: "Ver historial" },
+          { from: "list", to: "detail", label: "Inspeccionar" },
+          { from: "detail", to: "next", label: "Ajustar hoy" }
+        ]
+      },
+      {
+        id: "profile-ai",
+        label: "5. Preferencias, Cuenta e IA",
+        title: "Configurar cómo te guía la app, recuperar acceso o conectar asistentes de IA",
+        nodes: [
+          { id: "prefs", x: 30, y: 40, w: 185, h: 66, type: "auth", title: "Preferencias Player", sub: "/profile", detail: "Define tus valores por defecto: auto-avance, tonos, guía por voz (Voice Cues), Wake Lock y tema Evening/Morning." },
+          { id: "ai", x: 30, y: 180, w: 185, h: 66, type: "auth", title: "Asistente IA / MCP", sub: "/profile (API Key)", detail: "Genera tu clave personal para que un asistente de IA lea tus rutinas o te diseñe una rutina de recuperación." },
+          { id: "applied", x: 290, y: 110, w: 185, h: 66, type: "guest", title: "Experiencia a Medida", sub: "En cada práctica", detail: "Cada sesión nueva respeta tus preferencias de audio, voz y pantalla sin tener que reconfigurarlas." },
+          { id: "forgot", x: 550, y: 110, w: 185, h: 66, type: "public", title: "Recuperar Acceso", sub: "/forgot → /reset-password", detail: "Si olvidas tu contraseña, recibes un enlace por correo para restablecerla y volver a tus rutinas." }
+        ],
+        edges: [
+          { from: "prefs", to: "applied", label: "Aplica en" },
+          { from: "ai", to: "applied", label: "Sincroniza" },
+          { from: "applied", to: "forgot", label: "Soporte cuenta" }
+        ]
+      }
+    ];
+
+    let activeDiagramIdx = 0;
+    let activeFlowNodeId = flowDiagrams[0].nodes[0].id;
+
+    const flowTabsEl = document.getElementById("flowTabs");
+    const flowTitleEl = document.getElementById("flowTitle");
+    const flowCanvasWrap = document.getElementById("flowCanvasWrap");
+    const flowInspector = document.getElementById("flowInspector");
+
+    function renderFlowDiagram() {
+      const diag = flowDiagrams[activeDiagramIdx];
+      if (!diag.nodes.some((n) => n.id === activeFlowNodeId)) {
+        activeFlowNodeId = diag.nodes[0].id;
+      }
+
+      flowTabsEl.innerHTML = flowDiagrams
+        .map(
+          (d, i) =>
+            `<button class="tab-btn ${i === activeDiagramIdx ? "active" : ""}" data-diag="${i}" type="button">${d.label}</button>`
+        )
+        .join("");
+
+      flowTitleEl.textContent = diag.title;
+
+      const edgesSvg = diag.edges
+        .map((e) => {
+          const from = diag.nodes.find((n) => n.id === e.from);
+          const to = diag.nodes.find((n) => n.id === e.to);
+          const x1 = from.x + from.w;
+          const y1 = from.y + from.h / 2;
+          const x2 = to.x;
+          const y2 = to.y + to.h / 2;
+          const mx = (x1 + x2) / 2;
+          const isHl = e.from === activeFlowNodeId || e.to === activeFlowNodeId;
+          return `
+            <path class="edge-path ${isHl ? "highlight" : ""}" d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" marker-end="url(#arrow-${isHl ? "hl" : "base"})" />
+            <text class="edge-label" x="${mx}" y="${(y1 + y2) / 2 - 6}" text-anchor="middle">${e.label}</text>
+          `;
+        })
+        .join("");
+
+      const nodesSvg = diag.nodes
+        .map((n) => {
+          const isSel = n.id === activeFlowNodeId;
+          const strokeColor = COLORS[n.type];
+          return `
+            <g class="node-group ${isSel ? "selected" : ""}" data-node="${n.id}">
+              <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="var(--color-surface)" stroke="${strokeColor}" stroke-width="${isSel ? 2.5 : 1.5}" />
+              <rect x="${n.x}" y="${n.y}" width="5" height="${n.h}" fill="${strokeColor}" />
+              <text x="${n.x + 14}" y="${n.y + 26}" fill="var(--color-text-primary)" font-size="13" font-weight="700">${n.title}</text>
+              <text x="${n.x + 14}" y="${n.y + 46}" fill="var(--color-text-muted)" font-family="DM Mono, monospace" font-size="11">${n.sub}</text>
+            </g>
+          `;
+        })
+        .join("");
+
+      flowCanvasWrap.innerHTML = `
+        <svg class="diagram" viewBox="0 0 1060 305" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-accent-track)" />
+            </marker>
+            <marker id="arrow-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-accent-warm)" />
+            </marker>
+          </defs>
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+
+      const selectedNode = diag.nodes.find((n) => n.id === activeFlowNodeId);
+      flowInspector.innerHTML = `
+        <div class="inspector-main">
+          <h4>${selectedNode.title}</h4>
+          <p>${selectedNode.detail}</p>
+        </div>
+        <div class="inspector-meta">
+          <span class="pill">${selectedNode.sub}</span>
+        </div>
+      `;
+    }
+
+    flowTabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-diag]");
+      if (!btn) return;
+      activeDiagramIdx = Number(btn.dataset.diag);
+      activeFlowNodeId = flowDiagrams[activeDiagramIdx].nodes[0].id;
+      renderFlowDiagram();
+    });
+
+    flowCanvasWrap.addEventListener("click", (e) => {
+      const g = e.target.closest("[data-node]");
+      if (!g) return;
+      activeFlowNodeId = g.dataset.node;
+      renderFlowDiagram();
+    });
+
+    renderFlowDiagram();
+
+    // 2. Visual Sitemap
+    const sitemapNodes = [
+      { id: "home", x: 30, y: 145, w: 140, h: 60, type: "public", title: "Inicio /", sub: "Landing / Dashboard", detail: "Muestra landing pública si es visitante o dashboard resumen si hay sesión." },
+      { id: "routines", x: 230, y: 65, w: 150, h: 58, type: "public", title: "Rutinas", sub: "/routines", detail: "Lista de rutinas built-in y personalizadas del usuario." },
+      { id: "movements", x: 230, y: 225, w: 150, h: 58, type: "public", title: "Movimientos", sub: "/movements", detail: "Catálogo visual con renders 3D de los 37 movimientos base y propios." },
+      { id: "routine-detail", x: 440, y: 65, w: 155, h: 58, type: "public", title: "Detalle Rutina", sub: "/routine/[id]", detail: "Vista de ejercicios, descansos y edición transitoria antes de empezar." },
+      { id: "routine-create", x: 440, y: 0, w: 155, h: 52, type: "auth", title: "Crear/Editar Rutina", sub: "/routine/create · edit", detail: "Arma tus propias rutinas eligiendo ejercicios, orden, sets, metas y descansos." },
+      { id: "movement-detail", x: 440, y: 225, w: 155, h: 58, type: "public", title: "Detalle Mov.", sub: "/movement/[id]", detail: "Instrucciones, equipo, bilateralidad y arte 3D." },
+      { id: "movement-create", x: 440, y: 295, w: 155, h: 52, type: "auth", title: "Crear/Editar Mov.", sub: "/movement/create · edit", detail: "Crea ejercicios propios con tipo de medición, bilateralidad e imagen personalizada." },
+      { id: "practice", x: 660, y: 65, w: 165, h: 58, type: "guest", title: "Practice Player", sub: "/practice/[id]", detail: "Reproductor guiado con ajustes en vivo (pesos, tiempos, reps, rating y notas), incluso sin cuenta." },
+      { id: "summary", x: 880, y: 65, w: 150, h: 58, type: "guest", title: "Resumen", sub: "/practice/.../summary", detail: "Estadísticas de la sesión recién terminada." },
+      { id: "login", x: 230, y: 325, w: 150, h: 58, type: "public", title: "Cuenta / Acceso", sub: "/login · /register", detail: "Inicia sesión o crea tu cuenta conservando las prácticas que hayas hecho como invitado." },
+      { id: "history", x: 660, y: 225, w: 165, h: 58, type: "auth", title: "Historial", sub: "/practices", detail: "Revisa todas tus sesiones anteriores, cargas reales, notas y calificaciones." },
+      { id: "profile", x: 660, y: 325, w: 165, h: 58, type: "auth", title: "Perfil & IA", sub: "/profile", detail: "Preferencias de audio/voz/pantalla y API Key para conectar asistentes de IA." }
+    ];
+
+    const sitemapEdges = [
+      { from: "home", to: "routines" },
+      { from: "home", to: "movements" },
+      { from: "home", to: "login" },
+      { from: "routines", to: "routine-detail" },
+      { from: "routines", to: "routine-create" },
+      { from: "routine-create", to: "routine-detail" },
+      { from: "movements", to: "movement-detail" },
+      { from: "movements", to: "movement-create" },
+      { from: "movement-create", to: "movement-detail" },
+      { from: "routine-detail", to: "practice" },
+      { from: "practice", to: "summary" },
+      { from: "summary", to: "history" },
+      { from: "login", to: "profile" },
+      { from: "login", to: "history" }
+    ];
+
+    let activeSiteNode = "practice";
+    const sitemapWrap = document.getElementById("sitemapWrap");
+    const sitemapInspector = document.getElementById("sitemapInspector");
+
+    function renderSitemap() {
+      const connectedIds = new Set([activeSiteNode]);
+      sitemapEdges.forEach((e) => {
+        if (e.from === activeSiteNode) connectedIds.add(e.to);
+        if (e.to === activeSiteNode) connectedIds.add(e.from);
+      });
+
+      const edgesSvg = sitemapEdges
+        .map((e) => {
+          const from = sitemapNodes.find((n) => n.id === e.from);
+          const to = sitemapNodes.find((n) => n.id === e.to);
+          const x1 = from.x + from.w;
+          const y1 = from.y + from.h / 2;
+          const x2 = to.x;
+          const y2 = to.y + to.h / 2;
+          const mx = (x1 + x2) / 2;
+          const isHl = e.from === activeSiteNode || e.to === activeSiteNode;
+          return `<path class="edge-path ${isHl ? "highlight" : "dimmed"}" d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" marker-end="url(#map-arrow-${isHl ? "hl" : "base"})" />`;
+        })
+        .join("");
+
+      const nodesSvg = sitemapNodes
+        .map((n) => {
+          const isSel = n.id === activeSiteNode;
+          const isDim = !connectedIds.has(n.id);
+          const color = COLORS[n.type];
+          return `
+            <g class="node-group ${isSel ? "selected" : ""} ${isDim ? "dimmed" : ""}" data-sitenode="${n.id}">
+              <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="var(--color-surface)" stroke="${color}" stroke-width="${isSel ? 2.5 : 1.5}" />
+              <rect x="${n.x}" y="${n.y}" width="5" height="${n.h}" fill="${color}" />
+              <text x="${n.x + 14}" y="${n.y + 24}" fill="var(--color-text-primary)" font-size="13" font-weight="700">${n.title}</text>
+              <text x="${n.x + 14}" y="${n.y + 42}" fill="var(--color-text-muted)" font-family="DM Mono, monospace" font-size="10.5">${n.sub}</text>
+            </g>
+          `;
+        })
+        .join("");
+
+      sitemapWrap.innerHTML = `
+        <svg class="diagram" viewBox="0 -10 1060 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="map-arrow-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-accent-track)" />
+            </marker>
+            <marker id="map-arrow-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-accent-warm)" />
+            </marker>
+          </defs>
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+
+      const sel = sitemapNodes.find((n) => n.id === activeSiteNode);
+      sitemapInspector.innerHTML = `
+        <div class="inspector-main">
+          <h4>${sel.title}</h4>
+          <p>${sel.detail}</p>
+        </div>
+        <div class="inspector-meta">
+          <span class="pill">${sel.sub}</span>
+        </div>
+      `;
+    }
+
+    sitemapWrap.addEventListener("click", (e) => {
+      const g = e.target.closest("[data-sitenode]");
+      if (!g) return;
+      activeSiteNode = g.dataset.sitenode;
+      renderSitemap();
+    });
+
+    renderSitemap();
+
+    // 3. Practice Player Visual Timeline
+    let isBilateral = true;
+    let isVoice = true;
+    let isWake = true;
+    let activePlayerIdx = 0;
+
+    const toggleBilateral = document.getElementById("toggleBilateral");
+    const toggleVoice = document.getElementById("toggleVoice");
+    const toggleWake = document.getElementById("toggleWake");
+    const nextStateBtn = document.getElementById("nextStateBtn");
+    const playerTimeline = document.getElementById("playerTimeline");
+    const playerSignals = document.getElementById("playerSignals");
+
+    function buildPlayerStates() {
+      const states = [
+        { phase: "Inicio", name: "Get Ready", timer: "3s", kind: "rest", audio: "Tono de inicio + voz: 'Get ready'", wake: "Adquiere Screen Wake Lock" }
+      ];
+      if (isBilateral) {
+        states.push(
+          { phase: "Set 1 · Izq", name: "Lado Izquierdo", timer: "30s / reps", kind: "work", audio: "Cue de movimiento + conteo", wake: "Pantalla activa" },
+          { phase: "Transición", name: "Cambio de lado", timer: "switchSidesDuration", kind: "rest", audio: "Voz: 'Switch sides'", wake: "Pantalla activa" },
+          { phase: "Set 1 · Der", name: "Lado Derecho", timer: "30s / reps", kind: "work", audio: "Tono de reanudación", wake: "Pantalla activa" }
+        );
+      } else {
+        states.push({ phase: "Set 1", name: "Ejecución", timer: "30s / reps", kind: "work", audio: "Cue de movimiento", wake: "Pantalla activa" });
+      }
+      states.push(
+        { phase: "Pausa", name: "Descanso entre sets", timer: "restBetweenSets", kind: "rest", audio: "Tono suave de descanso", wake: "Pantalla activa" },
+        { phase: "Siguiente", name: "Descanso entre movs", timer: "restBetweenMovements", kind: "rest", audio: "Anuncio del siguiente ejercicio", wake: "Pantalla activa" },
+        { phase: "Cierre", name: "Summary + Snapshot", timer: "Completado", kind: "done", audio: "Tono de finalización", wake: "Libera Wake Lock" }
+      );
+      return states;
+    }
+
+    function renderPlayer() {
+      const states = buildPlayerStates();
+      if (activePlayerIdx >= states.length) activePlayerIdx = 0;
+      const cur = states[activePlayerIdx];
+
+      playerTimeline.innerHTML = states
+        .map((s, idx) => {
+          const arrow = idx < states.length - 1 ? `<div class="state-arrow">→</div>` : "";
+          return `
+            <button class="state-block ${s.kind} ${idx === activePlayerIdx ? "active" : ""}" data-pstate="${idx}" type="button">
+              <div class="state-phase">${s.phase}</div>
+              <div class="state-name">${s.name}</div>
+              <div class="state-timer">${s.timer}</div>
+            </button>
+            ${arrow}
+          `;
+        })
+        .join("");
+
+      playerSignals.innerHTML = `
+        <div class="signal-card">
+          <div class="signal-label">Estado activo</div>
+          <div class="signal-val">${cur.name} (${cur.timer})</div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-label">Controles en vivo</div>
+          <div class="signal-val">Ajustar tiempo/reps/peso, rating de progresión, notas y añadir/reordenar</div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-label">Audio &amp; Voice Cues</div>
+          <div class="signal-val">${isVoice ? cur.audio : "Solo tonos Web Audio (Voz desactivada)"}</div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-label">Screen Wake Lock</div>
+          <div class="signal-val">${isWake ? cur.wake : "Desactivado por el usuario"}</div>
+        </div>
+      `;
+    }
+
+    toggleBilateral.addEventListener("click", () => {
+      isBilateral = !isBilateral;
+      toggleBilateral.classList.toggle("on", isBilateral);
+      toggleBilateral.textContent = `Bilateral: ${isBilateral ? "ON" : "OFF"}`;
+      activePlayerIdx = 0;
+      renderPlayer();
+    });
+
+    toggleVoice.addEventListener("click", () => {
+      isVoice = !isVoice;
+      toggleVoice.classList.toggle("on", isVoice);
+      toggleVoice.textContent = `Voice Cues: ${isVoice ? "ON" : "OFF"}`;
+      renderPlayer();
+    });
+
+    toggleWake.addEventListener("click", () => {
+      isWake = !isWake;
+      toggleWake.classList.toggle("on", isWake);
+      toggleWake.textContent = `Wake Lock: ${isWake ? "ON" : "OFF"}`;
+      renderPlayer();
+    });
+
+    nextStateBtn.addEventListener("click", () => {
+      const total = buildPlayerStates().length;
+      activePlayerIdx = (activePlayerIdx + 1) % total;
+      renderPlayer();
+    });
+
+    playerTimeline.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pstate]");
+      if (!btn) return;
+      activePlayerIdx = Number(btn.dataset.pstate);
+      renderPlayer();
+    });
+
+    renderPlayer();
+  </script>
+</body>
+</html>
