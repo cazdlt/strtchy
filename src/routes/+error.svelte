@@ -3,9 +3,14 @@
 	import PageHeader from '../components/ui/PageHeader.svelte';
 	import AppFooter from '../components/ui/AppFooter.svelte';
 	import { movementArt } from '$lib/art';
+	import { getLocale, lhref } from '$lib/i18n';
+	import { getHomeMessages } from '$lib/i18n/messages/home';
 	import { ArrowLeft, ArrowClockwise, House, ListChecks, SignIn } from 'phosphor-svelte';
 
 	const restingArt = movementArt({ name: 'Butterfly Stretch' });
+
+	const locale = $derived(getLocale());
+	const t = $derived(getHomeMessages(locale).errorPage);
 
 	const status = $derived(page.status || 500);
 	const requestId = $derived(page.error?.requestId);
@@ -17,25 +22,25 @@
 	const copy = $derived.by(() => {
 		if (status === 404) {
 			return {
-				title: 'PAGE NOT FOUND',
-				body: "We couldn't find that page. The link may have moved, or the routine might have been removed."
+				title: t.notFoundTitle,
+				body: t.notFoundBody
 			};
 		}
 		if (status === 401 || status === 403) {
 			return {
-				title: 'ACCESS RESTRICTED',
-				body: "You don't have permission to view this page. Sign in with the right account or head back home."
+				title: t.restrictedTitle,
+				body: t.restrictedBody
 			};
 		}
 		if (status === 429) {
 			return {
-				title: 'TAKE A BREATHER',
-				body: 'Too many requests in a short window. Wait a moment and try again.'
+				title: t.rateLimitedTitle,
+				body: t.rateLimitedBody
 			};
 		}
 		return {
-			title: 'SOMETHING WENT WRONG',
-			body: 'We ran into an unexpected error loading this page. Your routines and practice history are safe.'
+			title: t.serverErrorTitle,
+			body: t.serverErrorBody
 		};
 	});
 
@@ -43,7 +48,7 @@
 		if (window.history.length > 1) {
 			window.history.back();
 		} else {
-			window.location.href = '/';
+			window.location.href = lhref('/', locale);
 		}
 	}
 </script>
@@ -78,18 +83,18 @@
 					<div class="pt-3 flex flex-wrap items-center gap-3">
 						{#if status === 404}
 							<a
-								href="/"
+								href={lhref('/', locale)}
 								class="inline-flex items-center gap-2 px-6 py-3.5 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-[1rem] tracking-widest uppercase"
 							>
 								<House weight="duotone" size={18} />
-								<span>Go Home</span>
+								<span>{t.goHome}</span>
 							</a>
 							<a
-								href="/routines"
+								href={lhref('/routines', locale)}
 								class="inline-flex items-center gap-2 px-6 py-3.5 bg-inset hover:bg-surface-elevated text-text-primary hover:text-accent-primary border border-accent-track hover:border-accent-primary transition-colors font-display text-[1rem] tracking-widest uppercase"
 							>
 								<ListChecks weight="duotone" size={18} />
-								<span>Browse Routines</span>
+								<span>{t.browseRoutines}</span>
 							</a>
 							<button
 								type="button"
@@ -97,22 +102,22 @@
 								class="inline-flex items-center gap-2 px-5 py-3.5 text-text-secondary hover:text-text-primary transition-colors font-body text-xs font-semibold uppercase tracking-wider"
 							>
 								<ArrowLeft weight="bold" size={14} />
-								<span>Go Back</span>
+								<span>{t.goBack}</span>
 							</button>
 						{:else if status === 401 || status === 403}
 							<a
-								href="/login"
+								href={lhref('/login', locale)}
 								class="inline-flex items-center gap-2 px-6 py-3.5 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-[1rem] tracking-widest uppercase"
 							>
 								<SignIn weight="duotone" size={18} />
-								<span>Sign In</span>
+								<span>{t.signIn}</span>
 							</a>
 							<a
-								href="/"
+								href={lhref('/', locale)}
 								class="inline-flex items-center gap-2 px-6 py-3.5 bg-inset hover:bg-surface-elevated text-text-primary hover:text-accent-primary border border-accent-track hover:border-accent-primary transition-colors font-display text-[1rem] tracking-widest uppercase"
 							>
 								<House weight="duotone" size={18} />
-								<span>Go Home</span>
+								<span>{t.goHome}</span>
 							</a>
 						{:else}
 							<button
@@ -121,21 +126,21 @@
 								class="inline-flex items-center gap-2 px-6 py-3.5 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-[1rem] tracking-widest uppercase"
 							>
 								<ArrowClockwise weight="bold" size={18} />
-								<span>Try Again</span>
+								<span>{t.tryAgain}</span>
 							</button>
 							<a
-								href="/"
+								href={lhref('/', locale)}
 								class="inline-flex items-center gap-2 px-6 py-3.5 bg-inset hover:bg-surface-elevated text-text-primary hover:text-accent-primary border border-accent-track hover:border-accent-primary transition-colors font-display text-[1rem] tracking-widest uppercase"
 							>
 								<House weight="duotone" size={18} />
-								<span>Go Home</span>
+								<span>{t.goHome}</span>
 							</a>
 						{/if}
 					</div>
 
 					{#if status >= 500 && requestId}
 						<p class="pt-4 border-t border-accent-track font-mono text-xs text-text-muted">
-							Reference: {requestId}
+							{t.referenceLabel}: {requestId}
 						</p>
 					{/if}
 				</div>

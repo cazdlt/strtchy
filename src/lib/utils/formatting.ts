@@ -1,3 +1,5 @@
+import type { Locale } from '$lib/i18n/config';
+
 export function formatTime(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -64,16 +66,24 @@ export function calculateRoutineDuration(
   return totalSeconds;
 }
 
-export function getRelativeTime(date: Date): string {
+export function getRelativeTime(date: Date, locale: Locale = "en"): string {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
+  if (locale === "es") {
+    if (diffMins < 1) return "Ahora mismo";
+    if (diffMins < 60) return `Hace ${diffMins} min`;
+    if (diffHours < 24) return `Hace ${diffHours} h`;
+    if (diffDays < 7) return `Hace ${diffDays} d`;
+    return date.toLocaleDateString("es");
+  }
+
   if (diffMins < 1) return "Just now";
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString();
+  return date.toLocaleDateString("en");
 }

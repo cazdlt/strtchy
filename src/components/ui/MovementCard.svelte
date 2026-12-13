@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { PencilSimple, Trash, ArrowRight } from 'phosphor-svelte';
 	import MovementArt from './MovementArt.svelte';
+	import {
+		getLocale,
+		getMessages,
+		lhref,
+		formatMessage,
+		tMovementName,
+		tMovementDescription,
+		tMovementEquipment
+	} from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	interface Movement {
 		id: string;
@@ -29,6 +39,16 @@
 		showActions?: boolean;
 		onDelete?: (id: string) => void;
 	} = $props();
+
+	const locale = $derived(getLocale());
+	const m = $derived(getMessages(locale));
+	const lib = $derived(getLibraryMessages(locale));
+	const displayName = $derived(tMovementName(movement, locale));
+	const displayDescription = $derived(tMovementDescription(movement, locale));
+	const displayEquipment = $derived(tMovementEquipment(movement, locale));
+	const typeLabel = $derived(
+		lib.movementTypes[movement.type as keyof typeof lib.movementTypes] ?? movement.type
+	);
 </script>
 
 <article
@@ -37,7 +57,7 @@
 >
 	<!-- 3D / Illustration Visual Stage -->
 	<a
-		href="/movement/{movement.id}"
+		href={lhref(`/movement/${movement.id}`, locale)}
 		class="relative aspect-[16/10] bg-base border-b border-accent-track flex items-center justify-center p-4 overflow-hidden"
 		tabindex="-1"
 		aria-hidden="true"
@@ -53,14 +73,14 @@
 					<span
 						class="px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-surface/90 text-accent-primary border border-accent-track"
 					>
-						L/R
+						{m.common.bilateralShort}
 					</span>
 				{/if}
 				{#if movement.isCustom}
 					<span
 						class="px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-surface/90 text-text-muted border border-accent-track"
 					>
-						Yours
+						{lib.cards.yours}
 					</span>
 				{/if}
 			</div>
@@ -72,20 +92,20 @@
 			<div class="flex items-start justify-between gap-2 mb-2">
 				<h3 class="font-title text-lg leading-snug min-w-0 flex-1">
 					<a
-						href="/movement/{movement.id}"
+						href={lhref(`/movement/${movement.id}`, locale)}
 						class="text-text-primary group-hover:text-accent-primary transition-colors block"
 					>
-						{movement.name}
+						{displayName}
 					</a>
 				</h3>
 
 				{#if showActions}
 					<div class="flex items-center gap-1 shrink-0">
 						<a
-							href="/movement/{movement.id}/edit"
+							href={lhref(`/movement/${movement.id}/edit`, locale)}
 							class="p-1.5 text-text-muted hover:text-accent-primary hover:bg-surface-elevated transition-colors"
-							title="Edit movement"
-							aria-label="Edit {movement.name}"
+							title={lib.cards.editMovement}
+							aria-label={formatMessage(lib.cards.editMovementAria, { name: displayName })}
 						>
 							<PencilSimple weight="duotone" size={16} />
 						</a>
@@ -93,8 +113,8 @@
 							<button
 								type="button"
 								class="p-1.5 text-text-muted hover:text-error hover:bg-error/10 transition-colors"
-								title="Delete movement"
-								aria-label="Delete {movement.name}"
+								title={lib.cards.deleteMovement}
+								aria-label={formatMessage(lib.cards.deleteMovementAria, { name: displayName })}
 								onclick={() => onDelete(movement.id)}
 							>
 								<Trash weight="duotone" size={16} />
@@ -104,28 +124,28 @@
 				{/if}
 			</div>
 
-			{#if movement.description}
+			{#if displayDescription}
 				<p class="text-text-secondary text-sm font-body line-clamp-2 leading-relaxed">
-					{movement.description}
+					{displayDescription}
 				</p>
 			{/if}
 		</div>
 
 		<a
-			href="/movement/{movement.id}"
+			href={lhref(`/movement/${movement.id}`, locale)}
 			class="flex items-center justify-between gap-2 pt-3 border-t border-accent-track"
 		>
 			<div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
 				<span class="px-2 py-0.5 bg-inset text-text-muted uppercase tracking-wider">
-					{movement.type}
+					{typeLabel}
 				</span>
 				{#if movement.metadata?.defaultTarget}
 					<span class="px-2 py-0.5 bg-inset text-text-muted">
 						{movement.metadata.defaultTarget.value}{movement.metadata.defaultTarget.unit || ''}
 					</span>
 				{/if}
-				{#if movement.equipment && movement.equipment.length > 0}
-					{#each movement.equipment.slice(0, 2) as item}
+				{#if displayEquipment.length > 0}
+					{#each displayEquipment.slice(0, 2) as item}
 						<span class="px-2 py-0.5 bg-accent-primary/10 text-accent-primary">
 							{item}
 						</span>

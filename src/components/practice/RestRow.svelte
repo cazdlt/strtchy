@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { formatTime } from '$lib/utils/formatting';
+	import { getLocale } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 
 	let {
-		label = 'Rest',
+		label,
 		duration = 0,
 		remainingTime = 0,
 		isActive = false,
@@ -21,6 +23,9 @@
 		isPaused?: boolean;
 	} = $props();
 
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
+	const resolvedLabel = $derived(label ?? pm.rest.defaultLabel);
 	const progress = $derived(duration > 0 ? ((duration - (remainingTime || 0)) / duration) * 100 : 0);
 </script>
 
@@ -52,7 +57,7 @@
 		{/if}
 
 		<span class="text-xs font-title font-bold uppercase tracking-widest {isActive ? 'text-accent-primary' : 'text-text-muted'}">
-			{label}
+			{resolvedLabel}
 		</span>
 
 		{#if isActive}
@@ -71,7 +76,7 @@
 					onclick={() => onAdjustTime(10)}
 					disabled={isPaused}
 					class="bg-surface hover:bg-accent-track disabled:opacity-50 disabled:cursor-not-allowed border border-accent-track text-text-secondary hover:text-text-primary px-2.5 py-1.5 text-[11px] font-mono font-bold transition-colors"
-					aria-label="Add 10 seconds to rest"
+					aria-label={pm.rest.addTenSeconds}
 				>
 					+10s
 				</button>
@@ -82,7 +87,7 @@
 					disabled={isPaused}
 					class="bg-accent-primary hover:bg-accent-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-primary text-white px-3 py-1.5 text-[11px] font-display font-bold uppercase tracking-wide transition-colors"
 				>
-					Skip
+					{pm.rest.skip}
 				</button>
 			{/if}
 		</div>

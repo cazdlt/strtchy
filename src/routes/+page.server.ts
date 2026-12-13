@@ -53,6 +53,7 @@ export async function load({ locals }: { locals: App.Locals }) {
           startedAt: practiceLogs.startedAt,
           duration: practiceLogs.duration,
           routineName: routines.name,
+          routineIsCustom: routines.isCustom,
         })
         .from(practiceLogs)
         .innerJoin(routines, eq(practiceLogs.routineId, routines.id))
@@ -67,7 +68,7 @@ export async function load({ locals }: { locals: App.Locals }) {
     movements: allMovements,
     recentPractices: recentPractices.map((p) => ({
       ...p,
-      startedAt: getRelativeTime(p.startedAt),
+      startedAt: getRelativeTime(p.startedAt, locals.locale),
       durationFormatted: p.duration ? formatDuration(p.duration) : null,
     })),
   };

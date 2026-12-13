@@ -65,7 +65,8 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 - **Routine Sharing & Direct-to-Player Links** *(done)*: `GET /routine/[id]/play` creates a guest/user practice directly and redirects into `/practice/[id]`, plus **Copy Play Link** button on built-in routines.
 - **Niche Hook Routines** *(done)*: Added 4 built-in routines (*Post-Run Mobility*, *Desk Neck & Back Reset*, *Pre-Squat Warmup*, *Before-Bed Unwind*) reusing existing movements.
 - **Public Integrations / MCP Docs Page** *(done)*: Public `/integrations` page with copy-paste Claude Code / Claude Desktop / Cursor / HTTP MCP configs, Hevy/Garmin workflow example, and REST API reference.
-- **Multi-language (`en` / `es`)**: Full UI i18n + locale switcher (and Spanish translations for built-in routines/movements; Spanish voice cues can follow if needed).
+- **Multi-language (`en` / `es`) — UI, SEO & Catalog** *(done)*: `/es/...` routing via SvelteKit `reroute`, SSR `<html lang>` + cookie persistence, `EN / ES` switcher, bilingual `hreflang` + `/sitemap.xml`, full UI/docs/legal translations, and Spanish catalog for all 37 built-in movements & 8 routines.
+- **Spanish Voice Cues (Audio MP3s)**: Generate and wire localized Spanish voice cues (`static/audio/cues/es/*.mp3` + utility cues) for the Practice Player so Spanish sessions are fully hands-free.
 
 ### Pendientes Humanos / Ops (Solo intervención manual)
 

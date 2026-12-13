@@ -1,6 +1,6 @@
 {
 	"movements": {
-		"Forward Fold": {
+		"Standing Forward Fold": {
 			"icon": "/assets/movements/3d/forward-fold.webp",
 			"dark": "/assets/movements/3d/forward-fold-dark.mp4",
 			"light": "/assets/movements/3d/forward-fold-light.mp4",
@@ -35,7 +35,7 @@
 			"cast": "mei-a",
 			"bilateral": false
 		},
-		"Quadruped Wrist Rocks": {
+		"Kneeling Wrist Rocks": {
 			"icon": "/assets/movements/3d/quadruped-wrist-rocks.webp",
 			"dark": "/assets/movements/3d/quadruped-wrist-rocks-dark.mp4",
 			"light": "/assets/movements/3d/quadruped-wrist-rocks-light.mp4",
@@ -49,7 +49,7 @@
 			"cast": "c1a",
 			"bilateral": false
 		},
-		"Supine Hamstring Stretch": {
+		"Banded Hamstring Stretch": {
 			"icon": "/assets/movements/3d/supine-hamstring-stretch.webp",
 			"dark": "/assets/movements/3d/supine-hamstring-stretch-dark.mp4",
 			"light": "/assets/movements/3d/supine-hamstring-stretch-light.mp4",
@@ -63,7 +63,7 @@
 			"cast": "c1a",
 			"bilateral": true
 		},
-		"Kneeling Wall Stretch": {
+		"Couch Stretch": {
 			"icon": "/assets/movements/3d/kneeling-wall-stretch.webp",
 			"dark": "/assets/movements/3d/kneeling-wall-stretch-dark.mp4",
 			"light": "/assets/movements/3d/kneeling-wall-stretch-light.mp4",
@@ -77,7 +77,7 @@
 			"cast": "ruth",
 			"bilateral": true
 		},
-		"Seated Straddle": {
+		"Seated Straddle Fold": {
 			"icon": "/assets/movements/3d/seated-straddle.webp",
 			"dark": "/assets/movements/3d/seated-straddle-dark.mp4",
 			"light": "/assets/movements/3d/seated-straddle-light.mp4",
@@ -91,7 +91,7 @@
 			"cast": "diego",
 			"bilateral": true
 		},
-		"Trap Release": {
+		"Upper Trap Ball Release": {
 			"icon": "/assets/movements/3d/trap-release.webp",
 			"dark": "/assets/movements/3d/trap-release-dark.mp4",
 			"light": "/assets/movements/3d/trap-release-light.mp4",
@@ -140,7 +140,7 @@
 			"cast": "amara",
 			"bilateral": false
 		},
-		"Arch Raises": {
+		"Banded Foot Arch Raises": {
 			"icon": "/assets/movements/3d/arch-raises.webp",
 			"dark": "/assets/movements/3d/arch-raises-dark.mp4",
 			"light": "/assets/movements/3d/arch-raises-light.mp4",
@@ -168,21 +168,21 @@
 			"cast": "karim",
 			"bilateral": true
 		},
-		"Single-Leg Balance": {
+		"Single-Leg Balance Reach": {
 			"icon": "/assets/movements/3d/single-leg-balance.webp",
 			"dark": "/assets/movements/3d/single-leg-balance-dark.mp4",
 			"light": "/assets/movements/3d/single-leg-balance-light.mp4",
 			"cast": "lucia",
 			"bilateral": true
 		},
-		"Y-Raises": {
+		"Bent-Over Y-Raises": {
 			"icon": "/assets/movements/3d/y-raises.webp",
 			"dark": "/assets/movements/3d/y-raises-dark.mp4",
 			"light": "/assets/movements/3d/y-raises-light.mp4",
 			"cast": "lucia",
 			"bilateral": false
 		},
-		"Quad Release": {
+		"Quad Foam Roll": {
 			"icon": "/assets/movements/3d/quad-release.webp",
 			"dark": "/assets/movements/3d/quad-release-dark.mp4",
 			"light": "/assets/movements/3d/quad-release-light.mp4",
@@ -203,14 +203,14 @@
 			"cast": "sione",
 			"bilateral": true
 		},
-		"Ankle Inversion": {
+		"Banded Ankle Inversion": {
 			"icon": "/assets/movements/3d/ankle-inversion.webp",
 			"dark": "/assets/movements/3d/ankle-inversion-dark.mp4",
 			"light": "/assets/movements/3d/ankle-inversion-light.mp4",
 			"cast": "sione",
 			"bilateral": true
 		},
-		"Front Plank": {
+		"Forearm Plank": {
 			"icon": "/assets/movements/3d/front-plank.webp",
 			"dark": "/assets/movements/3d/front-plank-dark.mp4",
 			"light": "/assets/movements/3d/front-plank-light.mp4",

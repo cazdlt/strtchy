@@ -3,17 +3,24 @@
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import { movementArt } from '$lib/art';
+	import { formatMessage, getLocale, lhref, tRoutineName } from '$lib/i18n';
+	import {
+		formatRelativeTime,
+		getPracticeMessages
+	} from '$lib/i18n/messages/practice';
 
 	const restingArt = movementArt({ name: 'Butterfly Stretch' });
 
 	let { data } = $props<{ data: import('./$types').PageData }>();
 
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
 	let practices = $derived(data.practices);
 	let pagination = $derived(data.pagination);
 </script>
 
 <svelte:head>
-	<title>Practice History — Strtchy</title>
+	<title>{pm.history.pageTitle}</title>
 </svelte:head>
 
 <div class="min-h-screen bg-base text-text-primary flex flex-col">
@@ -21,7 +28,7 @@
 		user={data.user}
 		showNav={true}
 		backUrl="/"
-		backText="Home"
+		backText={pm.history.backToHome}
 		maxWidth="max-w-4xl"
 	/>
 
@@ -29,17 +36,20 @@
 		<section class="pb-6 mb-8 border-b-2 border-accent-track flex flex-col sm:flex-row sm:items-end justify-between gap-4">
 			<div>
 				<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-					PRACTICE HISTORY
+					{pm.history.heading}
 				</h1>
 				<p class="mt-2 font-body text-sm sm:text-[1rem] text-text-secondary">
-					{pagination.total} {pagination.total === 1 ? 'session recorded' : 'sessions recorded'}
+					{formatMessage(
+						pagination.total === 1 ? pm.history.sessionSingular : pm.history.sessionPlural,
+						{ count: pagination.total }
+					)}
 				</p>
 			</div>
 			<a
-				href="/routines"
+				href={lhref('/routines', locale)}
 				class="inline-flex items-center gap-2 text-xs font-body font-semibold uppercase tracking-wider text-text-muted hover:text-accent-primary transition-colors shrink-0"
 			>
-				<span>Start a session</span>
+				<span>{pm.history.startSession}</span>
 				<ArrowRight weight="bold" size={14} />
 			</a>
 		</section>
@@ -57,13 +67,13 @@
 					/>
 				{/if}
 				<p class="text-text-secondary font-body">
-					No sessions yet. Pick a routine to start your practice.
+					{pm.history.emptyBody}
 				</p>
 				<a
-					href="/routines"
+					href={lhref('/routines', locale)}
 					class="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-[1rem] tracking-widest uppercase"
 				>
-					<span>Browse Routines</span>
+					<span>{pm.history.browseRoutines}</span>
 					<ArrowRight weight="bold" size={16} />
 				</a>
 			</div>
@@ -74,7 +84,7 @@
 			>
 				{#each practices as practice}
 					<a
-						href="/practice/{practice.id}{practice.isCompleted ? '/summary' : ''}"
+						href={lhref(`/practice/${practice.id}${practice.isCompleted ? '/summary' : ''}`, locale)}
 						class="group flex items-center gap-4 p-4 sm:p-5 hover:bg-surface-elevated transition-colors duration-150"
 					>
 						<div class="w-10 h-10 bg-surface-elevated border border-accent-track flex items-center justify-center shrink-0">
@@ -87,9 +97,9 @@
 
 						<div class="flex-1 min-w-0">
 							<p class="font-title text-text-primary group-hover:text-accent-primary transition-colors truncate">
-								{practice.routineName}
+								{tRoutineName({ name: practice.routineName }, locale)}
 							</p>
-							<p class="text-text-muted text-sm font-body">{practice.startedAtFormatted}</p>
+							<p class="text-text-muted text-sm font-body">{formatRelativeTime(practice.startedAt, locale)}</p>
 						</div>
 
 						{#if practice.durationFormatted}
@@ -102,7 +112,7 @@
 						{:else}
 							<span class="shrink-0 text-xs font-mono uppercase tracking-wider text-accent-secondary flex items-center gap-1.5">
 								<span class="w-1.5 h-1.5 bg-accent-secondary animate-pulse"></span>
-								In progress
+								{pm.history.inProgress}
 							</span>
 						{/if}
 					</a>
@@ -117,12 +127,12 @@
 							class="flex items-center gap-1.5 px-4 py-2 bg-surface border border-accent-track hover:border-accent-primary hover:bg-surface-elevated transition-colors font-body text-sm text-text-secondary hover:text-text-primary"
 						>
 							<CaretLeft weight="bold" size={14} />
-							<span>Previous</span>
+							<span>{pm.history.previous}</span>
 						</a>
 					{:else}
 						<span class="flex items-center gap-1.5 px-4 py-2 bg-surface/50 border border-accent-track text-text-muted font-body text-sm cursor-not-allowed">
 							<CaretLeft weight="bold" size={14} />
-							<span>Previous</span>
+							<span>{pm.history.previous}</span>
 						</span>
 					{/if}
 
@@ -135,12 +145,12 @@
 							href="?page={pagination.page + 1}"
 							class="flex items-center gap-1.5 px-4 py-2 bg-surface border border-accent-track hover:border-accent-primary hover:bg-surface-elevated transition-colors font-body text-sm text-text-secondary hover:text-text-primary"
 						>
-							<span>Next</span>
+							<span>{pm.history.next}</span>
 							<CaretRight weight="bold" size={14} />
 						</a>
 					{:else}
 						<span class="flex items-center gap-1.5 px-4 py-2 bg-surface/50 border border-accent-track text-text-muted font-body text-sm cursor-not-allowed">
-							<span>Next</span>
+							<span>{pm.history.next}</span>
 							<CaretRight weight="bold" size={14} />
 						</span>
 					{/if}

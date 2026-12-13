@@ -19,7 +19,7 @@
       "switchSidesDuration": 5
     },
     {
-      "name": "Forward Fold",
+      "name": "Standing Forward Fold",
       "description": "Standing, hinge forward from the hips with a slight micro-bend in the knees. Let your head hang heavy and allow your lower back to decompress.",
       "type": "timed",
       "equipment": [],
@@ -27,7 +27,7 @@
       "isBilateral": false
     },
     {
-      "name": "Arch Raises",
+      "name": "Banded Foot Arch Raises",
       "description": "Standing with a band around your ankles, press the outer edges of your feet into the floor to lift your arches without curling or lifting your toes.",
       "type": "reps",
       "equipment": ["Resistance band"],
@@ -46,7 +46,7 @@
       "switchSidesDuration": 5
     },
     {
-      "name": "Single-Leg Balance",
+      "name": "Single-Leg Balance Reach",
       "description": "Barefoot on one leg, reach your free leg forward, to the side, and back without touching the floor. Keep the stance foot actively gripping and stabilizing.",
       "type": "timed",
       "equipment": [],
@@ -55,7 +55,7 @@
       "switchSidesDuration": 5
     },
     {
-      "name": "Seated Straddle",
+      "name": "Seated Straddle Fold",
       "description": "Sit tall with your legs spread wide. Hinge forward from the pelvis while keeping your spine long and chest open.",
       "type": "timed",
       "equipment": [],
@@ -89,7 +89,7 @@
       "switchSidesDuration": 5
     },
     {
-      "name": "Quad Release",
+      "name": "Quad Foam Roll",
       "description": "Lie face down with a foam roller under your thighs. Roll slowly from hip to knee, pausing on tight spots and gently bending and extending the knee.",
       "type": "timed",
       "equipment": ["Foam roller"],
@@ -98,7 +98,7 @@
       "switchSidesDuration": 5
     },
     {
-      "name": "Kneeling Wall Stretch",
+      "name": "Couch Stretch",
       "description": "Kneel with your rear shin up against a wall and step the opposite foot forward into a lunge. Squeeze the trailing glute to drive your hips forward upright.",
       "type": "timed",
       "equipment": ["Wall"],
@@ -178,7 +178,7 @@
       "isBilateral": false
     },
     {
-      "name": "Trap Release",
+      "name": "Upper Trap Ball Release",
       "description": "Pin a massage ball between a wall and your upper trapezius. Lean in with steady pressure and slowly raise and lower your arm to release tight fibers.",
       "type": "timed",
       "equipment": ["Massage ball", "Wall"],
@@ -214,7 +214,7 @@
       "isBilateral": false
     },
     {
-      "name": "Y-Raises",
+      "name": "Bent-Over Y-Raises",
       "description": "Hinge forward with a flat back and raise light dumbbells upward into a Y shape. Initiate every rep from the lower traps and shoulder blades.",
       "type": "reps",
       "equipment": ["Dumbbells"],
@@ -224,7 +224,7 @@
       "isBilateral": false
     },
     {
-      "name": "Front Plank",
+      "name": "Forearm Plank",
       "description": "Support yourself on forearms and toes with a neutral spine. Brace your abs and glutes while pressing the floor away to protract your shoulder blades slightly.",
       "type": "timed",
       "equipment": [],
@@ -249,7 +249,7 @@
       "isBilateral": false
     },
     {
-      "name": "Ankle Inversion",
+      "name": "Banded Ankle Inversion",
       "description": "With a band anchored laterally around your forefoot, turn your ankle inward against resistance in a slow, controlled arc.",
       "type": "reps",
       "equipment": ["Resistance band"],
@@ -267,7 +267,7 @@
       "isBilateral": false
     },
     {
-      "name": "Supine Hamstring Stretch",
+      "name": "Banded Hamstring Stretch",
       "description": "Lie on your back with a band looped around one foot and extend the leg upward. Gently draw the leg closer without letting your opposite hip lift.",
       "type": "timed",
       "equipment": ["Resistance band"],
@@ -302,7 +302,7 @@
       "isBilateral": false
     },
     {
-      "name": "Quadruped Wrist Rocks",
+      "name": "Kneeling Wrist Rocks",
       "description": "On hands and knees with wrists stacked under shoulders, rock your weight gently forward until you feel a stretch through your wrists, then return.",
       "type": "reps",
       "equipment": [],
@@ -475,14 +475,14 @@
     },
     {
       "routineName": "Foundations & Posterior Chain",
-      "movementName": "Single-Leg Balance",
+      "movementName": "Single-Leg Balance Reach",
       "order": 3,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     },
     {
       "routineName": "Foundations & Posterior Chain",
-      "movementName": "Arch Raises",
+      "movementName": "Banded Foot Arch Raises",
       "order": 4,
       "target": { "type": "reps", "value": 10 },
       "sets": 2,
@@ -490,7 +490,7 @@
     },
     {
       "routineName": "Foundations & Posterior Chain",
-      "movementName": "Forward Fold",
+      "movementName": "Standing Forward Fold",
       "order": 5,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
@@ -505,7 +505,7 @@
     },
     {
       "routineName": "Foundations & Posterior Chain",
-      "movementName": "Seated Straddle",
+      "movementName": "Seated Straddle Fold",
       "order": 7,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 2,
@@ -513,7 +513,7 @@
     },
     {
       "routineName": "Foundations & Posterior Chain",
-      "movementName": "Ankle Inversion",
+      "movementName": "Banded Ankle Inversion",
       "order": 8,
       "target": { "type": "reps", "value": 15 },
       "sets": 2,
@@ -543,7 +543,7 @@
     },
     {
       "routineName": "Hip Unlock",
-      "movementName": "Kneeling Wall Stretch",
+      "movementName": "Couch Stretch",
       "order": 2,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 2,
@@ -558,7 +558,7 @@
     },
     {
       "routineName": "Hip Unlock",
-      "movementName": "Quad Release",
+      "movementName": "Quad Foam Roll",
       "order": 4,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
@@ -616,7 +616,7 @@
     },
     {
       "routineName": "Bulletproof Shoulders",
-      "movementName": "Trap Release",
+      "movementName": "Upper Trap Ball Release",
       "order": 3,
       "target": { "type": "time", "value": 60, "unit": "s" },
       "sets": 1
@@ -646,7 +646,7 @@
     },
     {
       "routineName": "Bulletproof Shoulders",
-      "movementName": "Y-Raises",
+      "movementName": "Bent-Over Y-Raises",
       "order": 7,
       "target": { "type": "reps", "value": 12 },
       "sets": 3,
@@ -664,7 +664,7 @@
     },
     {
       "routineName": "Bulletproof Shoulders",
-      "movementName": "Front Plank",
+      "movementName": "Forearm Plank",
       "order": 9,
       "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 2,
@@ -672,7 +672,7 @@
     },
     {
       "routineName": "Bulletproof Shoulders",
-      "movementName": "Quadruped Wrist Rocks",
+      "movementName": "Kneeling Wrist Rocks",
       "order": 10,
       "target": { "type": "reps", "value": 12 },
       "sets": 2,
@@ -687,14 +687,14 @@
     },
     {
       "routineName": "Post-Run Mobility",
-      "movementName": "Kneeling Wall Stretch",
+      "movementName": "Couch Stretch",
       "order": 2,
       "target": { "type": "time", "value": 40, "unit": "s" },
       "sets": 1
     },
     {
       "routineName": "Post-Run Mobility",
-      "movementName": "Quad Release",
+      "movementName": "Quad Foam Roll",
       "order": 3,
       "target": { "type": "time", "value": 35, "unit": "s" },
       "sets": 1
@@ -715,14 +715,14 @@
     },
     {
       "routineName": "Post-Run Mobility",
-      "movementName": "Supine Hamstring Stretch",
+      "movementName": "Banded Hamstring Stretch",
       "order": 6,
       "target": { "type": "time", "value": 40, "unit": "s" },
       "sets": 1
     },
     {
       "routineName": "Desk Neck & Back Reset",
-      "movementName": "Trap Release",
+      "movementName": "Upper Trap Ball Release",
       "order": 1,
       "target": { "type": "time", "value": 30, "unit": "s" },
       "sets": 1

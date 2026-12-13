@@ -4,6 +4,13 @@
 	import { enhance } from '$app/forms';
 	import { trackEvent } from '$lib/analytics';
 	import { ArrowUp, ArrowDown, X, Plus, MagnifyingGlass } from 'phosphor-svelte';
+	import {
+		getLocale,
+		formatMessage,
+		tMovementName,
+		tMovementDescription
+	} from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	interface Movement {
 		id: string;
@@ -26,6 +33,7 @@
 	interface SelectedMovement {
 		movementId: string;
 		name: string;
+		isCustom?: boolean | null;
 		type: string;
 		targetType: 'time' | 'reps';
 		targetValue: number;
@@ -93,6 +101,9 @@
 		backText
 	}: Props = $props();
 
+	const locale = $derived(getLocale());
+	const lib = $derived(getLibraryMessages(locale));
+
 	// svelte-ignore state_referenced_locally
 	let name = $state(initialData?.name ?? '');
 	// svelte-ignore state_referenced_locally
@@ -115,6 +126,7 @@
 		initialData?.movements?.map((rm) => ({
 			movementId: rm.movementId,
 			name: rm.movement.name,
+			isCustom: rm.movement.isCustom ?? false,
 			type: rm.movement.type,
 			targetType: rm.target.type,
 			targetValue: rm.target.value,
@@ -131,23 +143,28 @@
 	const groupedMovements = $derived.by(() => {
 		const q = movementSearch.trim().toLowerCase();
 		const groups: Record<string, Movement[]> = {
-			Timed: [],
-			Repetitions: [],
-			Weighted: [],
-			'Resistance Band': []
+			[lib.movementTypes.timed]: [],
+			[lib.movementTypes.repetitions]: [],
+			[lib.movementTypes.weighted]: [],
+			[lib.movementTypes.resistance_band]: []
 		};
 
 		for (const movement of availableMovements) {
 			if (q) {
+				const locName = tMovementName(movement, locale).toLowerCase();
+				const locDesc = tMovementDescription(movement, locale)?.toLowerCase() ?? '';
 				const matches =
 					movement.name.toLowerCase().includes(q) ||
-					(movement.description ? movement.description.toLowerCase().includes(q) : false);
+					(movement.description ? movement.description.toLowerCase().includes(q) : false) ||
+					locName.includes(q) ||
+					locDesc.includes(q);
 				if (!matches) continue;
 			}
-			if (movement.type === 'timed') groups.Timed.push(movement);
-			else if (movement.type === 'reps') groups.Repetitions.push(movement);
-			else if (movement.type === 'weighted') groups.Weighted.push(movement);
-			else if (movement.type === 'resistance_band') groups['Resistance Band'].push(movement);
+			if (movement.type === 'timed') groups[lib.movementTypes.timed].push(movement);
+			else if (movement.type === 'reps') groups[lib.movementTypes.repetitions].push(movement);
+			else if (movement.type === 'weighted') groups[lib.movementTypes.weighted].push(movement);
+			else if (movement.type === 'resistance_band')
+				groups[lib.movementTypes.resistance_band].push(movement);
 		}
 
 		return groups;
@@ -192,6 +209,7 @@
 			{
 				movementId: movement.id,
 				name: movement.name,
+				isCustom: movement.isCustom ?? false,
 				type: movement.type,
 				targetType: targetTypeMap[movement.type as keyof typeof targetTypeMap],
 				targetValue: defaultTarget?.value || 30,
@@ -233,12 +251,12 @@
 		<!-- Title Section -->
 		<section class="mb-8 pb-6 border-b-2 border-accent-track">
 			<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-				{mode === 'create' ? 'NEW ROUTINE' : 'EDIT ROUTINE'}
+				{mode === 'create' ? lib.routineForm.createHeading : lib.routineForm.editHeading}
 			</h1>
 			<p class="mt-2 font-body text-sm sm:text-[1rem] text-text-secondary">
 				{mode === 'create'
-					? 'Arrange movements, holds, and rest intervals into a guided sequence.'
-					: 'Update your routine sequence, timing, and playback defaults.'}
+					? lib.routineForm.createSubtitle
+					: lib.routineForm.editSubtitle}
 			</p>
 		</section>
 
@@ -263,38 +281,38 @@
 
 			{#if formUnauthorized}
 				<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-					You must be logged in to {mode} a routine
+					{mode === 'create' ? lib.routineForm.unauthorizedCreate : lib.routineForm.unauthorizedEdit}
 				</div>
 			{/if}
 
 			{#if formMissingFields && formMissingFields.length > 0}
 				<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-					<strong>Missing required fields:</strong> {formMissingFields.join(', ')}
+					<strong>{lib.routineForm.missingFields}</strong> {formMissingFields.join(', ')}
 				</div>
 			{/if}
 
 			{#if formInvalidValues}
 				<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-					Rest times must be positive numbers
+					{lib.routineForm.invalidValues}
 				</div>
 			{/if}
 
 			{#if formDuplicateName}
 				<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-					A routine with the name "{formDuplicateName}" already exists
+					{formatMessage(lib.routineForm.duplicateName, { name: formDuplicateName })}
 				</div>
 			{/if}
 
 			{#if formNoMovements}
 				<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-					Please add at least one movement to your routine
+					{lib.routineForm.noMovements}
 				</div>
 			{/if}
 
 			<!-- Basic Information Section -->
 			<section>
 				<h2 class="font-display text-2xl text-text-primary tracking-wider mb-4 pb-3 border-b border-accent-track">
-					BASIC INFO
+					{lib.routineForm.basicInfoHeading}
 				</h2>
 
 				<div
@@ -307,7 +325,7 @@
 								for="name"
 								class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 							>
-								Routine Name <span class="text-error">*</span>
+								{lib.routineForm.nameLabel} <span class="text-error">*</span>
 							</label>
 							<input
 								id="name"
@@ -315,7 +333,7 @@
 								type="text"
 								bind:value={name}
 								class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
-								placeholder="Morning Stretch"
+								placeholder={lib.routineForm.namePlaceholder}
 								required
 							/>
 						</div>
@@ -325,7 +343,7 @@
 								for="description"
 								class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 							>
-								Description
+								{lib.routineForm.descriptionLabel}
 							</label>
 							<textarea
 								id="description"
@@ -333,7 +351,7 @@
 								bind:value={description}
 								rows="3"
 								class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors resize-none font-body"
-								placeholder="A quick morning sequence to open your hips and spine..."
+								placeholder={lib.routineForm.descriptionPlaceholder}
 							></textarea>
 						</div>
 					</div>
@@ -343,7 +361,7 @@
 			<!-- Settings Section -->
 			<section>
 				<h2 class="font-display text-2xl text-text-primary tracking-wider mb-4 pb-3 border-b border-accent-track">
-					TIMING &amp; PLAYBACK
+					{lib.routineForm.timingHeading}
 				</h2>
 
 				<div
@@ -356,7 +374,7 @@
 								for="rest_between_movements"
 								class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 							>
-								Rest Between Movements (seconds)
+								{lib.routineForm.restBetweenMovementsLabel}
 							</label>
 							<input
 								id="rest_between_movements"
@@ -374,7 +392,7 @@
 								for="rest_between_sets"
 								class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 							>
-								Rest Between Sets (seconds)
+								{lib.routineForm.restBetweenSetsLabel}
 							</label>
 							<input
 								id="rest_between_sets"
@@ -397,7 +415,7 @@
 								value="true"
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:ring-accent-primary"
 							/>
-							<span class="text-text-primary font-body">Auto-advance to next movement</span>
+							<span class="text-text-primary font-body">{lib.routineForm.autoAdvanceLabel}</span>
 						</label>
 
 						<label class="flex items-center gap-3 cursor-pointer">
@@ -408,7 +426,7 @@
 								value="true"
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:ring-accent-primary"
 							/>
-							<span class="text-text-primary font-body">Enable audio cues</span>
+							<span class="text-text-primary font-body">{lib.routineForm.audioEnabledLabel}</span>
 						</label>
 
 						<label class="flex items-center gap-3 cursor-pointer">
@@ -419,7 +437,7 @@
 								value="true"
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:ring-accent-primary"
 							/>
-							<span class="text-text-primary font-body">Keep screen awake during practice</span>
+							<span class="text-text-primary font-body">{lib.routineForm.keepAwakeLabel}</span>
 						</label>
 					</div>
 				</div>
@@ -429,10 +447,10 @@
 			<section>
 				<div class="flex items-baseline justify-between gap-4 mb-4 pb-3 border-b border-accent-track">
 					<h2 class="font-display text-2xl text-text-primary tracking-wider">
-						SEQUENCE
+						{lib.routineForm.sequenceHeading}
 					</h2>
 					<span class="font-mono text-xs uppercase tracking-wider text-text-muted">
-						{selectedMovements.length} {selectedMovements.length === 1 ? 'movement' : 'movements'}
+						{selectedMovements.length} {selectedMovements.length === 1 ? lib.routineForm.movementSingular : lib.routineForm.movementPlural}
 					</span>
 				</div>
 
@@ -442,12 +460,13 @@
 						style="box-shadow: var(--shadow-elevated);"
 					>
 						<p class="text-text-secondary font-body">
-							No movements added yet. Select movements from the library below to build your sequence.
+							{lib.routineForm.emptySequence}
 						</p>
 					</div>
 				{:else}
 					<div class="space-y-4">
 						{#each selectedMovements as movement, index (index)}
+							{@const displayMoveName = tMovementName(movement, locale)}
 							<div
 								class="bg-surface border border-accent-track p-5 sm:p-6"
 								style="box-shadow: var(--shadow-elevated);"
@@ -459,14 +478,14 @@
 												{String(index + 1).padStart(2, '0')}
 											</span>
 										</div>
-										<h3 class="font-title text-lg text-text-primary truncate">{movement.name}</h3>
+										<h3 class="font-title text-lg text-text-primary truncate">{displayMoveName}</h3>
 									</div>
 									<div class="flex items-center gap-1 shrink-0">
 										<button
 											type="button"
 											onclick={() => moveMovement(index, 'up')}
 											disabled={index === 0}
-											aria-label="Move up"
+											aria-label={lib.routineForm.moveUpAria}
 											class="w-8 h-8 flex items-center justify-center bg-surface-elevated hover:bg-accent-primary text-text-primary hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
 										>
 											<ArrowUp weight="bold" size={16} />
@@ -475,7 +494,7 @@
 											type="button"
 											onclick={() => moveMovement(index, 'down')}
 											disabled={index === selectedMovements.length - 1}
-											aria-label="Move down"
+											aria-label={lib.routineForm.moveDownAria}
 											class="w-8 h-8 flex items-center justify-center bg-surface-elevated hover:bg-accent-primary text-text-primary hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
 										>
 											<ArrowDown weight="bold" size={16} />
@@ -483,7 +502,7 @@
 										<button
 											type="button"
 											onclick={() => removeMovement(index)}
-											aria-label="Remove {movement.name}"
+											aria-label={formatMessage(lib.routineForm.removeAria, { name: displayMoveName })}
 											class="w-8 h-8 flex items-center justify-center bg-error/15 hover:bg-error text-error hover:text-white transition-colors"
 										>
 											<X weight="bold" size={16} />
@@ -497,7 +516,7 @@
 											for="target_type_{index}"
 											class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 										>
-											Target Type
+											{lib.routineForm.targetTypeLabel}
 										</label>
 										<select
 											id="target_type_{index}"
@@ -505,8 +524,8 @@
 											onchange={(e) => updateMovement(index, 'targetType', e.currentTarget.value)}
 											class="w-full px-3 py-2 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors text-sm font-body"
 										>
-											<option value="time">Time</option>
-											<option value="reps">Repetitions</option>
+											<option value="time">{lib.routineForm.targetTypeTime}</option>
+											<option value="reps">{lib.routineForm.targetTypeReps}</option>
 										</select>
 									</div>
 
@@ -515,7 +534,7 @@
 											for="target_value_{index}"
 											class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 										>
-											Target Value
+											{lib.routineForm.targetValueLabel}
 										</label>
 										<input
 											type="number"
@@ -533,7 +552,7 @@
 											for="target_unit_{index}"
 											class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 										>
-											Unit
+											{lib.routineForm.unitLabel}
 										</label>
 										<input
 											type="text"
@@ -541,7 +560,7 @@
 											value={movement.targetUnit}
 											oninput={(e) => updateMovement(index, 'targetUnit', e.currentTarget.value)}
 											class="w-full px-3 py-2 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors text-sm font-body"
-											placeholder="seconds"
+											placeholder={lib.routineForm.unitPlaceholder}
 										/>
 									</div>
 								</div>
@@ -553,7 +572,7 @@
 												for="weight_{index}"
 												class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 											>
-												Default Weight
+												{lib.routineForm.defaultWeightLabel}
 											</label>
 											<input
 												type="number"
@@ -572,7 +591,7 @@
 												for="weight_unit_{index}"
 												class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 											>
-												Weight Unit
+												{lib.routineForm.weightUnitLabel}
 											</label>
 											<select
 												id="weight_unit_{index}"
@@ -580,10 +599,10 @@
 												onchange={(e) => updateMovement(index, 'weightUnit', e.currentTarget.value)}
 												class="w-full px-3 py-2 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors text-sm font-body"
 											>
-												<option value="">Select unit</option>
+												<option value="">{lib.routineForm.selectUnit}</option>
 												<option value="lbs">lbs</option>
 												<option value="kg">kg</option>
-												<option value="bodyweight">Bodyweight</option>
+												<option value="bodyweight">{lib.routineForm.bodyweight}</option>
 											</select>
 										</div>
 									</div>
@@ -595,7 +614,7 @@
 											for="sets_{index}"
 											class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 										>
-											Sets
+											{lib.routineForm.setsLabel}
 										</label>
 										<input
 											type="number"
@@ -612,7 +631,7 @@
 											for="notes_{index}"
 											class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 										>
-											Notes
+											{lib.routineForm.notesLabel}
 										</label>
 										<input
 											type="text"
@@ -620,7 +639,7 @@
 											value={movement.notes}
 											oninput={(e) => updateMovement(index, 'notes', e.currentTarget.value)}
 											class="w-full px-3 py-2 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors text-sm font-body"
-											placeholder="Focus on form..."
+											placeholder={lib.routineForm.notesPlaceholder}
 										/>
 									</div>
 								</div>
@@ -635,7 +654,7 @@
 											class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:ring-accent-primary"
 										/>
 										<span class="text-text-primary text-sm font-body">
-											Bilateral exercise (left/right sides)
+											{lib.routineForm.bilateralLabel}
 										</span>
 									</label>
 
@@ -645,7 +664,7 @@
 												for="switch_duration_{index}"
 												class="block text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 											>
-												Switch Sides Duration (seconds)
+												{lib.routineForm.switchDurationLabel}
 											</label>
 											<input
 												type="number"
@@ -673,7 +692,7 @@
 			<section>
 				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b border-accent-track">
 					<h2 class="font-display text-2xl text-text-primary tracking-wider">
-						ADD MOVEMENTS
+						{lib.routineForm.addMovementsHeading}
 					</h2>
 
 					<div class="relative w-full sm:w-72">
@@ -685,8 +704,8 @@
 						<input
 							type="search"
 							bind:value={movementSearch}
-							placeholder="Filter library..."
-							aria-label="Filter movements to add"
+							placeholder={lib.routineForm.filterPlaceholder}
+							aria-label={lib.routineForm.filterAria}
 							class="w-full bg-inset text-text-primary border border-accent-track pl-9 pr-8 py-2 text-sm font-body focus:border-accent-primary focus:outline-none transition-colors"
 						/>
 						{#if movementSearch}
@@ -694,7 +713,7 @@
 								type="button"
 								onclick={() => (movementSearch = '')}
 								class="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary p-1"
-								aria-label="Clear filter"
+								aria-label={lib.routineForm.clearFilterAria}
 							>
 								<X weight="bold" size={14} />
 							</button>
@@ -705,7 +724,7 @@
 				{#if totalMatchingMovements === 0}
 					<div class="bg-surface border border-accent-track p-6 text-center">
 						<p class="font-body text-sm text-text-secondary">
-							No movements match "{movementSearch}".
+							{formatMessage(lib.routineForm.noMatchingMovements, { query: movementSearch })}
 						</p>
 					</div>
 				{:else}
@@ -717,6 +736,8 @@
 								</h3>
 								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 									{#each movementsList as movement}
+										{@const locName = tMovementName(movement, locale)}
+										{@const locDesc = tMovementDescription(movement, locale)}
 										<button
 											type="button"
 											onclick={() => addMovement(movement.id)}
@@ -725,7 +746,7 @@
 										>
 											<div class="flex items-start justify-between gap-2">
 												<h4 class="font-title text-text-primary group-hover:text-accent-primary transition-colors text-sm">
-													{movement.name}
+													{locName}
 												</h4>
 												<div class="w-6 h-6 flex items-center justify-center bg-accent-primary/10 group-hover:bg-accent-primary transition-colors shrink-0">
 													<Plus
@@ -735,14 +756,14 @@
 													/>
 												</div>
 											</div>
-											{#if movement.description}
+											{#if locDesc}
 												<p class="text-text-muted text-xs mt-2 line-clamp-2 font-body">
-													{movement.description}
+													{locDesc}
 												</p>
 											{/if}
 											{#if movement.isCustom}
 												<span class="inline-block mt-2 text-xs px-2 py-0.5 bg-accent-warm/15 text-accent-warm font-mono">
-													Yours
+													{lib.routineForm.yoursBadge}
 												</span>
 											{/if}
 										</button>
@@ -773,7 +794,7 @@
 				disabled={selectedMovements.length === 0}
 				class="w-full bg-accent-primary hover:bg-accent-primary-light disabled:bg-surface-elevated disabled:text-text-muted text-white py-4 px-6 transition-colors font-display text-lg tracking-widest uppercase disabled:cursor-not-allowed"
 			>
-				{mode === 'create' ? 'Create Routine' : 'Save Changes'}
+				{mode === 'create' ? lib.routineForm.createSubmit : lib.routineForm.editSubmit}
 			</button>
 		</div>
 	</div>

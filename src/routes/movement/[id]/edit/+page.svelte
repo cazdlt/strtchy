@@ -1,8 +1,13 @@
 <script lang="ts">
 	import MovementForm from '$lib/components/forms/MovementForm.svelte';
 	import type { PageData, ActionData } from './$types';
+	import { getLocale } from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	const locale = $derived(getLocale());
+	const lib = $derived(getLibraryMessages(locale));
 
 	// svelte-ignore state_referenced_locally
 	const initialData = {
@@ -20,14 +25,14 @@
 </script>
 
 <svelte:head>
-	<title>Edit Movement — Strtchy</title>
+	<title>{lib.movementForm.editPageTitle}</title>
 </svelte:head>
 
 <MovementForm
 	mode="edit"
 	{initialData}
 	backUrl="/movements"
-	backText="Back to Movements"
+	backText={lib.movementForm.backToMovements}
 	formError={form?.error}
 	formUnauthorized={form?.unauthorized}
 	formMissing={form?.missing}

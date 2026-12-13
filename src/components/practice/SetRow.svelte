@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
 	import { formatTime } from '$lib/utils/formatting';
+	import { getLocale } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 	import type { PracticeSession } from '$lib/composables/PracticeSession.svelte';
 
 	let {
@@ -48,6 +50,8 @@
 	} = $props();
 
 	const session = getContext<PracticeSession>('practice');
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
 
 	let currentValue = $state(0);
 	let currentWeight = $state(0);
@@ -175,7 +179,7 @@
 
 	function getSetDisplay() {
 		if (isBilateral && side) {
-			return `${setNumber}${side === 'left' ? 'L' : 'R'}`;
+			return `${setNumber}${side === 'left' ? pm.set.leftShort : pm.set.rightShort}`;
 		}
 		return `${setNumber}`;
 	}
@@ -199,7 +203,7 @@
 						? 'bg-accent-primary/15 text-accent-primary border-accent-primary/40'
 						: 'bg-surface-elevated text-text-muted border-accent-track'}"
 				>
-					{side === 'left' ? 'Left' : 'Right'}
+					{side === 'left' ? pm.set.left : pm.set.right}
 				</span>
 			{/if}
 		</div>
@@ -212,7 +216,7 @@
 					disabled={isPaused}
 					class="h-11 px-3 text-xs font-title font-bold uppercase tracking-wider bg-surface-elevated hover:bg-accent-track disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surface-elevated transition-colors text-text-secondary"
 				>
-					Skip
+					{pm.set.skip}
 				</button>
 			{/if}
 			<button
@@ -269,7 +273,7 @@
 					<button
 						onclick={() => session.toggleActiveSetTimerPaused()}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 bg-accent-primary hover:bg-accent-primary-light flex items-center justify-center text-white"
-						aria-label={activeSetTimerPaused ? 'Resume timer' : 'Pause timer'}
+						aria-label={activeSetTimerPaused ? pm.set.resumeTimer : pm.set.pauseTimer}
 					>
 						{#if activeSetTimerPaused}
 							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -284,7 +288,7 @@
 					<button
 						onclick={() => session.resetActiveSetTimer()}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 bg-surface-elevated hover:bg-accent-track border border-accent-track flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
-						aria-label="Reset timer"
+						aria-label={pm.set.resetTimer}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
 							<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -295,7 +299,7 @@
 							onclick={() => session.adjustActiveSetDuration(-5)}
 							disabled={isPaused}
 							class="min-h-11 sm:h-9 px-2.5 text-xs font-mono font-bold bg-surface-elevated hover:bg-accent-track disabled:opacity-40 disabled:cursor-not-allowed border border-accent-track flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
-							aria-label="Subtract 5 seconds"
+							aria-label={pm.set.subtractFiveSeconds}
 							title="-5s"
 						>
 							-5s
@@ -309,7 +313,7 @@
 							onclick={() => session.adjustActiveSetDuration(5)}
 							disabled={isPaused}
 							class="min-h-11 sm:h-9 px-2.5 text-xs font-mono font-bold bg-surface-elevated hover:bg-accent-track disabled:opacity-40 disabled:cursor-not-allowed border border-accent-track flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
-							aria-label="Add 5 seconds"
+							aria-label={pm.set.addFiveSeconds}
 							title="+5s"
 						>
 							+5s
@@ -345,7 +349,7 @@
 				<button
 					onclick={() => session.togglePause()}
 					class="min-h-11 w-11 sm:h-9 sm:w-9 bg-accent-primary hover:bg-accent-primary-light flex items-center justify-center text-white"
-					aria-label={isPaused ? 'Resume' : 'Pause'}
+					aria-label={isPaused ? pm.set.resume : pm.set.pause}
 				>
 					{#if isPaused}
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -361,8 +365,8 @@
 					<button
 						onclick={handleResetReps}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 bg-surface-elevated hover:bg-accent-track border border-accent-track flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
-						aria-label="Reset rep counter"
-						title="Reset rep counter"
+						aria-label={pm.set.resetRepCounter}
+						title={pm.set.resetRepCounter}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
 							<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -400,7 +404,7 @@
 					<button
 						onclick={() => session.togglePause()}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 bg-accent-primary hover:bg-accent-primary-light flex items-center justify-center text-white"
-						aria-label={isPaused ? 'Resume' : 'Pause'}
+						aria-label={isPaused ? pm.set.resume : pm.set.pause}
 					>
 						{#if isPaused}
 							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -476,7 +480,7 @@
 				disabled={isPaused}
 				class="text-xs font-title font-bold uppercase tracking-wider py-1 px-3 bg-surface-elevated hover:bg-accent-track disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surface-elevated transition-colors text-text-secondary w-full text-center"
 			>
-				Skip
+				{pm.set.skip}
 			</button>
 		{/if}
 		<button
@@ -495,37 +499,37 @@
 					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 mr-1.5">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
 					</svg>
-					Done
+					{pm.set.done}
 				</span>
 				<span class="hidden group-hover:flex items-center">
 					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-1.5">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
 					</svg>
-					Undo
+					{pm.set.undo}
 				</span>
 			{:else if isSkipped}
 				<span class="group-hover:hidden flex items-center">
 					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-1.5 opacity-70">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
 					</svg>
-					Skipped
+					{pm.set.skipped}
 				</span>
 				<span class="hidden group-hover:flex items-center">
 					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-1.5">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
 					</svg>
-					Undo
+					{pm.set.undo}
 				</span>
 			{:else if isActive}
 				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-1.5">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
 				</svg>
-				Complete
+				{pm.set.complete}
 			{:else}
 				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 mr-1.5 opacity-70">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
 				</svg>
-				Not started
+				{pm.set.notStarted}
 			{/if}
 		</button>
 	</div>

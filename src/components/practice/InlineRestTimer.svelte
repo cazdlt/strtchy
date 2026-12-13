@@ -3,6 +3,8 @@
 	import { formatTime } from '$lib/utils/formatting';
 	import MovementArt from '../ui/MovementArt.svelte';
 	import { movementArt } from '$lib/art';
+	import { getLocale, tMovementName } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 	import type { MovementSnapshot } from '$lib/composables/PracticeSession.svelte';
 
 	let {
@@ -29,18 +31,27 @@
 		isPaused?: boolean;
 	}>();
 
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
+
 	const label = $derived(
-		type === 'get-ready' ? 'Get Ready' :
-		type === 'between-sets' ? 'Rest between sets' :
-		'Rest before next exercise'
+		type === 'get-ready' ? pm.rest.getReady :
+		type === 'between-sets' ? pm.rest.restBetweenSets :
+		pm.rest.restBeforeNext
 	);
-	const displayName = $derived(nextExerciseName || nextMovement?.name || '');
+	const displayName = $derived(
+		nextMovement
+			? tMovementName(nextMovement, locale)
+			: nextExerciseName
+				? tMovementName({ name: nextExerciseName }, locale)
+				: ''
+	);
 	const nextArt = $derived(nextMovement ? movementArt(nextMovement) : null);
 	const nextTargetLabel = $derived.by(() => {
 		if (!nextMovement) return '';
 		const val = nextMovement.target.value;
-		const base = nextMovement.target.type === 'time' ? `${val}s` : `${val} reps`;
-		return nextMovement.isBilateral ? `${base} / side` : base;
+		const base = nextMovement.target.type === 'time' ? `${val}s` : `${val} ${pm.rest.repsUnit}`;
+		return nextMovement.isBilateral ? `${base} ${pm.rest.perSide}` : base;
 	});
 	const progress = $derived(totalDuration > 0 ? ((totalDuration - remainingTime) / totalDuration) * 100 : 0);
 </script>
@@ -76,14 +87,14 @@
 					</div>
 					{#if (type === 'between-movements' || type === 'get-ready') && displayName}
 						<div class="text-text-secondary text-sm mt-1 font-body flex flex-wrap items-center gap-2">
-							<span>Next: <strong class="text-text-primary">{displayName}</strong></span>
+							<span>{pm.rest.nextLabel} <strong class="text-text-primary">{displayName}</strong></span>
 							{#if nextTargetLabel}
 								<span class="text-xs font-mono text-text-muted">({nextTargetLabel})</span>
 							{/if}
 							{#if nextMovement?.isBilateral}
 								<span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-accent-primary/15 text-accent-primary border border-accent-primary/30">
 									<ArrowsLeftRight weight="bold" size={11} />
-									L / R · Both sides
+									{pm.rest.bilateralBothSides}
 								</span>
 							{/if}
 						</div>
@@ -97,7 +108,7 @@
 							onclick={() => onAdjustTime(10)}
 							disabled={isPaused}
 							class="min-h-11 sm:h-10 px-3 text-xs font-mono font-bold bg-surface-elevated hover:bg-accent-track disabled:opacity-50 disabled:cursor-not-allowed border border-accent-track text-text-secondary hover:text-text-primary transition-colors"
-							aria-label="Add 10 seconds to rest"
+							aria-label={pm.rest.addTenSeconds}
 						>
 							+10s
 						</button>
@@ -107,9 +118,9 @@
 							onclick={onSkip}
 							disabled={isPaused}
 							class="min-h-11 sm:h-10 bg-accent-primary hover:bg-accent-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-primary text-white px-4 py-2 font-display text-lg tracking-widest uppercase transition-colors"
-							aria-label="Skip rest"
+							aria-label={pm.rest.skipRest}
 						>
-							Skip
+							{pm.rest.skip}
 						</button>
 					{/if}
 				</div>
@@ -131,12 +142,12 @@
 				/>
 				<div class="min-w-0 text-xs font-body text-text-secondary space-y-1">
 					<p class="font-mono uppercase tracking-wider text-text-muted text-[10px]">
-						Up Next Preview
+						{pm.rest.upNextPreview}
 					</p>
 					<p class="text-text-primary font-semibold text-sm truncate">{displayName}</p>
 					{#if nextMovement.isBilateral}
 						<p class="text-accent-primary font-mono text-[11px] uppercase tracking-wider">
-							Alternating left &amp; right sides
+							{pm.rest.alternatingSides}
 						</p>
 					{/if}
 				</div>

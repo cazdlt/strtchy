@@ -9,6 +9,13 @@
 	} from 'phosphor-svelte';
 	import MovementArt from '../ui/MovementArt.svelte';
 	import { movementArt } from '$lib/art';
+	import {
+		getLocale,
+		tMovementDescription,
+		tMovementEquipment,
+		tMovementName
+	} from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 
 	interface Movement {
 		id: string;
@@ -40,10 +47,24 @@
 		onClose: () => void;
 	} = $props();
 
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
+
+	const displayName = $derived(movement ? tMovementName(movement, locale) : '');
+	const displayDescription = $derived(movement ? tMovementDescription(movement, locale) : null);
+	const displayEquipment = $derived(movement ? tMovementEquipment(movement, locale) : []);
+
+	function formatUnit(unit?: string | null) {
+		if (!unit) return '';
+		if (unit === 'seconds') return pm.summary.secondsUnit;
+		if (unit === 'reps') return pm.summary.repsUnit;
+		return unit;
+	}
+
 	function formatTarget(m: Movement) {
 		if (!m.metadata?.defaultTarget) return null;
 		const { value, unit } = m.metadata.defaultTarget;
-		return `${value} ${unit || ''}`;
+		return `${value} ${formatUnit(unit)}`;
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
@@ -70,13 +91,13 @@
 					id="movement-detail-title"
 					class="font-display text-3xl text-text-primary tracking-wide leading-none"
 				>
-					{movement.name.toUpperCase()}
+					{displayName.toUpperCase()}
 				</h2>
 				<button
 					type="button"
 					onclick={onClose}
 					class="p-2 hover:bg-surface-elevated text-text-secondary hover:text-text-primary transition-colors shrink-0"
-					aria-label="Close"
+					aria-label={pm.detailModal.close}
 				>
 					<X weight="bold" size={18} />
 				</button>
@@ -98,7 +119,7 @@
 						{:else}
 							<img
 								src={movement.illustrationPath}
-								alt={movement.name}
+								alt={displayName}
 								class="w-32 h-32 object-contain"
 							/>
 						{/if}
@@ -106,13 +127,13 @@
 				{/if}
 
 				<!-- Description -->
-				{#if movement.description}
+				{#if displayDescription}
 					<section class="bg-inset p-4 border border-accent-track">
 						<h3 class="font-mono text-xs text-text-muted tracking-widest mb-2 uppercase">
-							Form &amp; Cues
+							{pm.detailModal.formAndCues}
 						</h3>
 						<p class="font-body text-text-secondary leading-relaxed text-sm">
-							{movement.description}
+							{displayDescription}
 						</p>
 					</section>
 				{/if}
@@ -120,11 +141,11 @@
 				<!-- Details Grid -->
 				<section class="border-t border-accent-track pt-4">
 					<h3 class="font-mono text-xs text-text-muted tracking-widest mb-3 uppercase">
-						Details
+						{pm.detailModal.details}
 					</h3>
 					<div class="divide-y divide-accent-track">
 						<div class="flex items-center justify-between py-2.5">
-							<span class="font-body text-text-muted uppercase tracking-wider text-xs">Type</span>
+							<span class="font-body text-text-muted uppercase tracking-wider text-xs">{pm.detailModal.type}</span>
 							<span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-inset text-text-secondary text-xs font-mono uppercase tracking-wider border border-accent-track">
 								{#if movement.type === 'timed'}
 									<Timer weight="duotone" size={12} class="text-accent-primary" />
@@ -135,21 +156,21 @@
 								{:else}
 									<PersonSimple weight="duotone" size={12} class="text-accent-primary" />
 								{/if}
-								{movement.type}
+								{pm.movementTypes[movement.type as keyof typeof pm.movementTypes] ?? movement.type}
 							</span>
 						</div>
 
 						{#if formatTarget(movement)}
 							<div class="flex items-center justify-between py-2.5">
 								<span class="font-body text-text-muted uppercase tracking-wider text-xs">
-									Default Target
+									{pm.detailModal.defaultTarget}
 								</span>
 								<div class="flex items-baseline gap-1">
 									<span class="font-display text-xl text-accent-primary">
 										{movement.metadata?.defaultTarget?.value}
 									</span>
 									<span class="font-mono text-xs text-text-secondary">
-										{movement.metadata?.defaultTarget?.unit || ''}
+										{formatUnit(movement.metadata?.defaultTarget?.unit)}
 									</span>
 								</div>
 							</div>
@@ -158,7 +179,7 @@
 						{#if movement.isBilateral}
 							<div class="flex items-center justify-between py-2.5">
 								<span class="font-body text-text-muted uppercase tracking-wider text-xs">
-									Switch Sides
+									{pm.detailModal.switchSides}
 								</span>
 								<div class="flex items-baseline gap-1">
 									<span class="font-display text-xl text-accent-warm">
@@ -172,7 +193,7 @@
 						{#if movement.type === 'weighted' && movement.weightUnit}
 							<div class="flex items-center justify-between py-2.5">
 								<span class="font-body text-text-muted uppercase tracking-wider text-xs">
-									Weight Unit
+									{pm.detailModal.weightUnit}
 								</span>
 								<span class="font-mono text-xs text-accent-primary uppercase">
 									{movement.weightUnit}
@@ -183,7 +204,7 @@
 						{#if movement.timePerRep && movement.type !== 'timed'}
 							<div class="flex items-center justify-between py-2.5">
 								<span class="font-body text-text-muted uppercase tracking-wider text-xs">
-									Time Per Rep
+									{pm.detailModal.timePerRep}
 								</span>
 								<div class="flex items-baseline gap-1">
 									<span class="font-display text-xl text-accent-secondary">
@@ -197,13 +218,13 @@
 				</section>
 
 				<!-- Equipment -->
-				{#if movement.equipment && movement.equipment.length > 0}
+				{#if displayEquipment.length > 0}
 					<section class="border-t border-accent-track pt-4">
 						<h3 class="font-mono text-xs text-text-muted tracking-widest mb-3 uppercase">
-							Equipment
+							{pm.detailModal.equipment}
 						</h3>
 						<div class="flex flex-wrap gap-2">
-							{#each movement.equipment as item}
+							{#each displayEquipment as item}
 								<span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-inset border border-accent-track text-text-secondary text-sm font-body">
 									<Barbell weight="duotone" size={12} class="text-accent-primary" />
 									{item}
@@ -219,12 +240,12 @@
 						{#if movement.isBilateral}
 							<span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-inset border border-accent-track text-text-secondary text-xs font-mono uppercase tracking-wider">
 								<ArrowsLeftRight weight="duotone" size={12} class="text-accent-secondary" />
-								Bilateral
+								{pm.detailModal.bilateral}
 							</span>
 						{/if}
 						{#if movement.isCustom}
 							<span class="inline-flex items-center px-3 py-1.5 bg-surface-elevated border border-accent-primary/30 text-accent-primary text-xs font-mono uppercase tracking-wider">
-								Custom
+								{pm.detailModal.custom}
 							</span>
 						{/if}
 					</div>

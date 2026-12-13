@@ -8,6 +8,13 @@
 	import { createAudioController } from '$lib/utils/audio';
 	import { trackEvent } from '$lib/analytics';
 	import { routineCover } from '$lib/art';
+	import {
+		getLocale,
+		lhref,
+		tMovementEquipment,
+		tRoutineName
+	} from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 	import { Plus } from 'phosphor-svelte';
 	import type { InferSelectModel } from 'drizzle-orm';
 	import type { routineMovements, movements, practiceData } from '$lib/db/schema';
@@ -24,6 +31,19 @@
 	import MovementDetailModal from '../../../components/practice/MovementDetailModal.svelte';
 
 	let { data } = $props<{ data: PageData }>();
+
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
+	const localizedRoutineName = $derived(tRoutineName(data.practice.routine, locale));
+	const localizedEquipment = $derived.by(() => {
+		const set = new Set<string>();
+		for (const rm of data.allRoutineMovements) {
+			for (const item of tMovementEquipment(rm.movement, locale)) {
+				set.add(item);
+			}
+		}
+		return Array.from(set);
+	});
 
 	// Snapshot page data to avoid reactive warnings during initialization
 	// svelte-ignore state_referenced_locally
@@ -241,10 +261,10 @@
 				isGuest: data.isGuest,
 			});
 			session.clearStorage();
-			goto(`/practice/${data.practice.id}/summary`);
+			goto(lhref(`/practice/${data.practice.id}/summary`, locale));
 		} else {
 			isCompleting = false;
-			alert('Failed to complete workout. Please try again.');
+			alert(pm.player.completeError);
 		}
 	}
 
@@ -257,7 +277,7 @@
 			showGuestCompleteModal = true;
 			return;
 		}
-		if (!confirm('Complete workout?')) return;
+		if (!confirm(pm.player.completeConfirm)) return;
 		await doCompleteWorkout();
 	}
 
@@ -273,12 +293,12 @@
 			});
 
 			if (!response.ok) {
-				alert('Failed to save routine changes. Please try again.');
+				alert(pm.player.saveChangesError);
 				isSavingRoutineChanges = false;
 				return;
 			}
 		} catch {
-			alert('Failed to save routine changes. Please try again.');
+			alert(pm.player.saveChangesError);
 			isSavingRoutineChanges = false;
 			return;
 		}
@@ -312,10 +332,10 @@
 				session.settings = newSettings;
 				showSettings = false;
 			} else {
-				settingsError = 'Failed to save settings';
+				settingsError = pm.player.saveSettingsError;
 			}
 		} catch {
-			settingsError = 'Failed to save settings';
+			settingsError = pm.player.saveSettingsError;
 		} finally {
 			isSavingSettings = false;
 		}
@@ -333,7 +353,7 @@
 		}
 
 		if (!movement) {
-			alert('Movement not found');
+			alert(pm.player.movementNotFound);
 			isAddingMovement = false;
 			return;
 		}
@@ -371,7 +391,7 @@
 	}
 
 	function handleRemoveMovement(routineMovementId: string) {
-		if (!confirm('Remove this movement from the routine?')) return;
+		if (!confirm(pm.player.removeMovementConfirm)) return;
 		isRemovingMovement = true;
 
 		// Stop any running timer and pause before structural change
@@ -434,23 +454,23 @@
 </script>
 
 <svelte:head>
-	<title>Practice - Strtchy</title>
+	<title>{pm.player.pageTitle}</title>
 </svelte:head>
 
 <div class="min-h-screen bg-base text-text-primary">
 	{#if !session.hasStarted && !isReadOnly}
 		<StartPracticeOverlay
-			routineName={data.practice.routine.name}
+			routineName={localizedRoutineName}
 			totalSets={totalSets}
 			settings={session.settings}
-			equipment={data.equipment}
+			equipment={localizedEquipment}
 			routineCoverUrl={routineCover(data.practice.routine)}
 			onStart={handleStartPractice}
 		/>
 	{/if}
 
 	<PracticeHeader
-		routineName={data.practice.routine.name}
+		routineName={localizedRoutineName}
 		totalSets={totalSets}
 		completedSets={completedSetsCount}
 		duration={session.timer.durationSeconds}
@@ -458,9 +478,9 @@
 		totalMovements={session.movements.length}
 		isPreview={false}
 		onExit={() => {
-			if (confirm('Exit practice? Your progress so far is saved.')) {
+			if (confirm(pm.player.exitConfirm)) {
 				session.destroy();
-				goto(isReadOnly ? `/routine/${data.practice.routineId}` : '/');
+				goto(lhref(isReadOnly ? `/routine/${data.practice.routineId}` : '/', locale));
 			}
 		}}
 		onSettings={() => (showSettings = true)}
@@ -492,12 +512,12 @@
 
 		{#if session.movements.length === 0}
 			<div class="text-center py-12">
-				<p class="text-text-secondary font-body">No movements in this routine</p>
+				<p class="text-text-secondary font-body">{pm.player.noMovements}</p>
 			</div>
 		{:else if isReadOnly}
 			<div class="mb-6 p-4 bg-warning/10 border border-warning">
 				<p class="text-warning font-body">
-					<strong class="font-title font-bold">Read-only mode:</strong> This practice has already been completed and cannot be modified.
+					<strong class="font-title font-bold">{pm.player.readOnlyLabel}</strong> {pm.player.readOnlyBody}
 				</p>
 			</div>
 		{/if}
@@ -565,7 +585,7 @@
 				class="w-full p-4 bg-surface-elevated border-2 border-dashed border-accent-track text-text-secondary hover:text-text-primary hover:border-accent-primary hover:bg-surface transition-colors flex items-center justify-center gap-2 font-body"
 			>
 				<Plus weight="bold" size={18} />
-				Add Movement
+				{pm.player.addMovement}
 			</button>
 		{/if}
 	</main>
@@ -611,9 +631,9 @@
 	{#if showSaveChangesModal}
 		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
 			<div class="bg-surface p-6 max-w-md w-full shadow-2xl border border-accent-track" style="box-shadow: var(--shadow-elevated);">
-				<h3 class="font-display text-2xl text-text-primary tracking-wider mb-3">ROUTINE MODIFIED</h3>
+				<h3 class="font-display text-2xl text-text-primary tracking-wider mb-3">{pm.player.routineModifiedTitle}</h3>
 				<p class="text-text-secondary font-body mb-6">
-					You changed this routine's structure during this practice (reordered movements, adjusted sets, or added exercises).
+					{pm.player.routineModifiedBody}
 				</p>
 				<div class="flex flex-col gap-3">
 					<button
@@ -621,21 +641,21 @@
 						disabled={isSavingRoutineChanges}
 						class="w-full py-3 px-4 bg-accent-primary text-white font-title uppercase tracking-wider text-sm hover:bg-accent-primary-light transition-colors disabled:opacity-50"
 					>
-						{isSavingRoutineChanges ? 'Saving...' : 'Save & Finish'}
+						{isSavingRoutineChanges ? pm.player.saving : pm.player.saveAndFinish}
 					</button>
 					<button
 						onclick={handleFinishWithoutSaving}
 						disabled={isSavingRoutineChanges}
 						class="w-full py-3 px-4 bg-surface-elevated text-text-secondary font-title uppercase tracking-wider text-sm hover:text-text-primary transition-colors disabled:opacity-50"
 					>
-						Finish without saving
+						{pm.player.finishWithoutSaving}
 					</button>
 					<button
 						onclick={() => (showSaveChangesModal = false)}
 						disabled={isSavingRoutineChanges}
 						class="w-full py-3 px-4 border border-accent-track text-text-muted font-title uppercase tracking-wider text-sm hover:text-text-primary transition-colors disabled:opacity-50"
 					>
-						Cancel
+						{pm.player.cancel}
 					</button>
 				</div>
 			</div>
@@ -645,17 +665,17 @@
 	{#if showGuestCompleteModal}
 		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
 			<div class="bg-surface p-6 max-w-md w-full border border-accent-track" style="box-shadow: var(--shadow-elevated);">
-				<span class="font-mono text-xs uppercase tracking-widest text-accent-warm block mb-1">Guest Practice</span>
-				<h3 class="font-display text-3xl text-text-primary tracking-wider mb-3">FINISH PRACTICE</h3>
+				<span class="font-mono text-xs uppercase tracking-widest text-accent-warm block mb-1">{pm.player.guestPracticeLabel}</span>
+				<h3 class="font-display text-3xl text-text-primary tracking-wider mb-3">{pm.player.guestFinishTitle}</h3>
 				<p class="text-text-secondary font-body text-sm mb-6 leading-relaxed">
-					Create a free account to save this practice, track your streak, and build custom routines.
+					{pm.player.guestFinishBody}
 				</p>
 				<div class="flex flex-col gap-3">
 					<a
-						href="/register"
+						href={lhref('/register', locale)}
 						class="w-full py-3 px-4 bg-accent-primary hover:bg-accent-primary-light text-white font-display text-lg uppercase tracking-widest text-center transition-colors"
 					>
-						Create Free Account
+						{pm.player.createFreeAccount}
 					</a>
 					<button
 						onclick={() => {
@@ -665,14 +685,14 @@
 						disabled={isCompleting}
 						class="w-full py-3 px-4 bg-surface-elevated hover:bg-accent-track text-text-primary font-title uppercase tracking-wider text-sm transition-colors disabled:opacity-50"
 					>
-						{isCompleting ? 'Finishing...' : 'Finish & View Summary'}
+						{isCompleting ? pm.player.finishing : pm.player.finishAndViewSummary}
 					</button>
 					<button
 						onclick={() => (showGuestCompleteModal = false)}
 						disabled={isCompleting}
 						class="w-full py-3 px-4 border border-accent-track text-text-muted font-title uppercase tracking-wider text-sm hover:text-text-primary transition-colors disabled:opacity-50"
 					>
-						Keep Practicing
+						{pm.player.keepPracticing}
 					</button>
 				</div>
 			</div>

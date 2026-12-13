@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { theme } from '$lib/theme.svelte';
 	import { Sun, Moon, ArrowLeft, X, GearSix } from 'phosphor-svelte';
+	import { getLocale, getMessages } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 
 	let {
 		routineName = '',
@@ -24,6 +26,9 @@
 		onSettings?: () => void;
 	}>();
 
+	const locale = $derived(getLocale());
+	const m = $derived(getMessages(locale));
+	const pm = $derived(getPracticeMessages(locale));
 	const progress = $derived(totalSets > 0 ? (completedSets / totalSets) * 100 : 0);
 
 	function formatDuration(seconds: number): string {
@@ -49,7 +54,7 @@
 				type="button"
 				onclick={onExit}
 				class="p-2 -ml-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors active:scale-95"
-				aria-label={isPreview ? 'Back' : 'Exit practice'}
+				aria-label={isPreview ? pm.header.back : pm.header.exitPractice}
 			>
 				{#if isPreview}
 					<ArrowLeft weight="bold" size={20} />
@@ -79,7 +84,7 @@
 				{/if}
 				<span class="text-xs font-mono font-semibold text-success tabular-nums">
 					{completedSets}<span class="text-text-muted mx-0.5">/</span>{totalSets}
-					<span class="text-[10px] uppercase tracking-wider text-text-muted ml-0.5">Sets</span>
+					<span class="text-[10px] uppercase tracking-wider text-text-muted ml-0.5">{pm.header.sets}</span>
 				</span>
 			</div>
 		</div>
@@ -90,8 +95,8 @@
 				type="button"
 				onclick={() => theme.toggle()}
 				class="p-2 text-text-secondary hover:text-accent-primary hover:bg-surface-elevated transition-colors duration-150"
-				aria-label="Switch color theme"
-				title="Switch dark/light mode"
+				aria-label={m.common.switchTheme}
+				title={m.common.switchThemeTitle}
 			>
 				{#if $theme === 'dark'}
 					<Sun weight="duotone" size={20} />
@@ -104,7 +109,7 @@
 					type="button"
 					onclick={onSettings}
 					class="p-2 -mr-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors active:scale-95"
-					aria-label="Practice settings"
+					aria-label={pm.header.settings}
 				>
 					<GearSix weight="duotone" size={20} />
 				</button>

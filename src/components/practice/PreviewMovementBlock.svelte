@@ -1,6 +1,8 @@
 <script lang="ts">
 	import SetRow from './SetRow.svelte';
 	import RestRow from './RestRow.svelte';
+	import { getLocale, getMessages } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 
 	let {
 		movementIndex,
@@ -34,6 +36,10 @@
 		previousStats?: any;
 	}>();
 
+	const locale = $derived(getLocale());
+	const m = $derived(getMessages(locale));
+	const pm = $derived(getPracticeMessages(locale));
+
 	let collapsed = $state(false);
 
 	function generateItems() {
@@ -58,7 +64,7 @@
 						type: 'rest',
 						restType: 'switch-sides',
 						duration: switchSidesDuration,
-						label: 'Switch Sides',
+						label: pm.movementBlock.switchSides,
 						key: `${i}-switch`,
 						setNumber: i,
 						side: 'left'
@@ -77,7 +83,7 @@
 					type: 'rest',
 					restType: 'between-sets',
 					duration: restBetweenSetsDuration,
-					label: 'Rest between sets',
+					label: pm.movementBlock.restBetweenSets,
 					key: `${i}-rest`,
 					setNumber: i
 				});
@@ -96,7 +102,7 @@
 			<button
 				onclick={() => (collapsed = !collapsed)}
 				class="w-10 h-10 bg-accent-primary flex items-center justify-center text-sm font-display text-white hover:bg-accent-primary-light transition-colors"
-				aria-label={collapsed ? 'Expand' : 'Collapse'}
+				aria-label={collapsed ? pm.movementBlock.expand : pm.movementBlock.collapse}
 			>
 				{movementIndex + 1}
 			</button>
@@ -108,11 +114,11 @@
 			<div class="flex items-center gap-2 flex-wrap">
 				<h3 class="font-title font-bold text-text-primary">{movementName}</h3>
 				<span class="inline-flex items-center px-2 py-0.5 text-xs font-body uppercase tracking-wider bg-surface-elevated text-text-secondary border border-accent-track">
-					{movementType}
+					{pm.movementTypes[movementType as keyof typeof pm.movementTypes] ?? movementType}
 				</span>
 				{#if isBilateral}
 					<span class="inline-flex items-center px-2 py-0.5 text-xs font-body uppercase tracking-wider bg-accent-primary/20 text-accent-primary border border-accent-primary/30">
-						L/R
+						{m.common.bilateralShort}
 					</span>
 				{/if}
 			</div>
@@ -123,7 +129,7 @@
 		<button
 			onclick={() => (collapsed = !collapsed)}
 			class="w-7 h-7 flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
-			aria-label={collapsed ? 'Expand' : 'Collapse'}
+			aria-label={collapsed ? pm.movementBlock.expand : pm.movementBlock.collapse}
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -142,7 +148,7 @@
 			{#if notes}
 				<div class="px-2 pb-2 mb-2 border-b border-accent-track">
 					<div class="flex items-center gap-2 mb-1">
-						<span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">Notes</span>
+						<span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">{pm.movementBlock.notes}</span>
 					</div>
 					<p class="text-sm text-text-secondary italic font-body">"{notes}"</p>
 				</div>

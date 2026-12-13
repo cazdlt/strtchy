@@ -159,6 +159,97 @@ export const landingCopy: Partial<Record<Locale, LandingCopy>> & { en: LandingCo
 				privacy: 'Privacy'
 			}
 		}
+	},
+	es: {
+		nav: {
+			routines: 'Rutinas',
+			movements: 'Movimientos',
+			login: 'Iniciar sesión',
+			getStarted: 'Crear cuenta',
+			toggleTheme: 'Cambiar tema de color',
+			openMenu: 'Abrir menú',
+			closeMenu: 'Cerrar menú'
+		},
+		hero: {
+			headlineLine1: 'ESTIRA SIN',
+			headlineLine2: 'MIRAR EL RELOJ.',
+			subcopy:
+				'Movilidad y estiramientos guiados con indicaciones por voz, cambio automático de lado y temporizadores serenos para quedarte en el mat sin tocar el teléfono.',
+			primaryCta: 'Probar una rutina',
+			secondaryCta: 'Crear cuenta gratis',
+			reassurance: 'No necesitas cuenta para probar tu primera sesión.'
+		},
+		onTheMat: {
+			heading: 'QUÉDATE EN EL MAT',
+			subheading: 'Cada sesión está pensada para practicar sin usar las manos.',
+			bilateralBadge: 'I / D',
+			demoTabs: [
+				{
+					movementName: 'Pigeon Stretch',
+					label: 'Postura de la paloma',
+					sideLabel: 'Lado izquierdo · 0:45',
+					cue: '"Respira hacia la cadera — cambia de lado en 5 segundos"',
+					bilateral: true,
+					hold: '45 s / lado'
+				},
+				{
+					movementName: 'Thread the Needle',
+					label: 'Enhebrar la aguja',
+					sideLabel: 'Lado derecho · 0:30',
+					cue: '"A mitad de camino — mantén el hombro apoyado"',
+					bilateral: true,
+					hold: '30 s / lado'
+				},
+				{
+					movementName: 'Cat-Cow',
+					label: 'Gato-Vaca',
+					sideLabel: 'Flujo lento · 0:60',
+					cue: '"Muévete con tu respiración — quedan diez segundos"',
+					bilateral: false,
+					hold: '60 s continuo'
+				}
+			],
+			pillars: [
+				{
+					title: 'Ritmo guiado por voz',
+					body: 'Transiciones habladas, avisos a mitad de serie y campanas suaves de descanso mantienen tu vista fuera de la pantalla y en tu postura.'
+				},
+				{
+					title: 'Izquierda y derecha, resuelto',
+					body: 'Los estiramientos bilaterales pausan automáticamente para una transición breve y te indican cuándo cambiar de lado sin cortar el flujo.'
+				},
+				{
+					title: 'Ajusta para hoy, no para siempre',
+					body: 'Acorta una postura, suma una serie o cambia un movimiento antes o durante la sesión sin modificar tu rutina guardada.'
+				}
+			]
+		},
+		routines: {
+			heading: 'RUTINAS LISTAS PARA EMPEZAR',
+			subheading: 'Abre cualquier secuencia y dale play: no hay nada que configurar.',
+			seeAll: 'Ver todas las rutinas',
+			featuredLabel: 'Empieza aquí',
+			movesUnit: 'movimientos',
+			startAction: 'Abrir rutina',
+			emptyBody: 'Explora nuestra biblioteca guiada de movilidad y recuperación.'
+		},
+		closing: {
+			heading: 'DIEZ MINUTOS AL DÍA SUMAN.',
+			body: 'Crea una cuenta gratis para guardar tu historial de sesiones, armar rutinas personalizadas desde la biblioteca de movimientos y continuar en cualquier dispositivo.',
+			primaryCta: 'Crear cuenta gratis',
+			secondaryCta: 'Explorar rutinas'
+		},
+		footer: {
+			tagline: 'Muévete mejor, cada día.',
+			links: {
+				routines: 'Rutinas',
+				movements: 'Movimientos',
+				login: 'Iniciar sesión',
+				signUp: 'Crear cuenta',
+				terms: 'Términos',
+				privacy: 'Privacidad'
+			}
+		}
 	}
 };
 

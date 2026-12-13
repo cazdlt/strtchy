@@ -5,6 +5,8 @@
 	import RestRow from './RestRow.svelte';
 	import MovementArt from '../ui/MovementArt.svelte';
 	import { movementArt } from '$lib/art';
+	import { formatMessage, getLocale, tMovementName } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 	import type { PracticeSession, MovementSnapshot } from '$lib/composables/PracticeSession.svelte';
 
 	interface Props {
@@ -36,8 +38,11 @@
 	}: Props = $props();
 
 	const session = getContext<PracticeSession>('practice');
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
 
 	const liveMovement = $derived(session.movements.find((m) => m.id === movement.id) ?? movement);
+	const displayName = $derived(tMovementName(movement, locale));
 
 	// 3D preview: a still in the header, the looping animation while active.
 	// The right side of a bilateral movement plays mirrored.
@@ -80,7 +85,7 @@
 						type: 'rest',
 						restType: 'switch-sides',
 						duration: m.switchSidesDuration,
-						label: 'Switch Sides',
+						label: pm.movementBlock.switchSides,
 						key: `${i}-switch`,
 						setNumber: i,
 						side: 'left'
@@ -97,7 +102,7 @@
 					type: 'rest',
 					restType: 'between-sets',
 					duration: session.restBetweenSets,
-					label: 'Rest between sets',
+					label: pm.movementBlock.restBetweenSets,
 					key: `${i}-rest`,
 					setNumber: i
 				});
@@ -150,7 +155,7 @@
 		<button
 			onclick={() => (collapsed = !collapsed)}
 			class="sm:hidden w-10 h-10 bg-accent-primary flex items-center justify-center text-sm font-display text-white hover:bg-accent-primary-light transition-colors flex-shrink-0"
-			aria-label={collapsed ? 'Expand' : 'Collapse'}
+			aria-label={collapsed ? pm.movementBlock.expand : pm.movementBlock.collapse}
 		>
 			{movement.order + 1}
 		</button>
@@ -160,8 +165,8 @@
 				onclick={() => onMoveUp?.()}
 				disabled={isFirst}
 				class="w-10 h-6 flex items-center justify-center bg-surface-elevated text-text-muted hover:bg-accent-track hover:text-text-primary disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
-				aria-label="Move up"
-				title="Move up"
+				aria-label={pm.movementBlock.moveUp}
+				title={pm.movementBlock.moveUp}
 			>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 mt-0.5">
 					<path fill-rule="evenodd" d="M11.47 2.47a.75.75 0 011.06 0l7.5 7.5a.75.75 0 11-1.06 1.06L12 4.06l-6.97 6.97a.75.75 0 01-1.06-1.06l7.5-7.5z" clip-rule="evenodd" />
@@ -170,7 +175,7 @@
 			<button
 				onclick={() => (collapsed = !collapsed)}
 				class="w-10 h-10 bg-accent-primary flex items-center justify-center text-sm font-display text-white hover:bg-accent-primary-light transition-colors"
-				aria-label={collapsed ? 'Expand' : 'Collapse'}
+				aria-label={collapsed ? pm.movementBlock.expand : pm.movementBlock.collapse}
 			>
 				{movement.order + 1}
 			</button>
@@ -178,8 +183,8 @@
 				onclick={() => onMoveDown?.()}
 				disabled={isLast}
 				class="w-10 h-6 flex items-center justify-center bg-surface-elevated text-text-muted hover:bg-accent-track hover:text-text-primary disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
-				aria-label="Move down"
-				title="Move down"
+				aria-label={pm.movementBlock.moveDown}
+				title={pm.movementBlock.moveDown}
 			>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
 					<path fill-rule="evenodd" d="M12.53 16.28a.75.75 0 01-1.06 0l-7.5-7.5a.75.75 0 011.06-1.06L12 14.69l6.97-6.97a.75.75 0 011.06 1.06l-7.5 7.5z" clip-rule="evenodd" />
@@ -191,8 +196,8 @@
 				type="button"
 				onclick={() => onShowDetails?.()}
 				class="w-10 h-10 bg-inset shrink-0 border border-accent-track hover:border-accent-primary transition-colors overflow-hidden"
-				aria-label="Preview {movement.name}"
-				title="Preview animation & cues"
+				aria-label={formatMessage(pm.movementBlock.previewAria, { name: displayName })}
+				title={pm.movementBlock.previewTitle}
 			>
 				<MovementArt {movement} class="w-full h-full" />
 			</button>
@@ -202,14 +207,14 @@
 			class="flex-1 min-w-0 text-left hover:bg-surface-elevated transition-colors p-2 -m-2"
 		>
 			<div class="flex items-center gap-2 flex-wrap">
-				<h3 class="font-title font-bold text-text-primary">{movement.name}</h3>
+				<h3 class="font-title font-bold text-text-primary">{displayName}</h3>
 				<span class="inline-flex items-center px-2 py-0.5 text-xs font-body uppercase tracking-wider bg-surface-elevated text-text-secondary border border-accent-track">
-					{movement.type}
+					{pm.movementTypes[movement.type as keyof typeof pm.movementTypes] ?? movement.type}
 				</span>
 				{#if movement.isBilateral}
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-accent-primary/20 text-accent-primary border border-accent-primary/30">
 						<ArrowsLeftRight weight="bold" size={12} />
-						L / R · Each side
+						{pm.movementBlock.bilateralEachSide}
 					</span>
 				{/if}
 			</div>
@@ -219,8 +224,8 @@
 				<button
 					onclick={() => onShowDetails()}
 					class="w-8 h-8 flex items-center justify-center text-text-muted hover:text-accent-primary hover:bg-surface-elevated transition-colors"
-					aria-label="Show movement details"
-					title="Show movement details"
+					aria-label={pm.movementBlock.showDetails}
+					title={pm.movementBlock.showDetails}
 				>
 					<Info weight="duotone" size={18} />
 				</button>
@@ -228,8 +233,8 @@
 			<button
 				onclick={() => onRemove?.()}
 				class="hidden sm:flex w-8 h-8 items-center justify-center text-text-secondary hover:bg-error/20 hover:text-error transition-colors"
-				aria-label="Remove movement"
-				title="Remove movement"
+				aria-label={pm.movementBlock.removeMovement}
+				title={pm.movementBlock.removeMovement}
 			>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
 					<path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -238,7 +243,7 @@
 			<button
 				onclick={() => (collapsed = !collapsed)}
 				class="w-7 h-7 flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
-				aria-label={collapsed ? 'Expand' : 'Collapse'}
+				aria-label={collapsed ? pm.movementBlock.expand : pm.movementBlock.collapse}
 			>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 transition-transform {collapsed ? 'rotate-180' : ''}">
 					<path fill-rule="evenodd" d="M12.53 16.28a.75.75 0 01-1.06 0l-7.5-7.5a.75.75 0 011.06-1.06L12 14.69l6.97-6.97a.75.75 0 011.06 1.06l-7.5 7.5z" clip-rule="evenodd" />
@@ -254,7 +259,7 @@
 					<MovementArt {movement} animated mirrored={rightSide} class="w-full max-h-64 aspect-square mx-auto" />
 					{#if movement.isBilateral}
 						<span class="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-surface/90 text-text-secondary border border-accent-track">
-							{rightSide ? 'Right side' : 'Left side'}
+							{rightSide ? pm.movementBlock.rightSide : pm.movementBlock.leftSide}
 						</span>
 					{/if}
 				</div>
@@ -262,39 +267,42 @@
 			<!-- Notes Section -->
 			<div class="px-2 pb-2 mb-2 border-b border-accent-track">
 				<div class="mb-2 flex items-center gap-2">
-					<span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">Notes</span>
+					<span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">{pm.movementBlock.notes}</span>
 				</div>
 				<textarea
 					bind:value={currentNotes}
 					oninput={(e) => handleNotesChange(e.currentTarget.value)}
 					rows="2"
 					class="w-full bg-inset border-2 border-accent-track text-text-primary text-sm px-3 py-2 focus:outline-none focus:border-accent-primary resize-none placeholder:text-text-muted font-body"
-					placeholder="Add notes about this movement..."
-					aria-label="Movement notes"
+					placeholder={pm.movementBlock.notesPlaceholder}
+					aria-label={pm.movementBlock.notesAria}
 				></textarea>
 			</div>
 
 			<!-- Set Controller (Adjust Sets) -->
 			<div class="px-2 pb-2 mb-2 flex items-center justify-between border-b border-accent-track">
-				<span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">Adjust Sets</span>
+				<span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">{pm.movementBlock.adjustSets}</span>
 				<div class="flex items-center gap-3">
 					<button
 						onclick={() => onAdjustSets?.(-1)}
 						disabled={liveMovement.sets <= 1}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center bg-surface-elevated border border-accent-track text-text-secondary hover:text-text-primary hover:border-accent-primary disabled:opacity-50 transition-colors"
-						aria-label="Remove set"
+						aria-label={pm.movementBlock.removeSet}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
 							<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15" />
 						</svg>
 					</button>
 				<span class="text-sm font-bold text-accent-primary min-w-[3rem] text-center font-display">
-					{liveMovement.sets} Sets
+					{formatMessage(
+						liveMovement.sets === 1 ? pm.movementBlock.setCountSingular : pm.movementBlock.setCount,
+						{ count: liveMovement.sets }
+					)}
 				</span>
 					<button
 						onclick={() => onAdjustSets?.(1)}
 						class="min-h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center bg-surface-elevated border border-accent-track text-text-secondary hover:text-text-primary hover:border-accent-primary disabled:opacity-50 transition-colors"
-						aria-label="Add set"
+						aria-label={pm.movementBlock.addSet}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
 							<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />

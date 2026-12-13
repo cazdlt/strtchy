@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Play, Pause, CircleNotch } from 'phosphor-svelte';
+	import { formatMessage, getLocale } from '$lib/i18n';
+	import { getPracticeMessages } from '$lib/i18n/messages/practice';
 
 	let {
 		completedSets,
@@ -17,6 +19,8 @@
 		isPaused?: boolean;
 	}>();
 
+	const locale = $derived(getLocale());
+	const pm = $derived(getPracticeMessages(locale));
 	const progress = $derived(totalSets > 0 ? (completedSets / totalSets) * 100 : 0);
 </script>
 
@@ -24,7 +28,11 @@
 	<div class="max-w-4xl mx-auto p-3 sm:p-4">
 		<div class="flex items-center justify-between mb-2.5 text-xs font-mono uppercase tracking-wider">
 			<span class="text-text-secondary">
-				{completedSets} / {totalSets} sets · {Math.round(progress)}%
+				{formatMessage(pm.footer.progressLabel, {
+					completed: completedSets,
+					total: totalSets,
+					percent: Math.round(progress)
+				})}
 			</span>
 		</div>
 
@@ -43,7 +51,7 @@
 				class="flex-shrink-0 w-14 h-14 flex items-center justify-center transition-colors {isPaused
 					? 'bg-success hover:bg-success-light text-[#151515]'
 					: 'bg-surface-elevated hover:bg-accent-track text-text-secondary border border-accent-track'}"
-				aria-label={isPaused ? 'Resume workout' : 'Pause workout'}
+				aria-label={isPaused ? pm.footer.resumeWorkout : pm.footer.pauseWorkout}
 			>
 				{#if isPaused}
 					<Play weight="fill" size={22} />
@@ -61,7 +69,7 @@
 				{#if isCompletingWorkout}
 					<CircleNotch weight="bold" size={18} class="animate-spin" />
 				{/if}
-				<span>{isCompletingWorkout ? 'Completing...' : 'Finish'}</span>
+				<span>{isCompletingWorkout ? pm.footer.completing : pm.footer.finish}</span>
 			</button>
 		</div>
 	</div>

@@ -1,8 +1,13 @@
 <script lang="ts">
 	import RoutineForm from '$lib/components/forms/RoutineForm.svelte';
 	import type { PageData, ActionData } from './$types';
+	import { getLocale } from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	const locale = $derived(getLocale());
+	const lib = $derived(getLibraryMessages(locale));
 
 	// svelte-ignore state_referenced_locally
 	// If form has submittedData (from error resubmission), use that as initial data
@@ -59,7 +64,7 @@
 </script>
 
 <svelte:head>
-	<title>Edit Routine — Strtchy</title>
+	<title>{lib.routineForm.editPageTitle}</title>
 </svelte:head>
 
 <RoutineForm
@@ -67,7 +72,7 @@
 	{initialData}
 	availableMovements={data.movements}
 	backUrl="/routine/{data.routine.id}"
-	backText="Back to Routine"
+	backText={lib.routineForm.backToRoutine}
 	formError={form?.error}
 	formMissingFields={form?.missingFields}
 	formInvalidValues={form?.invalid_values}

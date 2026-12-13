@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
 	import { trackEvent } from '$lib/analytics';
+	import { formatMessage, getLocale } from '$lib/i18n';
+	import { getAccountMessages, translateAccountServerMessage } from '$lib/i18n/messages/account';
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import {
@@ -22,6 +24,8 @@
 	} from 'phosphor-svelte';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	const locale = $derived(getLocale());
+	const t = $derived(getAccountMessages(locale));
 
 	// svelte-ignore state_referenced_locally
 	let name = $state(data.user.name || '');
@@ -80,7 +84,11 @@
 	function formatDate(date: Date | string | null | undefined): string {
 		if (!date) return 'N/A';
 		const d = new Date(date);
-		return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+		return d.toLocaleDateString(locale === 'es' ? 'es-CO' : 'en-US', {
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric'
+		});
 	}
 
 	function copyApiKey() {
@@ -93,7 +101,7 @@
 </script>
 
 <svelte:head>
-	<title>Profile — Strtchy</title>
+	<title>{t.profile.metaTitle}</title>
 </svelte:head>
 
 <div class="min-h-screen bg-base flex flex-col">
@@ -116,10 +124,10 @@
 
 					<div class="min-w-0">
 						<h1 class="font-display text-4xl sm:text-5xl text-text-primary tracking-wide leading-none truncate">
-							{data.user.name || 'Your Profile'}
+							{data.user.name || t.profile.defaultName}
 						</h1>
 						<p class="mt-2 text-text-secondary font-body text-sm">
-							@{data.user.username || data.user.email.split('@')[0]} · Member since {formatDate(data.user.createdAt)}
+							@{data.user.username || data.user.email.split('@')[0]} · {formatMessage(t.profile.memberSince, { date: formatDate(data.user.createdAt) })}
 						</p>
 					</div>
 				</div>
@@ -130,7 +138,7 @@
 						class="inline-flex items-center gap-2 px-5 py-2.5 bg-surface hover:bg-surface-elevated text-text-secondary hover:text-text-primary border border-accent-track hover:border-accent-primary transition-colors font-body text-xs font-semibold uppercase tracking-wider"
 					>
 						<SignOut weight="duotone" size={16} />
-						<span>Sign Out</span>
+						<span>{t.profile.signOut}</span>
 					</button>
 				</form>
 			</div>
@@ -140,7 +148,7 @@
 				<div class="flex items-baseline gap-2">
 					<Barbell weight="duotone" size={16} class="text-accent-primary" />
 					<span class="font-display text-3xl text-accent-primary">{data.stats.routinesCreated}</span>
-					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">routines</span>
+					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">{t.profile.stats.routines}</span>
 				</div>
 				<div class="w-px h-6 bg-accent-track hidden sm:block" aria-hidden="true"></div>
 				<div class="flex items-baseline gap-2">
@@ -148,13 +156,13 @@
 					<span class="font-display text-3xl text-accent-secondary">
 						{data.stats.practicesCompleted}
 					</span>
-					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">sessions</span>
+					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">{t.profile.stats.sessions}</span>
 				</div>
 				<div class="w-px h-6 bg-accent-track hidden sm:block" aria-hidden="true"></div>
 				<div class="flex items-baseline gap-2">
 					<PersonSimple weight="duotone" size={16} class="text-accent-warm" />
 					<span class="font-display text-3xl text-accent-warm">{data.stats.movementsCreated}</span>
-					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">movements</span>
+					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">{t.profile.stats.movements}</span>
 				</div>
 				<div class="w-px h-6 bg-accent-track hidden sm:block" aria-hidden="true"></div>
 				<div class="flex items-baseline gap-2">
@@ -162,7 +170,7 @@
 					<span class="font-display text-3xl text-text-primary">
 						{formatDuration(data.stats.totalPracticeTime)}
 					</span>
-					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">total time</span>
+					<span class="text-text-muted text-xs font-mono uppercase tracking-wider">{t.profile.stats.totalTime}</span>
 				</div>
 			</div>
 		</section>
@@ -172,7 +180,7 @@
 			<div class="flex items-center gap-3 mb-5 pb-3 border-b border-accent-track">
 				<User weight="duotone" size={20} class="text-accent-primary" />
 				<h2 class="font-display text-2xl text-text-primary tracking-wider leading-none">
-					PROFILE DETAILS
+					{t.profile.details.heading}
 				</h2>
 			</div>
 
@@ -183,13 +191,13 @@
 				<form method="POST" action="?/updateProfile" class="space-y-6">
 					{#if form?.message && form?.success && !form?.apiKey}
 						<div class="bg-success/10 border border-success/30 px-4 py-3">
-							<p class="text-success text-sm font-body">{form.message}</p>
+							<p class="text-success text-sm font-body">{translateAccountServerMessage(locale, form.message)}</p>
 						</div>
 					{/if}
 
 					{#if form?.error && !isPasswordError(form?.error) && !isDeleteError(form?.error)}
 						<div class="bg-error/10 border border-error/30 px-4 py-3">
-							<p class="text-error text-sm font-body">{form.error}</p>
+							<p class="text-error text-sm font-body">{translateAccountServerMessage(locale, form.error)}</p>
 						</div>
 					{/if}
 
@@ -199,7 +207,7 @@
 								for="name"
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								Display Name
+								{t.profile.details.displayNameLabel}
 							</label>
 							<input
 								type="text"
@@ -207,7 +215,7 @@
 								name="name"
 								bind:value={name}
 								class="w-full bg-inset text-text-primary border-2 border-accent-track px-4 py-3 focus:border-accent-primary focus:outline-none transition-colors font-body"
-								placeholder="Your name"
+								placeholder={t.profile.details.displayNamePlaceholder}
 							/>
 						</div>
 
@@ -216,7 +224,7 @@
 								for="username"
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								Username
+								{t.profile.details.usernameLabel}
 							</label>
 							<input
 								type="text"
@@ -224,7 +232,7 @@
 								name="username"
 								bind:value={username}
 								class="w-full bg-inset text-text-primary border-2 border-accent-track px-4 py-3 focus:border-accent-primary focus:outline-none transition-colors font-body"
-								placeholder="username"
+								placeholder={t.profile.details.usernamePlaceholder}
 							/>
 						</div>
 					</div>
@@ -233,7 +241,7 @@
 						type="submit"
 						class="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-[1rem] tracking-widest uppercase"
 					>
-						Save Profile
+						{t.profile.details.save}
 					</button>
 				</form>
 			</div>
@@ -244,7 +252,7 @@
 			<div class="flex items-center gap-3 mb-5 pb-3 border-b border-accent-track">
 				<Gear weight="duotone" size={20} class="text-accent-secondary" />
 				<h2 class="font-display text-2xl text-text-primary tracking-wider leading-none">
-					PRACTICE PREFERENCES
+					{t.profile.preferences.heading}
 				</h2>
 			</div>
 
@@ -262,7 +270,7 @@
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:border-accent-primary focus:outline-none"
 							/>
 							<span class="text-text-secondary group-hover:text-text-primary transition-colors font-body">
-								Auto-advance to next exercise
+								{t.profile.preferences.autoAdvance}
 							</span>
 						</label>
 
@@ -274,7 +282,7 @@
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:border-accent-primary focus:outline-none"
 							/>
 							<span class="text-text-secondary group-hover:text-text-primary transition-colors font-body">
-								Enable audio chimes
+								{t.profile.preferences.audioEnabled}
 							</span>
 						</label>
 
@@ -286,7 +294,7 @@
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:border-accent-primary focus:outline-none"
 							/>
 							<span class="text-text-secondary group-hover:text-text-primary transition-colors font-body">
-								Enable spoken voice cues
+								{t.profile.preferences.voiceEnabled}
 							</span>
 						</label>
 
@@ -298,7 +306,7 @@
 								class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:border-accent-primary focus:outline-none"
 							/>
 							<span class="text-text-secondary group-hover:text-text-primary transition-colors font-body">
-								Keep screen awake during practice
+								{t.profile.preferences.keepAwake}
 							</span>
 						</label>
 					</div>
@@ -307,7 +315,7 @@
 						type="submit"
 						class="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-[1rem] tracking-widest uppercase"
 					>
-						Save Preferences
+						{t.profile.preferences.save}
 					</button>
 				</form>
 			</div>
@@ -318,7 +326,7 @@
 			<div class="flex items-center gap-3 mb-5 pb-3 border-b border-accent-track">
 				<Lock weight="duotone" size={20} class="text-text-muted" />
 				<h2 class="font-display text-2xl text-text-primary tracking-wider leading-none">
-					PASSWORD
+					{t.profile.password.heading}
 				</h2>
 			</div>
 
@@ -329,7 +337,7 @@
 				{#if !showPasswordForm && !isPasswordError(form?.error)}
 					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 						<p class="font-body text-sm text-text-secondary">
-							Update the password you use to sign in.
+							{t.profile.password.description}
 						</p>
 						<button
 							type="button"
@@ -337,14 +345,14 @@
 							class="inline-flex items-center gap-2 px-5 py-2.5 bg-surface-elevated hover:bg-accent-track text-text-primary border border-accent-track transition-colors font-body text-sm self-start sm:self-auto"
 						>
 							<Lock weight="duotone" size={16} />
-							<span>Change Password</span>
+							<span>{t.profile.password.changeButton}</span>
 						</button>
 					</div>
 				{:else}
 					<form method="POST" action="?/changePassword" class="space-y-5">
 						{#if form && isPasswordError(form.error)}
 							<div class="bg-error/10 border border-error/30 px-4 py-3">
-								<p class="text-error text-sm font-body">{form.error}</p>
+								<p class="text-error text-sm font-body">{translateAccountServerMessage(locale, form.error)}</p>
 							</div>
 						{/if}
 
@@ -353,7 +361,7 @@
 								for="currentPassword"
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								Current Password
+								{t.profile.password.currentLabel}
 							</label>
 							<input
 								type="password"
@@ -369,7 +377,7 @@
 								for="newPassword"
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								New Password
+								{t.profile.password.newLabel}
 							</label>
 							<input
 								type="password"
@@ -385,7 +393,7 @@
 								for="confirmPassword"
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								Confirm New Password
+								{t.profile.password.confirmLabel}
 							</label>
 							<input
 								type="password"
@@ -401,14 +409,14 @@
 								type="submit"
 								class="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-[1rem] tracking-widest uppercase"
 							>
-								Update Password
+								{t.profile.password.updateButton}
 							</button>
 							<button
 								type="button"
 								onclick={() => (showPasswordForm = false)}
 								class="inline-flex items-center gap-2 px-6 py-3 bg-surface-elevated hover:bg-accent-track text-text-secondary hover:text-text-primary transition-colors font-body text-sm"
 							>
-								Cancel
+								{t.profile.password.cancelButton}
 							</button>
 						</div>
 					</form>
@@ -429,10 +437,10 @@
 						<Key weight="duotone" size={20} class="text-accent-warm shrink-0" />
 						<div>
 							<h2 class="font-display text-xl text-text-primary tracking-wider leading-none">
-								DEVELOPER &amp; API ACCESS
+								{t.profile.developer.heading}
 							</h2>
 							<p class="font-body text-xs text-text-muted mt-1">
-								Personal token for scripts, automations, and MCP integrations
+								{t.profile.developer.subtitle}
 							</p>
 						</div>
 					</div>
@@ -447,7 +455,7 @@
 					<div class="px-6 pb-6 pt-4 border-t border-accent-track">
 						{#if form?.message && form?.apiKey}
 							<div class="bg-success/10 border border-success/30 p-4 mb-6">
-								<p class="text-success font-title text-sm mb-3">{form.message}</p>
+								<p class="text-success font-title text-sm mb-3">{translateAccountServerMessage(locale, form.message)}</p>
 								<div class="bg-inset p-3 font-mono text-sm text-accent-primary-light break-all mb-3">
 									{form.apiKey}
 								</div>
@@ -458,10 +466,10 @@
 								>
 									{#if copiedApiKey}
 										<Check weight="bold" size={16} />
-										<span>Copied</span>
+										<span>{t.profile.developer.copied}</span>
 									{:else}
 										<Copy weight="duotone" size={16} />
-										<span>Copy to clipboard</span>
+										<span>{t.profile.developer.copyToClipboard}</span>
 									{/if}
 								</button>
 							</div>
@@ -471,7 +479,7 @@
 							<div class="space-y-4">
 								<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-accent-track">
 									<span class="text-text-secondary text-xs font-body font-semibold uppercase tracking-wider">
-										Current Key
+										{t.profile.developer.currentKey}
 									</span>
 									<span class="font-mono text-sm text-text-primary bg-inset px-3 py-1">
 										{data.user.apiKeyPrefix || 'strtchy_****...****'}
@@ -480,7 +488,7 @@
 
 								<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-accent-track">
 									<span class="text-text-secondary text-xs font-body font-semibold uppercase tracking-wider">
-										Created
+										{t.profile.developer.created}
 									</span>
 									<span class="text-text-primary text-sm font-body">
 										{formatDate(data.user.apiKeyCreatedAt)}
@@ -489,10 +497,10 @@
 
 								<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-accent-track">
 									<span class="text-text-secondary text-xs font-body font-semibold uppercase tracking-wider">
-										Last Used
+										{t.profile.developer.lastUsed}
 									</span>
 									<span class="text-text-primary text-sm font-body">
-										{data.user.apiKeyLastUsedAt ? formatDate(data.user.apiKeyLastUsedAt) : 'Never'}
+										{data.user.apiKeyLastUsedAt ? formatDate(data.user.apiKeyLastUsedAt) : t.profile.developer.never}
 									</span>
 								</div>
 
@@ -503,12 +511,12 @@
 										class="inline-flex items-center gap-2 px-4 py-2 bg-accent-warm/15 hover:bg-accent-warm/25 text-accent-warm border border-accent-warm/50 transition-colors font-body text-sm"
 									>
 										<ArrowClockwise weight="duotone" size={16} />
-										<span>Rotate API Key</span>
+										<span>{t.profile.developer.rotateButton}</span>
 									</button>
 								{:else}
 									<div class="bg-error/10 border border-error/30 p-4">
 										<p class="text-error text-sm font-body mb-4">
-											This will invalidate your current API key immediately. Any tools using it will stop working.
+											{t.profile.developer.rotateWarning}
 										</p>
 										<div class="flex flex-wrap gap-3">
 											<form method="POST" action="?/rotateApiKey" class="flex-1 min-w-[140px]">
@@ -516,7 +524,7 @@
 													type="submit"
 													class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-error text-white hover:bg-error/85 transition-colors font-display text-sm tracking-wider uppercase"
 												>
-													Yes, Rotate Key
+													{t.profile.developer.rotateConfirm}
 												</button>
 											</form>
 											<button
@@ -524,7 +532,7 @@
 												onclick={() => (showRotateConfirm = false)}
 												class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-elevated hover:bg-accent-track text-text-secondary transition-colors font-body text-sm"
 											>
-												Cancel
+												{t.profile.developer.cancelButton}
 											</button>
 										</div>
 									</div>
@@ -533,7 +541,7 @@
 						{:else}
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 								<p class="text-text-secondary text-sm font-body">
-									Generate a personal key to access your account via the REST API or MCP.
+									{t.profile.developer.emptyDescription}
 								</p>
 								<form method="POST" action="?/rotateApiKey" class="shrink-0">
 									<button
@@ -541,7 +549,7 @@
 										class="inline-flex items-center gap-2 px-5 py-2.5 bg-accent-warm text-white hover:bg-accent-orange transition-colors font-display text-[1rem] tracking-widest uppercase"
 									>
 										<Plus weight="bold" size={16} />
-										<span>Generate API Key</span>
+										<span>{t.profile.developer.generateButton}</span>
 									</button>
 								</form>
 							</div>
@@ -556,7 +564,7 @@
 			<div class="flex items-center gap-3 mb-5 pb-3 border-b border-error/40">
 				<Trash weight="duotone" size={20} class="text-error" />
 				<h2 class="font-display text-2xl text-error tracking-wider leading-none">
-					DELETE ACCOUNT
+					{t.profile.deleteAccount.heading}
 				</h2>
 			</div>
 
@@ -567,9 +575,9 @@
 				{#if !showDeleteConfirm && !isDeleteError(form?.error)}
 					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 						<div>
-							<h3 class="font-title text-text-primary mb-1">Permanently delete account</h3>
+							<h3 class="font-title text-text-primary mb-1">{t.profile.deleteAccount.title}</h3>
 							<p class="text-text-secondary text-sm font-body">
-								Removes your profile, custom movements, custom routines, and practice history.
+								{t.profile.deleteAccount.description}
 							</p>
 						</div>
 						<button
@@ -578,19 +586,19 @@
 							class="inline-flex items-center gap-2 px-5 py-2.5 bg-error/15 hover:bg-error/25 text-error border border-error/50 transition-colors font-body text-sm shrink-0"
 						>
 							<Trash weight="duotone" size={16} />
-							<span>Delete Account</span>
+							<span>{t.profile.deleteAccount.deleteButton}</span>
 						</button>
 					</div>
 				{:else}
 					<div class="space-y-5">
 						{#if form && isDeleteError(form.error)}
 							<div class="bg-error/10 border border-error/30 px-4 py-3">
-								<p class="text-error text-sm font-body">{form.error}</p>
+								<p class="text-error text-sm font-body">{translateAccountServerMessage(locale, form.error)}</p>
 							</div>
 						{/if}
 
 						<p class="text-error text-sm font-body">
-							This permanently deletes your account and all associated data. This action cannot be undone.
+							{t.profile.deleteAccount.warning}
 						</p>
 
 						<form method="POST" action="?/deleteAccount" class="space-y-4">
@@ -599,7 +607,7 @@
 									for="confirmDelete"
 									class="block text-xs font-body font-semibold text-error mb-2 uppercase tracking-wider"
 								>
-									Type "DELETE" to confirm
+									{t.profile.deleteAccount.confirmLabel}
 								</label>
 								<input
 									type="text"
@@ -607,7 +615,7 @@
 									name="confirmDelete"
 									bind:value={deleteConfirmText}
 									class="w-full bg-inset text-text-primary border-2 border-error/50 px-4 py-3 focus:border-error focus:outline-none transition-colors font-body"
-									placeholder="DELETE"
+									placeholder={t.profile.deleteAccount.confirmPlaceholder}
 								/>
 							</div>
 
@@ -616,14 +624,14 @@
 									for="password"
 									class="block text-xs font-body font-semibold text-error mb-2 uppercase tracking-wider"
 								>
-									Enter your password to confirm
+									{t.profile.deleteAccount.passwordLabel}
 								</label>
 								<input
 									type="password"
 									id="password"
 									name="password"
 									class="w-full bg-inset text-text-primary border-2 border-error/50 px-4 py-3 focus:border-error focus:outline-none transition-colors font-body"
-									placeholder="Your password"
+									placeholder={t.profile.deleteAccount.passwordPlaceholder}
 								/>
 							</div>
 
@@ -633,7 +641,7 @@
 									class="inline-flex items-center gap-2 px-6 py-3 bg-error text-white hover:bg-error/85 transition-colors font-display text-[1rem] tracking-widest uppercase"
 								>
 									<Trash weight="duotone" size={16} />
-									<span>Permanently Delete</span>
+									<span>{t.profile.deleteAccount.confirmButton}</span>
 								</button>
 								<button
 									type="button"
@@ -643,7 +651,7 @@
 									}}
 									class="inline-flex items-center gap-2 px-6 py-3 bg-surface-elevated hover:bg-accent-track text-text-secondary hover:text-text-primary transition-colors font-body text-sm"
 								>
-									Cancel
+									{t.profile.deleteAccount.cancelButton}
 								</button>
 							</div>
 						</form>

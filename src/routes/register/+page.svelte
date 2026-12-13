@@ -1,9 +1,15 @@
 <script lang="ts">
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import { trackEvent } from '$lib/analytics';
+	import { getLocale, lhref } from '$lib/i18n';
+	import { getAccountMessages, translateAccountServerMessage } from '$lib/i18n/messages/account';
 	import { ArrowRight, UserCirclePlus, CheckCircle } from 'phosphor-svelte';
 
 	let { data, form } = $props();
+	const locale = $derived(getLocale());
+	const t = $derived(getAccountMessages(locale));
+	const redirectTarget = $derived(lhref(data.redirectTo || '/', locale));
+
 	let username = $state('');
 	let email = $state('');
 	let password = $state('');
@@ -20,18 +26,18 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					provider: 'google',
-					callbackURL: data.redirectTo || '/'
+					callbackURL: redirectTarget
 				})
 			});
 			const payload = await response.json().catch(() => ({}));
 			if (!response.ok || !payload?.url) {
-				googleError = payload?.message || 'Unable to start Google sign-in. Please try again.';
+				googleError = payload?.message || t.auth.login.googleStartError;
 				googleLoading = false;
 				return;
 			}
 			window.location.href = payload.url;
 		} catch {
-			googleError = 'Network error starting Google sign-in. Please try again.';
+			googleError = t.auth.login.googleNetworkError;
 			googleLoading = false;
 		}
 	}
@@ -50,7 +56,7 @@
 </script>
 
 <svelte:head>
-	<title>Create Account — Strtchy</title>
+	<title>{t.auth.register.metaTitle}</title>
 </svelte:head>
 
 <div class="min-h-screen bg-base relative overflow-hidden">
@@ -73,10 +79,10 @@
 				>
 					<div class="mb-8">
 						<h1 class="font-display text-4xl text-text-primary tracking-wide leading-none">
-							CREATE ACCOUNT
+							{t.auth.register.heading}
 						</h1>
 						<p class="mt-2 font-body text-sm text-text-secondary">
-							Save your practice history and build custom routines.
+							{t.auth.register.subtitle}
 						</p>
 					</div>
 
@@ -85,18 +91,18 @@
 							<div class="bg-success/10 border border-success/30 px-4 py-4 flex items-start gap-3">
 								<CheckCircle weight="duotone" size={20} class="text-success shrink-0 mt-0.5" />
 								<div>
-									<p class="text-text-primary font-title text-sm">Account created</p>
+									<p class="text-text-primary font-title text-sm">{t.auth.register.successTitle}</p>
 									<p class="text-text-secondary text-sm font-body mt-1">
-										Your account is ready. Sign in to start practicing.
+										{t.auth.register.successBody}
 									</p>
 								</div>
 							</div>
 
 							<a
-								href="/login?registered=true"
+								href={lhref('/login?registered=true', locale)}
 								class="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-lg tracking-widest uppercase"
 							>
-								<span>Continue to Sign In</span>
+								<span>{t.auth.register.continueToSignIn}</span>
 								<ArrowRight weight="bold" size={20} />
 							</a>
 						</div>
@@ -133,12 +139,12 @@
 											d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
 										/>
 									</svg>
-									<span>{googleLoading ? 'Connecting...' : 'Continue with Google'}</span>
+									<span>{googleLoading ? t.auth.login.googleConnecting : t.auth.login.googleButton}</span>
 								</button>
 
 								<div class="flex items-center gap-3 pt-2">
 									<div class="flex-1 h-px bg-accent-track"></div>
-									<span class="font-mono text-xs uppercase tracking-widest text-text-muted">Or</span>
+									<span class="font-mono text-xs uppercase tracking-widest text-text-muted">{t.auth.login.orDivider}</span>
 									<div class="flex-1 h-px bg-accent-track"></div>
 								</div>
 							</div>
@@ -147,27 +153,27 @@
 						<form method="POST" class="space-y-5">
 							{#if form?.missing}
 								<div class="bg-error/10 border border-error/30 px-4 py-3">
-									<p class="text-error text-sm font-body">Please fill in all fields</p>
+									<p class="text-error text-sm font-body">{t.auth.login.missingError}</p>
 								</div>
 							{/if}
 
 							{#if form && 'email' in form && form.email === 'already_exists'}
 								<div class="bg-error/10 border border-error/30 px-4 py-3">
 									<p class="text-error text-sm font-body">
-										An account with this email already exists
+										{t.auth.register.emailExistsError}
 									</p>
 								</div>
 							{/if}
 
 							{#if form?.error}
 								<div class="bg-error/10 border border-error/30 px-4 py-3">
-									<p class="text-error text-sm font-body">{form.error}</p>
+									<p class="text-error text-sm font-body">{translateAccountServerMessage(locale, form.error)}</p>
 								</div>
 							{/if}
 
 							{#if form?.invalid}
 								<div class="bg-error/10 border border-error/30 px-4 py-3">
-									<p class="text-error text-sm font-body">Invalid input provided</p>
+									<p class="text-error text-sm font-body">{t.auth.login.invalidError}</p>
 								</div>
 							{/if}
 
@@ -176,7 +182,7 @@
 									for="username"
 									class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 								>
-									Username
+									{t.auth.register.usernameLabel}
 								</label>
 								<input
 									id="username"
@@ -184,7 +190,7 @@
 									type="text"
 									bind:value={username}
 									class="w-full bg-inset text-text-primary border-2 border-accent-track px-4 py-3 focus:border-accent-primary focus:outline-none transition-colors font-body"
-									placeholder="johndoe"
+									placeholder={t.auth.register.usernamePlaceholder}
 									required
 								/>
 							</div>
@@ -194,7 +200,7 @@
 									for="email"
 									class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 								>
-									Email
+									{t.auth.login.emailLabel}
 								</label>
 								<input
 									id="email"
@@ -202,7 +208,7 @@
 									type="email"
 									bind:value={email}
 									class="w-full bg-inset text-text-primary border-2 border-accent-track px-4 py-3 focus:border-accent-primary focus:outline-none transition-colors font-body"
-									placeholder="you@example.com"
+									placeholder={t.auth.login.emailPlaceholder}
 									required
 								/>
 							</div>
@@ -212,7 +218,7 @@
 									for="password"
 									class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 								>
-									Password
+									{t.auth.login.passwordLabel}
 								</label>
 								<input
 									id="password"
@@ -224,7 +230,7 @@
 									required
 									minlength="8"
 								/>
-								<p class="mt-2 text-xs text-text-muted font-body">Must be at least 8 characters</p>
+								<p class="mt-2 text-xs text-text-muted font-body">{t.auth.register.passwordHint}</p>
 							</div>
 
 							<button
@@ -232,7 +238,7 @@
 								class="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-lg tracking-widest uppercase"
 							>
 								<UserCirclePlus weight="duotone" size={20} />
-								<span>Create Account</span>
+								<span>{t.auth.register.submit}</span>
 								<ArrowRight weight="bold" size={20} />
 							</button>
 						</form>
@@ -240,22 +246,22 @@
 
 					<div class="mt-8 pt-6 border-t border-accent-track space-y-3">
 						<p class="text-center text-text-muted text-sm font-body">
-							Already have an account?
+							{t.auth.register.hasAccount}
 							<a
-								href="/login"
+								href={lhref('/login', locale)}
 								class="text-accent-primary hover:text-accent-primary-light transition-colors font-semibold"
 							>
-								Sign in
+								{t.auth.register.signInLink}
 							</a>
 						</p>
 						<p class="text-center text-text-muted text-xs font-body">
-							By continuing, you agree to our
-							<a href="/terms" class="text-text-secondary hover:text-accent-primary underline transition-colors">
-								Terms of Service
+							{t.auth.legalConsent.prefix}
+							<a href={lhref('/terms', locale)} class="text-text-secondary hover:text-accent-primary underline transition-colors">
+								{t.auth.legalConsent.terms}
 							</a>
-							and
-							<a href="/privacy" class="text-text-secondary hover:text-accent-primary underline transition-colors">
-								Privacy Policy
+							{t.auth.legalConsent.and}
+							<a href={lhref('/privacy', locale)} class="text-text-secondary hover:text-accent-primary underline transition-colors">
+								{t.auth.legalConsent.privacy}
 							</a>.
 						</p>
 					</div>

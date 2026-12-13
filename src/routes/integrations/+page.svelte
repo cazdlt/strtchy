@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
+	import { SITE_URL, getAlternateUrls, getLocale, lhref } from '$lib/i18n';
+	import { getAccountMessages } from '$lib/i18n/messages/account';
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import {
@@ -16,6 +18,10 @@
 	} from 'phosphor-svelte';
 
 	let { data }: { data: PageData } = $props();
+	const locale = $derived(getLocale());
+	const t = $derived(getAccountMessages(locale));
+	const alternates = $derived(getAlternateUrls('/integrations'));
+	const canonicalUrl = $derived(locale === 'es' ? alternates.es : alternates.en);
 
 	type ClientTab = 'claude-code' | 'claude-desktop' | 'cursor' | 'http';
 
@@ -23,23 +29,18 @@
 	let copiedKey = $state<string | null>(null);
 	let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
-	const MCP_ENDPOINT = 'https://strtchy.kolibrika.com/api/mcp';
+	const MCP_ENDPOINT = `${SITE_URL}/api/mcp`;
 
-	const clientSnippets: Record<
-		ClientTab,
-		{ label: string; filename: string; note: string; code: string }
-	> = {
+	const clientSnippets = $derived<
+		Record<ClientTab, { label: string; filename: string; note: string; code: string }>
+	>({
 		'claude-code': {
-			label: 'Claude Code',
-			filename: 'Terminal',
-			note: 'Register Strtchy once with the Claude Code CLI using Streamable HTTP transport.',
+			...t.integrations.mcp.clientNotes['claude-code'],
 			code: `claude mcp add --transport http strtchy ${MCP_ENDPOINT} \\
   --header "Authorization: Bearer strtchy_YOUR_API_KEY"`
 		},
 		'claude-desktop': {
-			label: 'Claude Desktop',
-			filename: 'claude_desktop_config.json',
-			note: 'Add Strtchy under mcpServers via mcp-remote or native remote HTTP MCP support.',
+			...t.integrations.mcp.clientNotes['claude-desktop'],
 			code: `{
   "mcpServers": {
     "strtchy": {
@@ -56,9 +57,7 @@
 }`
 		},
 		cursor: {
-			label: 'Cursor',
-			filename: '.cursor/mcp.json',
-			note: 'Drop into your workspace or global Cursor MCP configuration.',
+			...t.integrations.mcp.clientNotes.cursor,
 			code: `{
   "mcpServers": {
     "strtchy": {
@@ -71,9 +70,7 @@
 }`
 		},
 		http: {
-			label: 'Generic HTTP',
-			filename: 'JSON-RPC 2.0 (Streamable HTTP)',
-			note: 'Any MCP client supporting Streamable HTTP (protocol 2025-03-26 / 2024-11-05) can call /api/mcp directly.',
+			...t.integrations.mcp.clientNotes.http,
 			code: `curl -s -X POST ${MCP_ENDPOINT} \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer strtchy_YOUR_API_KEY" \\
@@ -83,25 +80,25 @@
     "method": "tools/list"
   }'`
 		}
-	};
+	});
 
-	const workflowPrompt = `Look at my last Hevy leg day (or Garmin 10K run). Run design-recovery-routine in Strtchy for a 10-minute lower-body recovery session, reuse existing movements where possible, and save the routine so I can open it right now.`;
+	const workflowPrompt = $derived(t.integrations.workflow.examplePromptText);
 
-	const curlExamples = [
+	const curlExamples = $derived([
 		{
 			id: 'curl-movements',
-			title: 'List movements',
+			title: t.integrations.rest.curlTitles.listMovements,
 			method: 'GET',
 			path: '/api/movements',
-			code: `curl -s https://strtchy.kolibrika.com/api/movements \\
+			code: `curl -s ${SITE_URL}/api/movements \\
   -H "Authorization: Bearer strtchy_YOUR_API_KEY"`
 		},
 		{
 			id: 'curl-create-routine',
-			title: 'Create a custom routine',
+			title: t.integrations.rest.curlTitles.createRoutine,
 			method: 'POST',
 			path: '/api/routines',
-			code: `curl -s -X POST https://strtchy.kolibrika.com/api/routines \\
+			code: `curl -s -X POST ${SITE_URL}/api/routines \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer strtchy_YOUR_API_KEY" \\
   -d '{
@@ -123,62 +120,62 @@
 		},
 		{
 			id: 'curl-stats',
-			title: 'Fetch 30-day practice stats',
+			title: t.integrations.rest.curlTitles.fetchStats,
 			method: 'GET',
 			path: '/api/practices/stats?days=30',
-			code: `curl -s "https://strtchy.kolibrika.com/api/practices/stats?days=30" \\
+			code: `curl -s "${SITE_URL}/api/practices/stats?days=30" \\
   -H "Authorization: Bearer strtchy_YOUR_API_KEY"`
 		}
-	];
+	]);
 
-	const restEndpoints = [
+	const restEndpoints = $derived([
 		{
 			endpoint: '/api/movements',
 			methods: 'GET, POST',
-			auth: 'Bearer / Cookie',
-			description: 'List built-in + custom movements or create a custom movement.'
+			auth: t.integrations.rest.endpointAuthBearerCookie,
+			description: t.integrations.rest.endpointDescriptions.movements
 		},
 		{
 			endpoint: '/api/movements/[id]',
 			methods: 'GET, PATCH, DELETE',
-			auth: 'Bearer / Cookie',
-			description: 'Inspect, update, or delete a user-owned movement.'
+			auth: t.integrations.rest.endpointAuthBearerCookie,
+			description: t.integrations.rest.endpointDescriptions.movementById
 		},
 		{
 			endpoint: '/api/routines',
 			methods: 'GET, POST',
-			auth: 'Bearer / Cookie',
-			description: 'List routines with movement counts or create a routine with movementsData.'
+			auth: t.integrations.rest.endpointAuthBearerCookie,
+			description: t.integrations.rest.endpointDescriptions.routines
 		},
 		{
 			endpoint: '/api/routines/[id]',
 			methods: 'GET, PATCH, DELETE',
-			auth: 'Bearer / Cookie',
-			description: 'Fetch ordered movements, replace movementsData, or delete a custom routine.'
+			auth: t.integrations.rest.endpointAuthBearerCookie,
+			description: t.integrations.rest.endpointDescriptions.routineById
 		},
 		{
 			endpoint: '/api/practices',
 			methods: 'GET, POST',
-			auth: 'Bearer / Cookie',
-			description: 'Paginated practice history (limit, offset, routineId, completedOnly, from, to) and session logging.'
+			auth: t.integrations.rest.endpointAuthBearerCookie,
+			description: t.integrations.rest.endpointDescriptions.practices
 		},
 		{
 			endpoint: '/api/practices/stats',
 			methods: 'GET',
-			auth: 'Bearer / Cookie',
-			description: 'Aggregated stretching totals, streak context, top routines, and most practiced movements (?days=30).'
+			auth: t.integrations.rest.endpointAuthBearerCookie,
+			description: t.integrations.rest.endpointDescriptions.practiceStats
 		},
 		{
 			endpoint: '/api/mcp',
 			methods: 'GET, POST, DELETE',
-			auth: 'Optional reads · Required writes',
-			description: 'Streamable HTTP MCP server (JSON-RPC 2.0) exposing 16 tools, 3 resources, and 1 prompt.'
+			auth: t.integrations.rest.endpointAuthMcp,
+			description: t.integrations.rest.endpointDescriptions.mcp
 		}
-	];
+	]);
 
-	const mcpToolGroups = [
+	const mcpToolGroups = $derived([
 		{
-			category: 'Movements (5)',
+			category: t.integrations.mcp.toolCategories.movements,
 			tools: [
 				'list_movements',
 				'get_movement',
@@ -188,7 +185,7 @@
 			]
 		},
 		{
-			category: 'Routines (5)',
+			category: t.integrations.mcp.toolCategories.routines,
 			tools: [
 				'list_routines',
 				'get_routine',
@@ -198,7 +195,7 @@
 			]
 		},
 		{
-			category: 'Practices & Stats (6)',
+			category: t.integrations.mcp.toolCategories.practices,
 			tools: [
 				'list_practices',
 				'get_practice',
@@ -208,22 +205,22 @@
 				'get_practice_stats'
 			]
 		}
-	];
+	]);
 
-	const mcpResources = [
+	const mcpResources = $derived([
 		{
 			uri: 'strtchy://catalog/movements',
-			description: 'Complete catalog of built-in and user custom movements.'
+			description: t.integrations.mcp.resourceDescriptions.movements
 		},
 		{
 			uri: 'strtchy://catalog/routines',
-			description: 'All routines with ordered movement configurations.'
+			description: t.integrations.mcp.resourceDescriptions.routines
 		},
 		{
 			uri: 'strtchy://stats/summary',
-			description: '30-day and all-time practice stats summary (auth required).'
+			description: t.integrations.mcp.resourceDescriptions.stats
 		}
-	];
+	]);
 
 	async function copyText(key: string, text: string) {
 		try {
@@ -246,28 +243,28 @@
 </script>
 
 <svelte:head>
-	<title>REST API & MCP Integrations — Strtchy</title>
+	<title>{t.integrations.metaTitle}</title>
 	<meta
 		name="description"
-		content="Connect Claude, Cursor, and custom scripts to Strtchy via our Streamable HTTP MCP server (16 tools, 3 resources, 1 prompt) and REST API."
+		content={t.integrations.metaDescription}
 	/>
-	<link rel="canonical" href="https://strtchy.kolibrika.com/integrations" />
+	<link rel="canonical" href={canonicalUrl} />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Strtchy" />
-	<meta property="og:title" content="REST API & MCP Integrations — Strtchy" />
+	<meta property="og:title" content={t.integrations.metaTitle} />
 	<meta
 		property="og:description"
-		content="Connect Claude, Cursor, and custom scripts to Strtchy via our Streamable HTTP MCP server (16 tools, 3 resources, 1 prompt) and REST API."
+		content={t.integrations.metaDescription}
 	/>
-	<meta property="og:url" content="https://strtchy.kolibrika.com/integrations" />
-	<meta property="og:image" content="https://strtchy.kolibrika.com/og-image.png" />
+	<meta property="og:url" content={canonicalUrl} />
+	<meta property="og:image" content={`${SITE_URL}/og-image.png`} />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="REST API & MCP Integrations — Strtchy" />
+	<meta name="twitter:title" content={t.integrations.metaTitle} />
 	<meta
 		name="twitter:description"
-		content="Connect Claude, Cursor, and custom scripts to Strtchy via our Streamable HTTP MCP server (16 tools, 3 resources, 1 prompt) and REST API."
+		content={t.integrations.metaDescription}
 	/>
-	<meta name="twitter:image" content="https://strtchy.kolibrika.com/og-image.png" />
+	<meta name="twitter:image" content={`${SITE_URL}/og-image.png`} />
 </svelte:head>
 
 <div class="min-h-screen bg-base text-text-primary flex flex-col">
@@ -279,38 +276,36 @@
 			<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
 				<div class="max-w-2xl">
 					<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-						REST API & MCP INTEGRATIONS
+						{t.integrations.hero.heading}
 					</h1>
 					<p class="mt-4 font-body text-[1rem] sm:text-lg text-text-secondary leading-relaxed">
-						Connect Claude, Cursor, or your own training scripts directly to Strtchy. Design custom
-						recovery routines from recent workouts, inspect your movement library, and log practices
-						over our Streamable HTTP MCP server or JSON REST API.
+						{t.integrations.hero.subtitle}
 					</p>
 				</div>
 
 				<div class="flex flex-wrap items-center gap-3 shrink-0">
 					{#if data.user}
 						<a
-							href="/profile"
+							href={lhref('/profile', locale)}
 							class="inline-flex items-center gap-2 px-6 py-3.5 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-lg tracking-widest uppercase"
 						>
 							<Key weight="duotone" size={18} />
-							<span>Manage API Key</span>
+							<span>{t.integrations.hero.manageKey}</span>
 						</a>
 					{:else}
 						<a
-							href="/register"
+							href={lhref('/register', locale)}
 							class="inline-flex items-center gap-2 px-6 py-3.5 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-lg tracking-widest uppercase"
 						>
 							<Key weight="duotone" size={18} />
-							<span>Get API Key</span>
+							<span>{t.integrations.hero.getKey}</span>
 						</a>
 					{/if}
 					<a
 						href="#mcp-setup"
 						class="inline-flex items-center gap-2 px-6 py-3.5 bg-surface text-text-primary hover:text-accent-primary border-2 border-accent-track hover:border-accent-primary transition-colors font-display text-lg tracking-widest uppercase"
 					>
-						<span>MCP Setup</span>
+						<span>{t.integrations.hero.mcpSetup}</span>
 						<ArrowRight weight="bold" size={16} />
 					</a>
 				</div>
@@ -324,28 +319,28 @@
 				<div class="p-4 sm:p-5">
 					<div class="flex items-center gap-2 mb-1">
 						<Wrench weight="duotone" size={16} class="text-accent-primary" />
-						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">MCP Tools</span>
+						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">{t.integrations.stats.mcpTools}</span>
 					</div>
 					<div class="font-display text-3xl text-text-primary">16</div>
 				</div>
 				<div class="p-4 sm:p-5">
 					<div class="flex items-center gap-2 mb-1">
 						<Database weight="duotone" size={16} class="text-accent-secondary" />
-						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">Resources</span>
+						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">{t.integrations.stats.resources}</span>
 					</div>
 					<div class="font-display text-3xl text-text-primary">3</div>
 				</div>
 				<div class="p-4 sm:p-5">
 					<div class="flex items-center gap-2 mb-1">
 						<Sparkle weight="duotone" size={16} class="text-accent-warm" />
-						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">Prompt</span>
+						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">{t.integrations.stats.prompt}</span>
 					</div>
 					<div class="font-display text-3xl text-text-primary">1</div>
 				</div>
 				<div class="p-4 sm:p-5">
 					<div class="flex items-center gap-2 mb-1">
 						<PlugsConnected weight="duotone" size={16} class="text-text-muted" />
-						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">Endpoint</span>
+						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">{t.integrations.stats.endpoint}</span>
 					</div>
 					<div class="font-mono text-sm text-accent-primary pt-1">/api/mcp</div>
 				</div>
@@ -356,9 +351,9 @@
 		<section id="mcp-setup" class="py-12 border-b border-accent-track">
 			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-accent-track">
 				<div>
-					<h2 class="font-display text-3xl text-text-primary tracking-wider">MCP SERVER SETUP</h2>
+					<h2 class="font-display text-3xl text-text-primary tracking-wider">{t.integrations.mcp.heading}</h2>
 					<p class="mt-1 font-body text-sm text-text-secondary">
-						Streamable HTTP (JSON-RPC 2.0) at
+						{t.integrations.mcp.subtitlePrefix}
 						<code class="font-mono text-accent-primary bg-surface px-1.5 py-0.5 border border-accent-track">
 							{MCP_ENDPOINT}
 						</code>
@@ -371,10 +366,10 @@
 				>
 					{#if copiedKey === 'mcp-url'}
 						<Check weight="bold" size={14} class="text-success" />
-						<span class="text-success">Copied URL</span>
+						<span class="text-success">{t.integrations.mcp.copiedUrl}</span>
 					{:else}
 						<Copy weight="duotone" size={14} class="text-accent-primary" />
-						<span>Copy Endpoint</span>
+						<span>{t.integrations.mcp.copyEndpoint}</span>
 					{/if}
 				</button>
 			</div>
@@ -419,10 +414,10 @@
 						>
 							{#if copiedKey === `snippet-${activeClient}`}
 								<Check weight="bold" size={14} class="text-success" />
-								<span class="text-success">Copied!</span>
+								<span class="text-success">{t.integrations.mcp.copied}</span>
 							{:else}
 								<Copy weight="duotone" size={14} class="text-accent-primary" />
-								<span>Copy</span>
+								<span>{t.integrations.mcp.copy}</span>
 							{/if}
 						</button>
 					</div>
@@ -432,13 +427,11 @@
 					><code>{clientSnippets[activeClient].code}</code></pre>
 
 					<p class="mt-4 font-body text-xs text-text-muted leading-relaxed">
-						Auth headers accepted:
+						{t.integrations.mcp.authNotePrefix}
 						<code class="font-mono text-text-secondary">Authorization: Bearer strtchy_...</code>,
-						<code class="font-mono text-text-secondary">x-api-key: strtchy_...</code>, or
-						<code class="font-mono text-text-secondary">?apiKey=strtchy_...</code>. Read-only catalog
-						tools (<code class="font-mono text-text-secondary">list_movements</code>,
-						<code class="font-mono text-text-secondary">list_routines</code>) work without a key; all
-						write and practice tools require your personal API key.
+						<code class="font-mono text-text-secondary">x-api-key: strtchy_...</code>, {t.integrations.mcp.authNoteOr}
+						<code class="font-mono text-text-secondary">?apiKey=strtchy_...</code>. {t.integrations.mcp.authNoteMiddle}<code class="font-mono text-text-secondary">list_movements</code>,
+						<code class="font-mono text-text-secondary">list_routines</code>{t.integrations.mcp.authNoteSuffix}
 					</p>
 				</div>
 			</div>
@@ -468,7 +461,7 @@
 					style="box-shadow: var(--shadow-elevated);"
 				>
 					<h3 class="font-display text-xl tracking-wider text-text-primary mb-3 pb-2 border-b border-accent-track">
-						MCP RESOURCES (3)
+						{t.integrations.mcp.resourcesHeading}
 					</h3>
 					<ul class="space-y-3">
 						{#each mcpResources as resource}
@@ -487,17 +480,15 @@
 					style="box-shadow: var(--shadow-elevated);"
 				>
 					<h3 class="font-display text-xl tracking-wider text-text-primary mb-3 pb-2 border-b border-accent-track">
-						BUILT-IN PROMPT (1)
+						{t.integrations.mcp.promptHeading}
 					</h3>
 					<div class="font-mono text-xs text-accent-warm">design-recovery-routine</div>
 					<p class="font-body text-sm text-text-secondary mt-2 leading-relaxed">
-						Guided workflow prompt taking
-						<code class="font-mono text-xs text-text-primary">focus</code> (required) and
-						<code class="font-mono text-xs text-text-primary">durationMinutes</code> (optional).
-						Instructs your assistant to inspect
-						<code class="font-mono text-xs text-text-primary">list_movements</code> and
-						<code class="font-mono text-xs text-text-primary">get_practice_stats</code> before
-						saving a balanced routine with
+						{t.integrations.mcp.promptBodyPart1}
+						<code class="font-mono text-xs text-text-primary">focus</code> {t.integrations.mcp.promptBodyRequired}
+						<code class="font-mono text-xs text-text-primary">durationMinutes</code> {t.integrations.mcp.promptBodyOptional}
+						<code class="font-mono text-xs text-text-primary">list_movements</code> {t.integrations.mcp.promptBodyAnd}
+						<code class="font-mono text-xs text-text-primary">get_practice_stats</code> {t.integrations.mcp.promptBodyBeforeSaving}
 						<code class="font-mono text-xs text-text-primary">create_routine</code>.
 					</p>
 				</div>
@@ -508,11 +499,10 @@
 		<section class="py-12 border-b border-accent-track">
 			<div class="mb-6 pb-4 border-b border-accent-track">
 				<h2 class="font-display text-3xl text-text-primary tracking-wider">
-					AI + FITNESS WORKFLOW
+					{t.integrations.workflow.heading}
 				</h2>
 				<p class="mt-1 font-body text-sm text-text-secondary">
-					Pair Strtchy MCP with Hevy, Garmin, Strava, or your training log to turn hard workouts
-					into ready-to-play mobility sessions.
+					{t.integrations.workflow.subtitle}
 				</p>
 			</div>
 
@@ -524,10 +514,9 @@
 					<div class="w-10 h-10 bg-surface-elevated border border-accent-track flex items-center justify-center">
 						<span class="font-mono text-sm text-accent-primary">01</span>
 					</div>
-					<h3 class="font-title text-lg text-text-primary">Bring your workout context</h3>
+					<h3 class="font-title text-lg text-text-primary">{t.integrations.workflow.step1Title}</h3>
 					<p class="font-body text-sm text-text-secondary leading-relaxed">
-						Finish a heavy squat session in Hevy or a 10K tempo run on Garmin. Share the workout
-						summary with Claude or Cursor alongside Strtchy MCP.
+						{t.integrations.workflow.step1Body}
 					</p>
 				</div>
 
@@ -538,11 +527,9 @@
 					<div class="w-10 h-10 bg-surface-elevated border border-accent-track flex items-center justify-center">
 						<span class="font-mono text-sm text-accent-warm">02</span>
 					</div>
-					<h3 class="font-title text-lg text-text-primary">Generate & save via MCP</h3>
+					<h3 class="font-title text-lg text-text-primary">{t.integrations.workflow.step2Title}</h3>
 					<p class="font-body text-sm text-text-secondary leading-relaxed">
-						Your assistant runs <code class="font-mono text-xs text-accent-primary">design-recovery-routine</code>,
-						matches existing movements via <code class="font-mono text-xs text-text-primary">list_movements</code>,
-						and saves a calibrated routine with <code class="font-mono text-xs text-text-primary">create_routine</code>.
+						{t.integrations.workflow.step2Part1} <code class="font-mono text-xs text-accent-primary">design-recovery-routine</code>{t.integrations.workflow.step2Part2} <code class="font-mono text-xs text-text-primary">list_movements</code>{t.integrations.workflow.step2Part3} <code class="font-mono text-xs text-text-primary">create_routine</code>.
 					</p>
 				</div>
 
@@ -553,10 +540,9 @@
 					<div class="w-10 h-10 bg-surface-elevated border border-accent-track flex items-center justify-center">
 						<span class="font-mono text-sm text-accent-secondary">03</span>
 					</div>
-					<h3 class="font-title text-lg text-text-primary">Press play on the mat</h3>
+					<h3 class="font-title text-lg text-text-primary">{t.integrations.workflow.step3Title}</h3>
 					<p class="font-body text-sm text-text-secondary leading-relaxed">
-						Open the new routine in Strtchy with hands-free timers, bilateral switch cues, and
-						voice guidance — or jump straight into the player via
+						{t.integrations.workflow.step3Part1}
 						<code class="font-mono text-xs text-text-primary">/routine/&lt;id&gt;/play</code>.
 					</p>
 				</div>
@@ -571,7 +557,7 @@
 					<div class="flex items-center gap-2">
 						<Play weight="fill" size={14} class="text-accent-warm" />
 						<span class="font-mono text-xs uppercase tracking-wider text-text-muted">
-							Example Assistant Prompt
+							{t.integrations.workflow.examplePromptHeading}
 						</span>
 					</div>
 					<button
@@ -581,10 +567,10 @@
 					>
 						{#if copiedKey === 'workflow-prompt'}
 							<Check weight="bold" size={13} class="text-success" />
-							<span class="text-success">Copied!</span>
+							<span class="text-success">{t.integrations.mcp.copied}</span>
 						{:else}
 							<Copy weight="duotone" size={13} class="text-accent-primary" />
-							<span>Copy Prompt</span>
+							<span>{t.integrations.workflow.copyPrompt}</span>
 						{/if}
 					</button>
 				</div>
@@ -598,12 +584,12 @@
 		<section class="py-12 border-b border-accent-track">
 			<div class="mb-6 pb-4 border-b border-accent-track">
 				<h2 class="font-display text-3xl text-text-primary tracking-wider">
-					REST API QUICK REFERENCE
+					{t.integrations.rest.heading}
 				</h2>
 				<p class="mt-1 font-body text-sm text-text-secondary">
-					Standard JSON endpoints authenticated via
+					{t.integrations.rest.subtitlePart1}
 					<code class="font-mono text-xs text-accent-primary">Authorization: Bearer strtchy_...</code>.
-					Rate limit: 60 requests / minute per IP.
+					{t.integrations.rest.subtitlePart2}
 				</p>
 			</div>
 
@@ -616,16 +602,16 @@
 					<thead>
 						<tr class="border-b border-accent-track bg-inset">
 							<th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-text-muted">
-								Endpoint
+								{t.integrations.rest.tableEndpoint}
 							</th>
 							<th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-text-muted">
-								Methods
+								{t.integrations.rest.tableMethods}
 							</th>
 							<th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-text-muted">
-								Auth
+								{t.integrations.rest.tableAuth}
 							</th>
 							<th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-text-muted">
-								Description
+								{t.integrations.rest.tableDescription}
 							</th>
 						</tr>
 					</thead>
@@ -673,10 +659,10 @@
 							>
 								{#if copiedKey === example.id}
 									<Check weight="bold" size={13} class="text-success" />
-									<span class="text-success">Copied!</span>
+									<span class="text-success">{t.integrations.mcp.copied}</span>
 								{:else}
 									<Copy weight="duotone" size={13} class="text-accent-primary" />
-									<span>Copy</span>
+									<span>{t.integrations.mcp.copy}</span>
 								{/if}
 							</button>
 						</div>
@@ -696,13 +682,13 @@
 			>
 				<div class="max-w-xl">
 					<h2 class="font-display text-3xl text-text-primary tracking-wider leading-none">
-						READY TO CONNECT YOUR TOOLS?
+						{t.integrations.cta.heading}
 					</h2>
 					<p class="mt-2 font-body text-[1rem] text-text-secondary leading-relaxed">
 						{#if data.user}
-							Generate or rotate your personal <code class="font-mono text-sm text-accent-primary">strtchy_</code> API key in seconds from your profile settings.
+							{t.integrations.cta.loggedInPart1} <code class="font-mono text-sm text-accent-primary">strtchy_</code> {t.integrations.cta.loggedInPart2}
 						{:else}
-							Create a free Strtchy account to generate your personal <code class="font-mono text-sm text-accent-primary">strtchy_</code> API key for MCP and REST API access.
+							{t.integrations.cta.loggedOutPart1} <code class="font-mono text-sm text-accent-primary">strtchy_</code> {t.integrations.cta.loggedOutPart2}
 						{/if}
 					</p>
 				</div>
@@ -710,20 +696,20 @@
 				<div class="shrink-0">
 					{#if data.user}
 						<a
-							href="/profile"
+							href={lhref('/profile', locale)}
 							class="inline-flex items-center gap-2 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-lg tracking-widest uppercase"
 						>
 							<Key weight="duotone" size={18} />
-							<span>Open Profile Settings</span>
+							<span>{t.integrations.cta.openProfile}</span>
 							<ArrowRight weight="bold" size={18} />
 						</a>
 					{:else}
 						<a
-							href="/register"
+							href={lhref('/register', locale)}
 							class="inline-flex items-center gap-2 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-lg tracking-widest uppercase"
 						>
 							<Key weight="duotone" size={18} />
-							<span>Create Account</span>
+							<span>{t.integrations.cta.createAccount}</span>
 							<ArrowRight weight="bold" size={18} />
 						</a>
 					{/if}

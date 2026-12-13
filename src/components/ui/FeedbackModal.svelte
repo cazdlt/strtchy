@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { X, CheckCircle, PaperPlaneTilt } from 'phosphor-svelte';
+	import { getLocale } from '$lib/i18n';
+	import { getHomeMessages } from '$lib/i18n/messages/home';
 
 	type FeedbackCategory = 'bug' | 'idea' | 'friction' | 'other';
 
@@ -13,12 +15,15 @@
 		defaultEmail?: string;
 	} = $props();
 
-	const CATEGORIES: Array<{ value: FeedbackCategory; label: string }> = [
-		{ value: 'bug', label: 'Bug' },
-		{ value: 'idea', label: 'Idea' },
-		{ value: 'friction', label: 'Friction' },
-		{ value: 'other', label: 'Other' }
-	];
+	const locale = $derived(getLocale());
+	const t = $derived(getHomeMessages(locale).feedbackModal);
+
+	const categories = $derived<Array<{ value: FeedbackCategory; label: string }>>([
+		{ value: 'bug', label: t.categories.bug },
+		{ value: 'idea', label: t.categories.idea },
+		{ value: 'friction', label: t.categories.friction },
+		{ value: 'other', label: t.categories.other }
+	]);
 
 	let category = $state<FeedbackCategory>('other');
 	let message = $state('');
@@ -55,7 +60,7 @@
 
 		const trimmed = message.trim();
 		if (trimmed.length < 3) {
-			errorMessage = 'Please enter at least 3 characters.';
+			errorMessage = t.validationMinLength;
 			return;
 		}
 
@@ -74,13 +79,13 @@
 
 			const data = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				errorMessage = data.error || 'Could not send feedback. Please try again.';
+				errorMessage = data.error || t.errorGeneric;
 				return;
 			}
 
 			submitted = true;
 		} catch {
-			errorMessage = 'Network error. Please check your connection and try again.';
+			errorMessage = t.errorNetwork;
 		} finally {
 			submitting = false;
 		}
@@ -109,13 +114,13 @@
 					id="feedback-modal-title"
 					class="font-display text-3xl text-text-primary tracking-wide leading-none"
 				>
-					SEND FEEDBACK
+					{t.title}
 				</h2>
 				<button
 					type="button"
 					onclick={close}
 					disabled={submitting}
-					aria-label="Close feedback dialog"
+					aria-label={t.closeAria}
 					class="w-8 h-8 flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-elevated transition-colors cursor-pointer disabled:opacity-50"
 				>
 					<X weight="bold" size={18} />
@@ -128,9 +133,9 @@
 						<div class="bg-success/10 border border-success/30 px-4 py-4 flex items-start gap-3">
 							<CheckCircle weight="duotone" size={22} class="text-success shrink-0 mt-0.5" />
 							<div>
-								<p class="font-title text-sm text-text-primary">Feedback received</p>
+								<p class="font-title text-sm text-text-primary">{t.receivedTitle}</p>
 								<p class="font-body text-sm text-text-secondary mt-1">
-									Thanks for taking a moment to share. We read every note.
+									{t.receivedBody}
 								</p>
 							</div>
 						</div>
@@ -140,7 +145,7 @@
 							onclick={close}
 							class="w-full px-6 py-3.5 bg-accent-primary hover:bg-accent-primary-light text-white font-display text-lg tracking-widest uppercase transition-colors cursor-pointer"
 						>
-							Done
+							{t.doneButton}
 						</button>
 					</div>
 				{:else}
@@ -155,10 +160,10 @@
 							<span
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								Category
+								{t.categoryLabel}
 							</span>
-							<div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Feedback category">
-								{#each CATEGORIES as option}
+							<div class="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t.categoryAria}>
+								{#each categories as option}
 									<button
 										type="button"
 										role="radio"
@@ -181,7 +186,7 @@
 									for="feedback-message"
 									class="block text-xs font-body font-semibold text-text-secondary uppercase tracking-wider"
 								>
-									Message
+									{t.messageLabel}
 								</label>
 								<span class="font-mono text-xs text-text-muted">
 									{message.length}/2000
@@ -195,7 +200,7 @@
 								required
 								minlength={3}
 								maxlength={2000}
-								placeholder="What worked, what felt off, or what would make Strtchy better?"
+								placeholder={t.messagePlaceholder}
 								class="w-full bg-inset text-text-primary border-2 border-accent-track rounded-none px-4 py-3 focus:border-accent-primary focus:outline-none transition-colors font-body text-sm resize-y"
 							></textarea>
 						</div>
@@ -205,14 +210,14 @@
 								for="feedback-email"
 								class="block text-xs font-body font-semibold text-text-secondary mb-2 uppercase tracking-wider"
 							>
-								Email <span class="text-text-muted font-normal normal-case tracking-normal">(optional, if you want a reply)</span>
+								{t.emailLabel} <span class="text-text-muted font-normal normal-case tracking-normal">{t.emailOptional}</span>
 							</label>
 							<input
 								id="feedback-email"
 								name="email"
 								type="email"
 								bind:value={email}
-								placeholder="you@example.com"
+								placeholder={t.emailPlaceholder}
 								class="w-full bg-inset text-text-primary border-2 border-accent-track rounded-none px-4 py-3 focus:border-accent-primary focus:outline-none transition-colors font-body text-sm"
 							/>
 						</div>
@@ -224,7 +229,7 @@
 								disabled={submitting}
 								class="px-5 py-3 bg-surface border border-accent-track hover:border-accent-primary text-text-secondary hover:text-text-primary font-display text-[1rem] tracking-widest uppercase transition-colors cursor-pointer disabled:opacity-50"
 							>
-								Cancel
+								{t.cancel}
 							</button>
 							<button
 								type="submit"
@@ -232,7 +237,7 @@
 								class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent-primary hover:bg-accent-primary-light text-white font-display text-[1rem] tracking-widest uppercase transition-colors cursor-pointer disabled:opacity-60"
 							>
 								<PaperPlaneTilt weight="duotone" size={18} />
-								<span>{submitting ? 'Sending...' : 'Send'}</span>
+								<span>{submitting ? t.sending : t.send}</span>
 							</button>
 						</div>
 					</form>

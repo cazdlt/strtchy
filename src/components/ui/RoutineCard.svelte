@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { PencilSimple, Trash, Clock, Play } from 'phosphor-svelte';
 	import { routineCover } from '$lib/art';
+	import {
+		getLocale,
+		lhref,
+		formatMessage,
+		tRoutineName,
+		tRoutineDescription
+	} from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	interface Routine {
 		id: string;
@@ -25,6 +33,10 @@
 		onDelete?: (id: string) => void;
 	} = $props();
 
+	const locale = $derived(getLocale());
+	const lib = $derived(getLibraryMessages(locale));
+	const displayName = $derived(tRoutineName(routine, locale));
+	const displayDescription = $derived(tRoutineDescription(routine, locale));
 	const cover = $derived(routineCover(routine));
 	const durationLabel = $derived.by(() => {
 		if (!routine.estimatedDuration) return null;
@@ -40,7 +52,7 @@
 >
 	{#if cover}
 		<a
-			href="/routine/{routine.id}"
+			href={lhref(`/routine/${routine.id}`, locale)}
 			class="block aspect-[16/10] bg-inset overflow-hidden border-b border-accent-track relative"
 			tabindex="-1"
 			aria-hidden="true"
@@ -60,10 +72,10 @@
 			<div class="flex items-start justify-between gap-3 mb-2">
 				<h3 class="font-title text-lg leading-snug min-w-0 flex-1">
 					<a
-						href="/routine/{routine.id}"
+						href={lhref(`/routine/${routine.id}`, locale)}
 						class="text-text-primary group-hover:text-accent-primary transition-colors block"
 					>
-						{routine.name}
+						{displayName}
 					</a>
 				</h3>
 
@@ -72,15 +84,15 @@
 						<span
 							class="inline-flex items-center px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-surface-elevated text-text-muted border border-accent-track"
 						>
-							Yours
+							{lib.cards.yours}
 						</span>
 					{/if}
 					{#if showActions}
 						<a
-							href="/routine/{routine.id}/edit"
+							href={lhref(`/routine/${routine.id}/edit`, locale)}
 							class="p-1.5 text-text-muted hover:text-accent-primary hover:bg-surface-elevated transition-colors"
-							title="Edit routine"
-							aria-label="Edit {routine.name}"
+							title={lib.cards.editRoutine}
+							aria-label={formatMessage(lib.cards.editRoutineAria, { name: displayName })}
 						>
 							<PencilSimple weight="duotone" size={16} />
 						</a>
@@ -88,8 +100,8 @@
 							<button
 								type="button"
 								class="p-1.5 text-text-muted hover:text-error hover:bg-error/10 transition-colors"
-								title="Delete routine"
-								aria-label="Delete {routine.name}"
+								title={lib.cards.deleteRoutine}
+								aria-label={formatMessage(lib.cards.deleteRoutineAria, { name: displayName })}
 								onclick={() => onDelete(routine.id)}
 							>
 								<Trash weight="duotone" size={16} />
@@ -99,19 +111,21 @@
 				</div>
 			</div>
 
-			{#if routine.description}
+			{#if displayDescription}
 				<p class="text-text-secondary text-sm font-body line-clamp-2 leading-relaxed">
-					{routine.description}
+					{displayDescription}
 				</p>
 			{/if}
 		</div>
 
 		<a
-			href="/routine/{routine.id}"
+			href={lhref(`/routine/${routine.id}`, locale)}
 			class="flex items-center justify-between pt-3 border-t border-accent-track"
 		>
 			<div class="flex items-center gap-3 text-xs font-mono text-text-muted uppercase tracking-wider">
-				<span>{routine.movementsCount} {routine.movementsCount === 1 ? 'move' : 'moves'}</span>
+				<span>
+					{routine.movementsCount} {routine.movementsCount === 1 ? lib.cards.moveSingular : lib.cards.movePlural}
+				</span>
 				{#if durationLabel}
 					<span class="inline-flex items-center gap-1">
 						<Clock weight="duotone" size={12} class="text-accent-primary" />

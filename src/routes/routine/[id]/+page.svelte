@@ -33,8 +33,35 @@
 	} from 'phosphor-svelte';
 	import MovementDetailModal from '../../../components/practice/MovementDetailModal.svelte';
 	import AddMovementModal from '../../../components/practice/AddMovementModal.svelte';
+	import {
+		getLocale,
+		getMessages,
+		lhref,
+		formatMessage,
+		tRoutineName,
+		tRoutineDescription,
+		tMovementName,
+		tMovementEquipment,
+		SITE_URL
+	} from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	let { data }: { data: PageData } = $props();
+
+	const locale = $derived(getLocale());
+	const m = $derived(getMessages(locale));
+	const lib = $derived(getLibraryMessages(locale));
+	const displayName = $derived(tRoutineName(data.routine, locale));
+	const displayDescription = $derived(tRoutineDescription(data.routine, locale));
+	const localizedEquipment = $derived.by(() => {
+		const set = new Set<string>();
+		for (const rm of data.routine.movements ?? []) {
+			for (const item of tMovementEquipment(rm.movement, locale)) {
+				set.add(item);
+			}
+		}
+		return set.size > 0 ? Array.from(set).sort() : data.equipment ?? [];
+	});
 
 	let selectedMovement = $state<any>(null);
 	let isCustomizing = $state(false);
@@ -45,7 +72,7 @@
 	let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 	async function copyPlayLink() {
-		const playUrl = `${window.location.origin}/routine/${data.routine.id}/play`;
+		const playUrl = `${window.location.origin}${lhref(`/routine/${data.routine.id}/play`, locale)}`;
 		try {
 			await navigator.clipboard.writeText(playUrl);
 		} catch {
@@ -158,7 +185,7 @@
 
 	function removeMovement(index: number) {
 		if (currentMovements.length <= 1) {
-			customizeNotice = 'A routine needs at least one exercise.';
+			customizeNotice = lib.routineDetail.minOneExerciseError;
 			return;
 		}
 		customizeNotice = null;
@@ -256,20 +283,7 @@
 	}
 
 	function getTypeLabel(type: string) {
-		switch (type) {
-			case 'timed':
-				return 'Timed';
-			case 'reps':
-				return 'Reps';
-			case 'weighted':
-				return 'Weighted';
-			case 'count':
-				return 'Count';
-			case 'distance':
-				return 'Distance';
-			default:
-				return type;
-		}
+		return lib.movementTypes[type as keyof typeof lib.movementTypes] ?? type;
 	}
 
 	function formatTarget(rm: any) {
@@ -282,7 +296,7 @@
 		if (!rm.weight) return null;
 		return `${rm.weight} ${rm.weightUnit || 'kg'}`;
 	}
-	const seoTitle = $derived(`${data.routine.name} — Strtchy`);
+	const seoTitle = $derived(formatMessage(lib.routineDetail.seoTitle, { name: displayName }));
 	const seoDurationLabel = $derived(
 		dynamicDuration
 			? dynamicDuration >= 60
@@ -291,16 +305,20 @@
 			: null
 	);
 	const seoDescription = $derived(
-		data.routine.description
-			? `${data.routine.description}${seoDurationLabel ? ` (${seoDurationLabel})` : ''}`
-			: `Guided stretching routine: ${data.routine.name}${seoDurationLabel ? ` (${seoDurationLabel})` : ''} on Strtchy.`
+		displayDescription
+			? formatMessage(lib.routineDetail.seoDescriptionWithDesc, {
+					description: displayDescription,
+					duration: seoDurationLabel ? ` (${seoDurationLabel})` : ''
+				})
+			: formatMessage(lib.routineDetail.seoDescriptionFallback, {
+					name: displayName,
+					duration: seoDurationLabel ? ` (${seoDurationLabel})` : ''
+				})
 	);
-	const seoUrl = $derived(`https://strtchy.kolibrika.com/routine/${data.routine.id}`);
+	const seoUrl = $derived(`${SITE_URL}${lhref(`/routine/${data.routine.id}`, locale)}`);
 	const seoImage = $derived.by(() => {
 		const cover = routineCover(data.routine);
-		return cover
-			? `https://strtchy.kolibrika.com${cover}`
-			: 'https://strtchy.kolibrika.com/og-image.png';
+		return cover ? `${SITE_URL}${cover}` : `${SITE_URL}/og-image.png`;
 	});
 </script>
 
@@ -325,7 +343,7 @@
 		user={data.user}
 		showNav={false}
 		backUrl="/routines"
-		backText="Routines"
+		backText={lib.routineDetail.backToRoutines}
 		maxWidth="max-w-4xl"
 	>
 		{#if !data.routine.isCustom}
@@ -335,30 +353,30 @@
 				class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-surface-elevated text-text-primary transition-colors border {linkCopied
 					? 'border-success text-success'
 					: 'border-accent-track hover:border-accent-primary'}"
-				aria-label="Copy direct play link"
-				title="Copy direct play link"
+				aria-label={lib.routineDetail.copyPlayLinkAria}
+				title={lib.routineDetail.copyPlayLinkAria}
 			>
 				{#if linkCopied}
 					<Check weight="bold" size={14} class="text-success" />
 					<span class="font-body text-xs font-semibold uppercase tracking-wider">
-						Copied!
+						{lib.routineDetail.copied}
 					</span>
 				{:else}
 					<Link weight="bold" size={14} class="text-accent-primary" />
 					<span class="font-body text-xs font-semibold uppercase tracking-wider hidden sm:inline">
-						Copy Play Link
+						{lib.routineDetail.copyPlayLink}
 					</span>
 				{/if}
 			</button>
 		{:else if data.user && data.user.id === data.routine.userId}
 			<div class="flex items-center gap-2">
 				<a
-					href="/routine/{data.routine.id}/edit"
+					href={lhref(`/routine/${data.routine.id}/edit`, locale)}
 					class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-surface-elevated text-text-primary transition-colors border border-accent-track hover:border-accent-primary"
 				>
 					<PencilSimple weight="bold" size={14} class="text-accent-primary" />
 					<span class="font-body text-xs font-semibold uppercase tracking-wider hidden sm:inline">
-						Edit
+						{m.common.edit}
 					</span>
 				</a>
 
@@ -367,11 +385,11 @@
 						type="button"
 						onclick={() => (confirmDeleteRoutine = true)}
 						class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-error/10 text-text-secondary hover:text-error transition-colors border border-accent-track hover:border-error"
-						aria-label="Delete routine"
+						aria-label={lib.routineDetail.deleteRoutineAria}
 					>
 						<Trash weight="bold" size={14} class="text-error" />
 						<span class="font-body text-xs font-semibold uppercase tracking-wider hidden sm:inline">
-							Delete
+							{m.common.delete}
 						</span>
 					</button>
 				{:else}
@@ -381,7 +399,7 @@
 								type="submit"
 								class="px-3 py-2 bg-error text-white hover:bg-error/85 transition-colors font-display text-sm tracking-widest uppercase"
 							>
-								Confirm
+								{lib.routineDetail.confirm}
 							</button>
 						</form>
 						<button
@@ -389,7 +407,7 @@
 							onclick={() => (confirmDeleteRoutine = false)}
 							class="px-3 py-2 bg-surface border border-accent-track text-text-secondary hover:text-text-primary transition-colors font-body text-xs"
 						>
-							Cancel
+							{m.common.cancel}
 						</button>
 					</div>
 				{/if}
@@ -421,42 +439,42 @@
 				<div class="flex flex-wrap items-center gap-3 mb-3">
 					{#if data.routine.isCustom}
 						<span class="px-2.5 py-0.5 bg-surface/90 border border-accent-primary/40 text-accent-primary font-mono text-xs uppercase tracking-wider">
-							Custom
+							{lib.routineDetail.customBadge}
 						</span>
 					{/if}
 					{#if data.routine.autoAdvance}
 						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-surface/90 border border-accent-track text-text-secondary font-mono text-xs uppercase tracking-wider">
 							<Play weight="fill" size={10} class="text-accent-primary" />
-							Auto-play
+							{lib.routineDetail.autoPlayBadge}
 						</span>
 					{/if}
 					{#if data.routine.audioEnabled}
 						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-surface/90 border border-accent-track text-text-secondary font-mono text-xs uppercase tracking-wider">
 							<SpeakerHigh weight="duotone" size={12} class="text-accent-secondary" />
-							Audio
+							{lib.routineDetail.audioBadge}
 						</span>
 					{/if}
 					{#if data.routine.keepAwake}
 						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-surface/90 border border-accent-track text-text-secondary font-mono text-xs uppercase tracking-wider">
 							<Sun weight="duotone" size={12} class="text-accent-warm" />
-							Keep awake
+							{lib.routineDetail.keepAwakeBadge}
 						</span>
 					{/if}
 				</div>
 
 				<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-					{data.routine.name.toUpperCase()}
+					{displayName.toUpperCase()}
 				</h1>
 
-				{#if data.routine.description}
+				{#if displayDescription}
 					<p class="mt-3 font-body text-text-secondary text-[1rem] sm:text-lg leading-relaxed max-w-2xl">
-						{data.routine.description}
+						{displayDescription}
 					</p>
 				{/if}
 
-				{#if data.equipment && data.equipment.length > 0}
+				{#if localizedEquipment.length > 0}
 					<div class="mt-4 flex flex-wrap gap-2">
-						{#each data.equipment as item}
+						{#each localizedEquipment as item}
 							<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-surface/90 border border-accent-track text-text-secondary text-xs font-mono">
 								<Barbell weight="duotone" size={12} class="text-accent-primary" />
 								{item}
@@ -475,7 +493,7 @@
 			<div class="p-4 sm:p-5">
 				<div class="flex items-center gap-2 mb-1">
 					<Clock weight="duotone" size={16} class="text-accent-primary" />
-					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">Duration</span>
+					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">{lib.routineDetail.statDuration}</span>
 				</div>
 				<div class="flex items-baseline gap-1">
 					<span class="font-display text-3xl text-text-primary">
@@ -494,18 +512,18 @@
 			<div class="p-4 sm:p-5">
 				<div class="flex items-center gap-2 mb-1">
 					<Stack weight="duotone" size={16} class="text-accent-secondary" />
-					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">Total Sets</span>
+					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">{lib.routineDetail.statTotalSets}</span>
 				</div>
 				<div class="flex items-baseline gap-1">
 					<span class="font-display text-3xl text-text-primary">{totalSets}</span>
-					<span class="font-mono text-xs text-text-muted">sets</span>
+					<span class="font-mono text-xs text-text-muted">{lib.routineDetail.statTotalSetsUnit}</span>
 				</div>
 			</div>
 
 			<div class="p-4 sm:p-5">
 				<div class="flex items-center gap-2 mb-1">
 					<Timer weight="duotone" size={16} class="text-accent-warm" />
-					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">Rest (Sets)</span>
+					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">{lib.routineDetail.statRestSets}</span>
 				</div>
 				<div class="flex items-baseline gap-1">
 					<span class="font-display text-3xl text-text-primary">{data.routine.restBetweenSets}</span>
@@ -516,7 +534,7 @@
 			<div class="p-4 sm:p-5">
 				<div class="flex items-center gap-2 mb-1">
 					<ArrowsLeftRight weight="duotone" size={16} class="text-text-muted" />
-					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">Rest (Move)</span>
+					<span class="font-mono text-text-muted text-xs uppercase tracking-wider">{lib.routineDetail.statRestMove}</span>
 				</div>
 				<div class="flex items-baseline gap-1">
 					<span class="font-display text-3xl text-text-primary">
@@ -532,10 +550,10 @@
 			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-accent-track">
 				<div class="flex items-baseline gap-4">
 					<h2 class="font-display text-3xl text-text-primary tracking-wider leading-none">
-						SEQUENCE
+						{lib.routineDetail.sequenceHeading}
 					</h2>
 					<span class="font-mono text-xs uppercase tracking-wider text-text-muted">
-						{totalMovements} {totalMovements === 1 ? 'movement' : 'movements'}
+						{totalMovements} {totalMovements === 1 ? lib.routineDetail.movementSingular : lib.routineDetail.movementPlural}
 					</span>
 				</div>
 
@@ -550,7 +568,7 @@
 							class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-surface-elevated text-text-primary transition-colors border border-accent-track hover:border-accent-primary font-body text-xs font-semibold uppercase tracking-wider"
 						>
 							<SlidersHorizontal weight="bold" size={14} class="text-accent-primary" />
-							<span>Adjust for Today</span>
+							<span>{lib.routineDetail.adjustForToday}</span>
 						</button>
 					{:else}
 						{#if hasChanges}
@@ -558,10 +576,10 @@
 								type="button"
 								onclick={resetToOriginal}
 								class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-elevated text-text-muted hover:text-text-primary transition-colors border border-accent-track font-body text-xs font-semibold uppercase tracking-wider"
-								title="Reset routine back to default"
+								title={lib.routineDetail.resetTitle}
 							>
 								<ArrowCounterClockwise weight="bold" size={14} />
-								<span>Reset</span>
+								<span>{lib.routineDetail.reset}</span>
 							</button>
 						{/if}
 						<button
@@ -573,7 +591,7 @@
 							class="inline-flex items-center gap-1.5 px-4 py-2 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-body text-xs font-semibold uppercase tracking-wider"
 						>
 							<Check weight="bold" size={14} />
-							<span>Done</span>
+							<span>{lib.routineDetail.done}</span>
 						</button>
 					{/if}
 				</div>
@@ -583,7 +601,7 @@
 				<div class="mb-5 p-4 bg-accent-primary/10 border border-accent-primary/30 flex flex-wrap items-center justify-between gap-3 text-xs font-body">
 					<div class="flex items-center gap-2 text-text-primary">
 						<SlidersHorizontal weight="bold" size={14} class="text-accent-primary shrink-0" />
-						<span>Adjusted for this session only. Your saved routine stays unchanged.</span>
+						<span>{lib.routineDetail.adjustedBanner}</span>
 					</div>
 					{#if !isCustomizing}
 						<button
@@ -591,7 +609,7 @@
 							onclick={resetToOriginal}
 							class="text-accent-primary hover:underline font-semibold uppercase tracking-wider"
 						>
-							Reset
+							{lib.routineDetail.reset}
 						</button>
 					{/if}
 				</div>
@@ -622,7 +640,7 @@
 											onclick={() => moveUp(index)}
 											disabled={index === 0}
 											class="w-7 h-5 flex items-center justify-center bg-surface-elevated hover:bg-surface text-text-muted hover:text-accent-primary disabled:opacity-25 disabled:pointer-events-none transition-colors border border-accent-track"
-											aria-label="Move up"
+											aria-label={lib.routineDetail.moveUpAria}
 										>
 											<CaretUp weight="bold" size={12} />
 										</button>
@@ -638,7 +656,7 @@
 											onclick={() => moveDown(index)}
 											disabled={index === currentMovements.length - 1}
 											class="w-7 h-5 flex items-center justify-center bg-surface-elevated hover:bg-surface text-text-muted hover:text-accent-primary disabled:opacity-25 disabled:pointer-events-none transition-colors border border-accent-track"
-											aria-label="Move down"
+											aria-label={lib.routineDetail.moveDownAria}
 										>
 											<CaretDown weight="bold" size={12} />
 										</button>
@@ -651,14 +669,14 @@
 										<div class="min-w-0">
 											<div class="flex items-center gap-2">
 												<h3 class="font-title text-lg sm:text-xl text-text-primary leading-tight">
-													{rm.movement.name}
+													{tMovementName(rm.movement, locale)}
 												</h3>
 												<button
 													type="button"
 													onclick={() => showMovementDetail(rm.movement)}
 													class="p-1 text-text-muted hover:text-accent-primary transition-colors shrink-0"
-													aria-label="Show movement details"
-													title="Show movement details"
+													aria-label={lib.routineDetail.showDetailsAria}
+													title={lib.routineDetail.showDetailsAria}
 												>
 													<Info weight="duotone" size={16} />
 												</button>
@@ -667,7 +685,7 @@
 												<TypeIcon weight="duotone" size={14} class="text-accent-primary" />
 												<span>{getTypeLabel(rm.movement.type)}</span>
 												{#if rm.isBilateral}
-													<span class="text-accent-primary">· L/R · Each side</span>
+													<span class="text-accent-primary">· {m.common.bilateralShort} · {lib.routineDetail.eachSide}</span>
 												{/if}
 											</div>
 										</div>
@@ -680,18 +698,18 @@
 														type="button"
 														onclick={() => adjustSets(index, -1)}
 														class="w-7 h-7 flex items-center justify-center text-text-muted hover:text-accent-primary transition-colors"
-														aria-label="Decrease sets"
+														aria-label={lib.routineDetail.decreaseSetsAria}
 													>
 														<Minus weight="bold" size={11} />
 													</button>
 													<span class="px-2 text-xs font-mono text-text-primary min-w-[3.5rem] text-center">
-														{rm.sets} {rm.sets === 1 ? 'set' : 'sets'}
+														{rm.sets} {rm.sets === 1 ? lib.routineDetail.setSingular : lib.routineDetail.setPlural}
 													</span>
 													<button
 														type="button"
 														onclick={() => adjustSets(index, 1)}
 														class="w-7 h-7 flex items-center justify-center text-text-muted hover:text-accent-primary transition-colors"
-														aria-label="Increase sets"
+														aria-label={lib.routineDetail.increaseSetsAria}
 													>
 														<Plus weight="bold" size={11} />
 													</button>
@@ -701,15 +719,15 @@
 													type="button"
 													onclick={() => removeMovement(index)}
 													class="p-1.5 text-text-muted hover:text-error hover:bg-error/10 transition-colors"
-													aria-label="Remove exercise from session"
-													title="Remove exercise from session"
+													aria-label={lib.routineDetail.removeExerciseAria}
+													title={lib.routineDetail.removeExerciseAria}
 												>
 													<Trash weight="bold" size={16} />
 												</button>
 											{:else}
 												<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-elevated border border-accent-track text-text-muted text-xs font-mono">
 													<Stack weight="bold" size={11} />
-													{rm.sets} {rm.sets === 1 ? 'set' : 'sets'}
+													{rm.sets} {rm.sets === 1 ? lib.routineDetail.setSingular : lib.routineDetail.setPlural}
 												</span>
 											{/if}
 										</div>
@@ -729,7 +747,7 @@
 															type="button"
 															onclick={() => adjustTarget(index, -1)}
 															class="w-7 h-7 flex items-center justify-center text-text-muted hover:text-accent-primary transition-colors"
-															aria-label="Decrease target"
+															aria-label={lib.routineDetail.decreaseTargetAria}
 														>
 															<Minus weight="bold" size={11} />
 														</button>
@@ -737,7 +755,7 @@
 															type="button"
 															onclick={() => adjustTarget(index, 1)}
 															class="w-7 h-7 flex items-center justify-center text-text-muted hover:text-accent-primary transition-colors"
-															aria-label="Increase target"
+															aria-label={lib.routineDetail.increaseTargetAria}
 														>
 															<Plus weight="bold" size={11} />
 														</button>
@@ -756,7 +774,7 @@
 											{#if rm.isBilateral && rm.switchSidesDuration}
 												<div class="w-px h-5 bg-accent-track" aria-hidden="true"></div>
 												<span class="font-mono text-xs text-text-muted">
-													Switch: {rm.switchSidesDuration}s
+													{lib.routineDetail.switchPrefix} {rm.switchSidesDuration}s
 												</span>
 											{/if}
 										</div>
@@ -780,7 +798,7 @@
 						class="w-full py-4 border-2 border-dashed border-accent-track hover:border-accent-primary hover:bg-surface transition-all flex items-center justify-center gap-2 text-text-secondary hover:text-accent-primary font-title uppercase tracking-wider text-sm mt-4"
 					>
 						<Plus weight="bold" size={16} />
-						<span>Add Exercise to Today's Session</span>
+						<span>{lib.routineDetail.addExerciseToday}</span>
 					</button>
 				{/if}
 			</div>
@@ -809,7 +827,7 @@
 					style="box-shadow: var(--shadow-floating);"
 				>
 					<Play weight="fill" size={22} class="group-hover:scale-110 transition-transform" />
-					<span>{hasChanges ? 'START ADJUSTED PRACTICE' : 'START PRACTICE'}</span>
+					<span>{hasChanges ? lib.routineDetail.startAdjustedPractice : lib.routineDetail.startPractice}</span>
 					<CaretRight weight="bold" size={20} />
 				</button>
 			</form>

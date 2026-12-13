@@ -1,7 +1,9 @@
 import type { Locale } from './config';
-import { movementCatalogEs, routineCatalogEs } from './catalog.es';
+import { resolveCanonicalMovementName } from '$lib/art/aliases';
+import { movementCatalogEs, routineCatalogEs, type MovementCatalogEs } from './catalog.es';
 
 interface LocalizableMovement {
+	id?: string | null;
 	name: string;
 	description?: string | null;
 	equipment?: string[] | null;
@@ -14,13 +16,20 @@ interface LocalizableRoutine {
 	isCustom?: boolean | null;
 }
 
+function getMovementCatalogEntry(movement: LocalizableMovement): MovementCatalogEs | undefined {
+	const direct = movementCatalogEs[movement.name];
+	if (direct) return direct;
+	const canonical = resolveCanonicalMovementName(movement);
+	return canonical ? movementCatalogEs[canonical] : undefined;
+}
+
 /**
  * Returns the localized display name for a movement.
  * Canonical English `.name` should still be passed to `movementArt()` / cue lookups.
  */
 export function tMovementName(movement: LocalizableMovement, locale: Locale): string {
 	if (locale !== 'es' || movement.isCustom) return movement.name;
-	return movementCatalogEs[movement.name]?.name ?? movement.name;
+	return getMovementCatalogEntry(movement)?.name ?? movement.name;
 }
 
 /**
@@ -31,7 +40,7 @@ export function tMovementDescription(
 	locale: Locale
 ): string | null {
 	if (locale !== 'es' || movement.isCustom) return movement.description ?? null;
-	return movementCatalogEs[movement.name]?.description ?? movement.description ?? null;
+	return getMovementCatalogEntry(movement)?.description ?? movement.description ?? null;
 }
 
 /**
@@ -40,7 +49,7 @@ export function tMovementDescription(
 export function tMovementEquipment(movement: LocalizableMovement, locale: Locale): string[] {
 	const fallback = movement.equipment ?? [];
 	if (locale !== 'es' || movement.isCustom) return fallback;
-	const entry = movementCatalogEs[movement.name];
+	const entry = getMovementCatalogEntry(movement);
 	if (!entry) return fallback;
 	return entry.equipment;
 }

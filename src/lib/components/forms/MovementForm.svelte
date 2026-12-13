@@ -2,6 +2,8 @@
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../components/ui/AppFooter.svelte';
 	import { X, Trash } from 'phosphor-svelte';
+	import { getLocale, formatMessage } from '$lib/i18n';
+	import { getLibraryMessages } from '$lib/i18n/messages/library';
 
 	interface MovementData {
 		name: string;
@@ -49,6 +51,9 @@
 		backText
 	}: Props = $props();
 
+	const locale = $derived(getLocale());
+	const lib = $derived(getLibraryMessages(locale));
+
 	// svelte-ignore state_referenced_locally
 	let name = $state(initialData?.name ?? '');
 	// svelte-ignore state_referenced_locally
@@ -74,12 +79,17 @@
 
 	const originalIllustration = () => initialData?.illustrationPath ?? null;
 
-	const movementTypes = [
-		{ value: 'timed', label: 'Timed', placeholder: '30', unit: 'seconds' },
-		{ value: 'reps', label: 'Repetitions', placeholder: '10', unit: null },
-		{ value: 'weighted', label: 'Weighted', placeholder: '10', unit: 'reps' },
-		{ value: 'resistance_band', label: 'Resistance Band', placeholder: '10', unit: 'reps' }
-	];
+	const movementTypes = $derived([
+		{ value: 'timed', label: lib.movementTypes.timed, placeholder: '30', unit: lib.movementForm.unitSeconds },
+		{ value: 'reps', label: lib.movementTypes.repetitions, placeholder: '10', unit: null },
+		{ value: 'weighted', label: lib.movementTypes.weighted, placeholder: '10', unit: lib.movementForm.unitReps },
+		{
+			value: 'resistance_band',
+			label: lib.movementTypes.resistance_band,
+			placeholder: '10',
+			unit: lib.movementForm.unitReps
+		}
+	]);
 
 	const selectedType = $derived(movementTypes.find((t) => t.value === type));
 
@@ -125,12 +135,12 @@
 		<!-- Title Section -->
 		<section class="mb-8 pb-6 border-b-2 border-accent-track">
 			<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-				{mode === 'create' ? 'NEW MOVEMENT' : 'EDIT MOVEMENT'}
+				{mode === 'create' ? lib.movementForm.createHeading : lib.movementForm.editHeading}
 			</h1>
 			<p class="mt-2 font-body text-sm sm:text-[1rem] text-text-secondary">
 				{mode === 'create'
-					? 'Add a custom exercise to your movement library.'
-					: 'Update this movement’s defaults and cues.'}
+					? lib.movementForm.createSubtitle
+					: lib.movementForm.editSubtitle}
 			</p>
 		</section>
 
@@ -148,37 +158,37 @@
 
 				{#if formUnauthorized}
 					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-						You must be logged in to {mode} a movement
+						{mode === 'create' ? lib.movementForm.unauthorizedCreate : lib.movementForm.unauthorizedEdit}
 					</div>
 				{/if}
 
 				{#if formMissing}
 					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-						Please fill in all required fields
+						{lib.movementForm.missingFields}
 					</div>
 				{/if}
 
 				{#if formDuplicateName}
 					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-						A movement with the name "{formDuplicateName}" already exists
+						{formatMessage(lib.movementForm.duplicateName, { name: formDuplicateName })}
 					</div>
 				{/if}
 
 				{#if formInvalidType}
 					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-						Invalid movement type
+						{lib.movementForm.invalidType}
 					</div>
 				{/if}
 
 				{#if formInvalidValue}
 					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-						Default value must be a positive number
+						{lib.movementForm.invalidValue}
 					</div>
 				{/if}
 
 				{#if formInvalidFile}
 					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
-						Invalid file type. Please upload SVG, JPG, PNG, or WebP.
+						{lib.movementForm.invalidFile}
 					</div>
 				{/if}
 
@@ -188,7 +198,7 @@
 						for="name"
 						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 					>
-						Name <span class="text-error">*</span>
+						{lib.movementForm.nameLabel} <span class="text-error">*</span>
 					</label>
 					<input
 						id="name"
@@ -196,7 +206,7 @@
 						type="text"
 						bind:value={name}
 						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
-						placeholder="Hamstring Stretch"
+						placeholder={lib.movementForm.namePlaceholder}
 						required
 					/>
 				</div>
@@ -207,7 +217,7 @@
 						for="description"
 						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 					>
-						Description
+						{lib.movementForm.descriptionLabel}
 					</label>
 					<textarea
 						id="description"
@@ -215,7 +225,7 @@
 						bind:value={description}
 						rows="3"
 						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors resize-none font-body"
-						placeholder="Brief form cue or focus for this movement..."
+						placeholder={lib.movementForm.descriptionPlaceholder}
 					></textarea>
 				</div>
 
@@ -225,7 +235,7 @@
 						for="equipment"
 						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 					>
-						Equipment (comma separated)
+						{lib.movementForm.equipmentLabel}
 					</label>
 					<input
 						id="equipment"
@@ -233,7 +243,7 @@
 						type="text"
 						bind:value={equipment}
 						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
-						placeholder="Resistance band, Lacrosse ball, Foam roller..."
+						placeholder={lib.movementForm.equipmentPlaceholder}
 					/>
 				</div>
 
@@ -244,7 +254,7 @@
 							for="type"
 							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 						>
-							Type <span class="text-error">*</span>
+							{lib.movementForm.typeLabel} <span class="text-error">*</span>
 						</label>
 						<select
 							id="type"
@@ -265,7 +275,7 @@
 							for="default_value"
 							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 						>
-							Default Target {#if selectedType?.unit}
+							{lib.movementForm.defaultTargetLabel} {#if selectedType?.unit}
 								<span class="text-text-muted">({selectedType.unit})</span>
 							{/if}
 							<span class="text-error">*</span>
@@ -289,7 +299,7 @@
 						for="illustration"
 						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 					>
-						Illustration (optional)
+						{lib.movementForm.illustrationLabel}
 					</label>
 					<input
 						id="illustration"
@@ -303,7 +313,7 @@
 						<div class="relative inline-block">
 							<img
 								src={filePreview}
-								alt="Preview"
+								alt={lib.movementForm.previewAlt}
 								class="w-32 h-32 object-contain bg-inset border border-accent-track"
 							/>
 							<div class="absolute top-1 right-1 flex gap-1">
@@ -312,7 +322,7 @@
 										type="button"
 										onclick={clearFile}
 										class="w-6 h-6 flex items-center justify-center bg-surface-elevated hover:bg-text-muted text-text-primary transition-colors"
-										aria-label="Remove new file"
+										aria-label={lib.movementForm.removeNewFileAria}
 									>
 										<X weight="bold" size={14} />
 									</button>
@@ -322,8 +332,8 @@
 										type="button"
 										onclick={removeCurrentIllustration}
 										class="w-6 h-6 flex items-center justify-center bg-error hover:bg-error/80 text-white transition-colors"
-										aria-label="Remove illustration"
-										title="Remove illustration"
+										aria-label={lib.movementForm.removeIllustrationAria}
+										title={lib.movementForm.removeIllustrationAria}
 									>
 										<Trash weight="bold" size={14} />
 									</button>
@@ -331,7 +341,7 @@
 							</div>
 						</div>
 					{:else}
-						<p class="text-xs text-text-muted font-body">Supported formats: SVG, JPG, PNG, WebP</p>
+						<p class="text-xs text-text-muted font-body">{lib.movementForm.supportedFormats}</p>
 					{/if}
 					<input
 						type="hidden"
@@ -347,7 +357,7 @@
 							for="time_per_rep"
 							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 						>
-							Seconds per Rep (Auto-advance)
+							{lib.movementForm.timePerRepLabel}
 						</label>
 						<input
 							id="time_per_rep"
@@ -358,7 +368,7 @@
 							max="60"
 							class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
 						/>
-						<p class="text-xs text-text-muted font-body">Set to 0 to disable auto-advance</p>
+						<p class="text-xs text-text-muted font-body">{lib.movementForm.timePerRepHint}</p>
 					</div>
 				{/if}
 
@@ -369,7 +379,7 @@
 							for="weight_unit"
 							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 						>
-							Default Weight Unit <span class="text-error">*</span>
+							{lib.movementForm.weightUnitLabel} <span class="text-error">*</span>
 						</label>
 						<select
 							id="weight_unit"
@@ -378,10 +388,10 @@
 							class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
 							required
 						>
-							<option value="">Select unit</option>
+							<option value="">{lib.movementForm.selectUnit}</option>
 							<option value="lbs">lbs</option>
 							<option value="kg">kg</option>
-							<option value="bodyweight">Bodyweight</option>
+							<option value="bodyweight">{lib.movementForm.bodyweight}</option>
 						</select>
 					</div>
 				{/if}
@@ -390,10 +400,10 @@
 				<div class="border-t border-accent-track pt-6 mt-6">
 					<div class="space-y-1 mb-4">
 						<h2 class="font-display text-2xl text-text-primary tracking-wider">
-							BILATERAL SETTINGS
+							{lib.movementForm.bilateralHeading}
 						</h2>
 						<p class="text-text-secondary text-sm font-body">
-							Mark this if the exercise switches between left and right sides.
+							{lib.movementForm.bilateralDescription}
 						</p>
 					</div>
 
@@ -404,7 +414,7 @@
 							bind:checked={isBilateral}
 							class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:ring-accent-primary"
 						/>
-						<span class="text-text-primary font-body">This is a bilateral exercise</span>
+						<span class="text-text-primary font-body">{lib.movementForm.bilateralCheckbox}</span>
 					</label>
 
 					{#if isBilateral}
@@ -413,7 +423,7 @@
 								for="switch_sides_duration"
 								class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
 							>
-								Switch Sides Duration (seconds)
+								{lib.movementForm.switchSidesDurationLabel}
 							</label>
 							<input
 								id="switch_sides_duration"
@@ -444,7 +454,7 @@
 				form="movement-form"
 				class="w-full bg-accent-primary hover:bg-accent-primary-light text-white py-4 px-6 transition-colors font-display text-lg tracking-widest uppercase"
 			>
-				{mode === 'create' ? 'Create Movement' : 'Save Changes'}
+				{mode === 'create' ? lib.movementForm.createSubmit : lib.movementForm.editSubmit}
 			</button>
 		</div>
 	</div>

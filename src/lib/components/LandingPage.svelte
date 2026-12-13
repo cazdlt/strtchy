@@ -3,7 +3,13 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import { theme } from '$lib/theme.svelte';
 	import { movementArt, routineCover } from '$lib/art';
-	import { getLocale, lhref, type Locale } from '$lib/i18n';
+	import {
+		getLocale,
+		lhref,
+		tRoutineDescription,
+		tRoutineName,
+		type Locale
+	} from '$lib/i18n';
 	import { getLandingCopy } from '$lib/i18n/landing';
 	import LocaleSwitcher from '../../components/ui/LocaleSwitcher.svelte';
 	import { trackEvent } from '$lib/analytics';
@@ -53,7 +59,7 @@
 	});
 
 	const primaryTryHref = $derived(
-		routines.length > 0 ? `/routine/${routines[0].id}` : '/routines'
+		lhref(routines.length > 0 ? `/routine/${routines[0].id}` : '/routines', activeLocale)
 	);
 
 	const featuredRoutines = $derived(routines.slice(0, 6));
@@ -94,7 +100,7 @@
 		<div class="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
 			<div class="flex items-center justify-between h-16 gap-4">
 				<a
-					href="/"
+					href={lhref('/', activeLocale)}
 					class="flex items-center gap-2.5 hover:opacity-80 transition-opacity duration-150 shrink-0"
 				>
 					<img src={favicon} alt="" class="w-8 h-8 shrink-0 select-none" />
@@ -106,13 +112,13 @@
 				<!-- Desktop Nav -->
 				<nav class="hidden md:flex items-center gap-1 flex-wrap justify-end">
 					<a
-						href="/routines"
+						href={lhref('/routines', activeLocale)}
 						class="px-3.5 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap"
 					>
 						{copy.nav.routines}
 					</a>
 					<a
-						href="/movements"
+						href={lhref('/movements', activeLocale)}
 						class="px-3.5 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap"
 					>
 						{copy.nav.movements}
@@ -132,13 +138,13 @@
 						{/if}
 					</button>
 					<a
-						href="/login"
+						href={lhref('/login', activeLocale)}
 						class="px-3.5 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap"
 					>
 						{copy.nav.login}
 					</a>
 					<a
-						href="/register"
+						href={lhref('/register', activeLocale)}
 						onclick={() => trackEvent('landing_cta', { location: 'nav' })}
 						class="px-5 py-2.5 bg-accent-primary hover:bg-accent-primary-light text-white transition-colors duration-150 font-display text-[1rem] tracking-widest uppercase ml-1 whitespace-nowrap"
 					>
@@ -183,28 +189,28 @@
 			<nav class="md:hidden border-t border-accent-track bg-surface">
 				<div class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
 					<a
-						href="/routines"
+						href={lhref('/routines', activeLocale)}
 						onclick={closeMobileMenu}
 						class="py-3 px-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track"
 					>
 						{copy.nav.routines}
 					</a>
 					<a
-						href="/movements"
+						href={lhref('/movements', activeLocale)}
 						onclick={closeMobileMenu}
 						class="py-3 px-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track"
 					>
 						{copy.nav.movements}
 					</a>
 					<a
-						href="/login"
+						href={lhref('/login', activeLocale)}
 						onclick={closeMobileMenu}
 						class="py-3 px-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track"
 					>
 						{copy.nav.login}
 					</a>
 					<a
-						href="/register"
+						href={lhref('/register', activeLocale)}
 						onclick={() => {
 							trackEvent('landing_cta', { location: 'nav_mobile' });
 							closeMobileMenu();
@@ -252,7 +258,7 @@
 						</a>
 
 						<a
-							href="/register"
+							href={lhref('/register', activeLocale)}
 							onclick={() => trackEvent('landing_cta', { location: 'hero_secondary' })}
 							class="inline-flex items-center gap-2 px-7 py-4 bg-surface/90 text-text-primary hover:text-accent-primary transition-colors border-2 border-accent-track hover:border-accent-primary font-display text-lg tracking-widest uppercase"
 						>
@@ -390,7 +396,7 @@
 				</div>
 
 				<a
-					href="/routines"
+					href={lhref('/routines', activeLocale)}
 					class="inline-flex items-center gap-2 text-text-secondary hover:text-accent-primary transition-colors text-sm font-body font-semibold uppercase tracking-wider shrink-0"
 				>
 					<span>{copy.routines.seeAll}</span>
@@ -402,8 +408,10 @@
 				<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
 					{#if leadRoutine}
 						{@const leadCover = routineCover(leadRoutine)}
+						{@const leadName = tRoutineName(leadRoutine, activeLocale)}
+						{@const leadDesc = tRoutineDescription(leadRoutine, activeLocale)}
 						<a
-							href="/routine/{leadRoutine.id}"
+							href={lhref(`/routine/${leadRoutine.id}`, activeLocale)}
 							class="group sm:col-span-2 lg:col-span-2 grid md:grid-cols-12 bg-surface border border-accent-track hover:border-accent-primary/60 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
 							style="box-shadow: var(--shadow-elevated);"
 						>
@@ -425,11 +433,11 @@
 										{copy.routines.featuredLabel}
 									</span>
 									<h3 class="font-display text-3xl sm:text-4xl text-text-primary group-hover:text-accent-primary transition-colors tracking-wide leading-none">
-										{leadRoutine.name}
+										{leadName}
 									</h3>
-									{#if leadRoutine.description}
+									{#if leadDesc}
 										<p class="font-body text-sm text-text-secondary leading-relaxed line-clamp-3">
-											{leadRoutine.description}
+											{leadDesc}
 										</p>
 									{/if}
 								</div>
@@ -449,8 +457,10 @@
 
 					{#each secondaryRoutines as routine}
 						{@const cover = routineCover(routine)}
+						{@const routineName = tRoutineName(routine, activeLocale)}
+						{@const routineDesc = tRoutineDescription(routine, activeLocale)}
 						<a
-							href="/routine/{routine.id}"
+							href={lhref(`/routine/${routine.id}`, activeLocale)}
 							class="group bg-surface border border-accent-track hover:border-accent-primary/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden"
 							style="box-shadow: var(--shadow-elevated);"
 						>
@@ -469,11 +479,11 @@
 							<div class="p-5 flex-1 flex flex-col justify-between gap-4">
 								<div>
 									<h3 class="font-title text-lg text-text-primary group-hover:text-accent-primary transition-colors leading-snug mb-2">
-										{routine.name}
+										{routineName}
 									</h3>
-									{#if routine.description}
+									{#if routineDesc}
 										<p class="font-body text-sm text-text-muted line-clamp-2 leading-relaxed">
-											{routine.description}
+											{routineDesc}
 										</p>
 									{/if}
 								</div>
@@ -501,7 +511,7 @@
 				>
 					<p class="text-text-secondary font-body mb-4">{copy.routines.emptyBody}</p>
 					<a
-						href="/routines"
+						href={lhref('/routines', activeLocale)}
 						class="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-[1rem] tracking-widest uppercase"
 					>
 						<span>{copy.routines.seeAll}</span>
@@ -534,7 +544,7 @@
 					</p>
 					<div class="flex flex-wrap items-center gap-4 pt-2">
 						<a
-							href="/register"
+							href={lhref('/register', activeLocale)}
 							onclick={() => trackEvent('landing_cta', { location: 'closing_primary' })}
 							class="inline-flex items-center gap-2 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-lg tracking-widest uppercase"
 						>
@@ -542,7 +552,7 @@
 							<ArrowRight weight="bold" size={18} />
 						</a>
 						<a
-							href="/routines"
+							href={lhref('/routines', activeLocale)}
 							onclick={() => trackEvent('landing_cta', { location: 'closing_secondary' })}
 							class="inline-flex items-center gap-2 px-7 py-4 bg-surface/90 text-text-primary hover:text-accent-primary border-2 border-accent-track hover:border-accent-primary transition-colors font-display text-lg tracking-widest uppercase"
 						>
@@ -564,13 +574,13 @@
 			</div>
 
 			<nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-body font-semibold uppercase tracking-wider text-text-muted">
-				<a href="/routines" class="hover:text-accent-primary transition-colors">{copy.footer.links.routines}</a>
-				<a href="/movements" class="hover:text-accent-primary transition-colors">{copy.footer.links.movements}</a>
-				<a href="/integrations" class="hover:text-accent-primary transition-colors">API &amp; MCP</a>
-				<a href="/login" class="hover:text-accent-primary transition-colors">{copy.footer.links.login}</a>
-				<a href="/register" class="hover:text-accent-primary transition-colors">{copy.footer.links.signUp}</a>
-				<a href="/terms" class="hover:text-accent-primary transition-colors">{copy.footer.links.terms}</a>
-				<a href="/privacy" class="hover:text-accent-primary transition-colors">{copy.footer.links.privacy}</a>
+				<a href={lhref('/routines', activeLocale)} class="hover:text-accent-primary transition-colors">{copy.footer.links.routines}</a>
+				<a href={lhref('/movements', activeLocale)} class="hover:text-accent-primary transition-colors">{copy.footer.links.movements}</a>
+				<a href={lhref('/integrations', activeLocale)} class="hover:text-accent-primary transition-colors">API &amp; MCP</a>
+				<a href={lhref('/login', activeLocale)} class="hover:text-accent-primary transition-colors">{copy.footer.links.login}</a>
+				<a href={lhref('/register', activeLocale)} class="hover:text-accent-primary transition-colors">{copy.footer.links.signUp}</a>
+				<a href={lhref('/terms', activeLocale)} class="hover:text-accent-primary transition-colors">{copy.footer.links.terms}</a>
+				<a href={lhref('/privacy', activeLocale)} class="hover:text-accent-primary transition-colors">{copy.footer.links.privacy}</a>
 			</nav>
 		</div>
 	</footer>
