@@ -39,6 +39,27 @@
 
 <svelte:head>
 	<title>Movements — Strtchy</title>
+	<link rel="canonical" href="https://strtchy.kolibrika.com/movements" />
+	<meta
+		name="description"
+		content="Explore the Strtchy movement library with timed holds, bilateral stretches, and guided form cues."
+	/>
+	<meta property="og:title" content="Movements — Strtchy" />
+	<meta
+		property="og:description"
+		content="Explore the Strtchy movement library with timed holds, bilateral stretches, and guided form cues."
+	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://strtchy.kolibrika.com/movements" />
+	<meta property="og:image" content="https://strtchy.kolibrika.com/og-image.png" />
+	<meta property="og:site_name" content="Strtchy" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Movements — Strtchy" />
+	<meta
+		name="twitter:description"
+		content="Explore the Strtchy movement library with timed holds, bilateral stretches, and guided form cues."
+	/>
+	<meta name="twitter:image" content="https://strtchy.kolibrika.com/og-image.png" />
 </svelte:head>
 
 <div class="min-h-screen bg-base flex flex-col">

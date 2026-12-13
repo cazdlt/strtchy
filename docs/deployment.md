@@ -70,8 +70,11 @@ All Compose services (`strtchy`, `cloudflared`, `litestream`) read directly from
 | `DATABASE_URL` | App | SQLite path (`./data/dev/local.db` locally, `/app/data/prod/local.db` in Docker). |
 | `BETTER_AUTH_URL` | App | Public origin (`https://strtchy.kolibrika.com`) for callbacks, cookies, and reset links. |
 | `BETTER_AUTH_SECRET` | App | **Required in production** (throws on startup if missing). Generate with `openssl rand -base64 32`. |
-| `RESEND_API_KEY` | App | Resend API key (`re_...`) for password reset emails. Unset logs reset URLs to stdout. |
+| `RESEND_API_KEY` | App | Resend API key (`re_...`) for password reset and feedback notification emails. Unset logs reset URLs to stdout. |
 | `RESEND_FROM_EMAIL` | App | Sender header (defaults to `Strtchy <strtchy@kolibrika.com>`). |
+| `FEEDBACK_TO_EMAIL` | App | Optional recipient email for in-app feedback notifications (`POST /api/feedback`). Defaults to `RESEND_FROM_EMAIL`. |
+| `GOOGLE_CLIENT_ID` | App | Optional Google OAuth 2.0 Web Client ID (enables "Continue with Google" when paired with `GOOGLE_CLIENT_SECRET`; callback: `https://strtchy.kolibrika.com/api/auth/callback/google`). |
+| `GOOGLE_CLIENT_SECRET` | App | Optional Google OAuth 2.0 Client Secret. |
 | `TUNNEL_TOKEN` | `cloudflared` | Cloudflare Tunnel token. When set, `deploy.sh` auto-enables `--profile tunnel`. |
 | `LITESTREAM_B2_BUCKET` | `litestream` | Backblaze B2 bucket name. When set, `deploy.sh` auto-enables `--profile backup`. |
 | `LITESTREAM_B2_ENDPOINT` | `litestream` | B2 S3-compatible endpoint (e.g. `https://s3.us-west-004.backblazeb2.com`). |
@@ -98,6 +101,14 @@ All Compose services (`strtchy`, `cloudflared`, `litestream`) read directly from
 - **Restore on a fresh host** (before starting the `strtchy` container):
   ```bash
   litestream restore -config /etc/litestream.yml -o /app/data/prod/local.db "s3://$LITESTREAM_B2_BUCKET/strtchy/local.db"
+  ```
+- **Non-destructive restore drill on live VM** (last verified `2026-12-13 UTC` with `PRAGMA integrity_check = ok`):
+  ```bash
+  docker exec strtchy-litestream litestream restore -config /etc/litestream.yml -o /tmp/strtchy-restore-drill.db /app/data/prod/local.db
+  docker cp strtchy-litestream:/tmp/strtchy-restore-drill.db /tmp/strtchy-restore-drill.db
+  docker exec strtchy-litestream rm -f /tmp/strtchy-restore-drill.db
+  python3 -c 'import sqlite3; c=sqlite3.connect("/tmp/strtchy-restore-drill.db"); print(c.execute("PRAGMA integrity_check;").fetchall())'
+  rm -f /tmp/strtchy-restore-drill.db
   ```
 
 ---

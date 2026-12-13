@@ -13,12 +13,27 @@ if (!betterAuthSecret && !building && process.env.NODE_ENV === "production") {
   );
 }
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+export const googleOAuthEnabled = Boolean(googleClientId && googleClientSecret);
+
 export const auth = betterAuth({
   secret: betterAuthSecret || "dev-secret-change-in-production",
   database: drizzleAdapter(db, {
     schema,
     provider: "sqlite",
   }),
+  ...(googleClientId && googleClientSecret
+    ? {
+        socialProviders: {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        },
+      }
+    : {}),
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

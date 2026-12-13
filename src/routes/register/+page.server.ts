@@ -8,6 +8,22 @@ import { generateApiKey } from "$lib/api/apiKey";
 import { claimGuestPractices } from "$lib/server/guest";
 import { logEvent, logger } from "$lib/server/logger";
 
+function getSafeRedirectTo(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/";
+  }
+  return raw;
+}
+
+export const load = async ({ url }: { url: URL }) => {
+  const redirectTo = getSafeRedirectTo(url.searchParams.get("redirectTo"));
+  const googleOAuthEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CLIENT_SECRET?.trim(),
+  );
+  return { redirectTo, googleOAuthEnabled };
+};
+
 export const actions = {
   default: async ({ request, cookies, locals }: RequestEvent) => {
     const formData = await request.formData();

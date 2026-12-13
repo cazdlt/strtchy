@@ -4,6 +4,7 @@
 	import { theme } from '$lib/theme.svelte';
 	import { movementArt, routineCover } from '$lib/art';
 	import { getLandingCopy, type Locale } from '$lib/i18n/landing';
+	import { trackEvent } from '$lib/analytics';
 	import {
 		ArrowRight,
 		ArrowsLeftRight,
@@ -134,6 +135,7 @@
 					</a>
 					<a
 						href="/register"
+						onclick={() => trackEvent('landing_cta', { location: 'nav' })}
 						class="px-5 py-2.5 bg-accent-primary hover:bg-accent-primary-light text-white transition-colors duration-150 font-display text-[1rem] tracking-widest uppercase ml-1 whitespace-nowrap"
 					>
 						{copy.nav.getStarted}
@@ -198,7 +200,10 @@
 					</a>
 					<a
 						href="/register"
-						onclick={closeMobileMenu}
+						onclick={() => {
+							trackEvent('landing_cta', { location: 'nav_mobile' });
+							closeMobileMenu();
+						}}
 						class="mt-3 py-3.5 px-4 bg-accent-primary hover:bg-accent-primary-light text-white text-center font-display text-lg tracking-widest uppercase transition-colors"
 					>
 						{copy.nav.getStarted}
@@ -232,6 +237,7 @@
 					<div class="landing-reveal landing-reveal-delay-2 mt-9 flex flex-wrap items-center gap-4">
 						<a
 							href={primaryTryHref}
+							onclick={() => trackEvent('landing_cta', { location: 'hero_primary' })}
 							class="inline-flex items-center gap-3 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-lg tracking-widest uppercase"
 							style="box-shadow: var(--shadow-floating);"
 						>
@@ -242,6 +248,7 @@
 
 						<a
 							href="/register"
+							onclick={() => trackEvent('landing_cta', { location: 'hero_secondary' })}
 							class="inline-flex items-center gap-2 px-7 py-4 bg-surface/90 text-text-primary hover:text-accent-primary transition-colors border-2 border-accent-track hover:border-accent-primary font-display text-lg tracking-widest uppercase"
 						>
 							{copy.hero.secondaryCta}
@@ -523,6 +530,7 @@
 					<div class="flex flex-wrap items-center gap-4 pt-2">
 						<a
 							href="/register"
+							onclick={() => trackEvent('landing_cta', { location: 'closing_primary' })}
 							class="inline-flex items-center gap-2 px-8 py-4 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors duration-150 font-display text-lg tracking-widest uppercase"
 						>
 							<span>{copy.closing.primaryCta}</span>
@@ -530,6 +538,7 @@
 						</a>
 						<a
 							href="/routines"
+							onclick={() => trackEvent('landing_cta', { location: 'closing_secondary' })}
 							class="inline-flex items-center gap-2 px-7 py-4 bg-surface/90 text-text-primary hover:text-accent-primary border-2 border-accent-track hover:border-accent-primary transition-colors font-display text-lg tracking-widest uppercase"
 						>
 							{copy.closing.secondaryCta}
@@ -552,6 +561,7 @@
 			<nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-body font-semibold uppercase tracking-wider text-text-muted">
 				<a href="/routines" class="hover:text-accent-primary transition-colors">{copy.footer.links.routines}</a>
 				<a href="/movements" class="hover:text-accent-primary transition-colors">{copy.footer.links.movements}</a>
+				<a href="/integrations" class="hover:text-accent-primary transition-colors">API &amp; MCP</a>
 				<a href="/login" class="hover:text-accent-primary transition-colors">{copy.footer.links.login}</a>
 				<a href="/register" class="hover:text-accent-primary transition-colors">{copy.footer.links.signUp}</a>
 				<a href="/terms" class="hover:text-accent-primary transition-colors">{copy.footer.links.terms}</a>

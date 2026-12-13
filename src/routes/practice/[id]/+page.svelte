@@ -158,6 +158,11 @@
 	function handleStartPractice() {
 		audio.ensureAudioContext();
 		if (!session.hasStarted) {
+			if (data.isGuest && data.existingPracticeData.length === 0) {
+				trackEvent('guest_practice_start', {
+					routineId: data.practice.routineId,
+				});
+			}
 			session.start();
 		}
 	}

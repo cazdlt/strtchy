@@ -3,9 +3,11 @@
 	import type { PageData } from './$types';
 	import PageHeader from '../../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../../components/ui/AppFooter.svelte';
-	import { CheckCircle, ArrowRight } from 'phosphor-svelte';
+	import FeedbackModal from '../../../../components/ui/FeedbackModal.svelte';
+	import { CheckCircle, ArrowRight, ChatCircleDots } from 'phosphor-svelte';
 
 	let { data }: { data: PageData } = $props();
+	let feedbackOpen = $state(false);
 
 	const grouped = $derived.by(() => {
 		const map = new Map<string, typeof data.practiceData>();
@@ -218,7 +220,23 @@
 				<ArrowRight weight="bold" size={18} />
 			</a>
 		</div>
+
+		<!-- Subtle Post-Practice Feedback Prompt -->
+		<div class="mt-8 pt-6 border-t border-accent-track flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+			<p class="font-body text-sm text-text-muted">
+				Notice a bug or friction during this practice?
+			</p>
+			<button
+				type="button"
+				onclick={() => (feedbackOpen = true)}
+				class="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 bg-surface hover:bg-surface-elevated border border-accent-track hover:border-accent-primary text-text-secondary hover:text-accent-primary text-xs font-body font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+			>
+				<ChatCircleDots weight="duotone" size={16} />
+				<span>Share feedback</span>
+			</button>
+		</div>
 	</main>
 
 	<AppFooter user={data.user} maxWidth="max-w-4xl" />
+	<FeedbackModal bind:open={feedbackOpen} defaultEmail={data.user?.email ?? ''} />
 </div>

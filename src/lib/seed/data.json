@@ -382,6 +382,42 @@
       "autoAdvance": true,
       "audioEnabled": true,
       "keepAwake": false
+    },
+    {
+      "name": "Post-Run Mobility",
+      "description": "Targeted lower-body cooldown for runners. Releases tight calves, hamstrings, quads, hip flexors, and glutes after miles on the road or trail.",
+      "restBetweenMovements": 10,
+      "restBetweenSets": 15,
+      "autoAdvance": true,
+      "audioEnabled": true,
+      "keepAwake": true
+    },
+    {
+      "name": "Desk Neck & Back Reset",
+      "description": "Midday posture reset for desk workers. Opens tight chest and upper traps, mobilizes the thoracic spine, and reactivates scapular control.",
+      "restBetweenMovements": 10,
+      "restBetweenSets": 15,
+      "autoAdvance": true,
+      "audioEnabled": true,
+      "keepAwake": true
+    },
+    {
+      "name": "Pre-Squat Warmup",
+      "description": "Dynamic lower-body and thoracic prep before leg day. Primes ankle dorsiflexion, hip rotation, hip flexors, and bottom-position squat depth.",
+      "restBetweenMovements": 10,
+      "restBetweenSets": 15,
+      "autoAdvance": true,
+      "audioEnabled": true,
+      "keepAwake": true
+    },
+    {
+      "name": "Before-Bed Unwind",
+      "description": "Calm, floor-based down-regulation sequence to release tension in the hips, spine, and lower back before sleep.",
+      "restBetweenMovements": 10,
+      "restBetweenSets": 10,
+      "autoAdvance": true,
+      "audioEnabled": true,
+      "keepAwake": false
     }
   ],
   "routineMovements": [
@@ -757,6 +793,174 @@
       "movementName": "Seated Straddle",
       "order": 6,
       "target": { "type": "time", "value": 90, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "Calf Stretch",
+      "order": 1,
+      "target": { "type": "time", "value": 40, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "Supine Hamstring Stretch",
+      "order": 2,
+      "target": { "type": "time", "value": 40, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "Kneeling Wall Stretch",
+      "order": 3,
+      "target": { "type": "time", "value": 40, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "Quad Release",
+      "order": 4,
+      "target": { "type": "time", "value": 35, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Post-Run Mobility",
+      "movementName": "Pigeon Stretch",
+      "order": 5,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Desk Neck & Back Reset",
+      "movementName": "Trap Release",
+      "order": 1,
+      "target": { "type": "time", "value": 30, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Desk Neck & Back Reset",
+      "movementName": "Wall Pec Stretch",
+      "order": 2,
+      "target": { "type": "time", "value": 30, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Desk Neck & Back Reset",
+      "movementName": "Thoracic Roller Extensions",
+      "order": 3,
+      "target": { "type": "reps", "value": 8 },
+      "sets": 1
+    },
+    {
+      "routineName": "Desk Neck & Back Reset",
+      "movementName": "Cat-Cow",
+      "order": 4,
+      "target": { "type": "reps", "value": 8 },
+      "sets": 1
+    },
+    {
+      "routineName": "Desk Neck & Back Reset",
+      "movementName": "Thread the Needle",
+      "order": 5,
+      "target": { "type": "time", "value": 25, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Desk Neck & Back Reset",
+      "movementName": "Scapular Wall Slides",
+      "order": 6,
+      "target": { "type": "reps", "value": 8 },
+      "sets": 1
+    },
+    {
+      "routineName": "Pre-Squat Warmup",
+      "movementName": "Calf Stretch",
+      "order": 1,
+      "target": { "type": "time", "value": 30, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Pre-Squat Warmup",
+      "movementName": "90/90 Hip Switch",
+      "order": 2,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Pre-Squat Warmup",
+      "movementName": "Lunge with Rotation",
+      "order": 3,
+      "target": { "type": "reps", "value": 6 },
+      "sets": 1
+    },
+    {
+      "routineName": "Pre-Squat Warmup",
+      "movementName": "Butterfly Stretch",
+      "order": 4,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Pre-Squat Warmup",
+      "movementName": "Deep Squat Hold",
+      "order": 5,
+      "target": { "type": "time", "value": 60, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Pre-Squat Warmup",
+      "movementName": "Thoracic Roller Extensions",
+      "order": 6,
+      "target": { "type": "reps", "value": 10 },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Side Child's Pose",
+      "order": 1,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Cat-Cow",
+      "order": 2,
+      "target": { "type": "reps", "value": 10 },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Forward Fold",
+      "order": 3,
+      "target": { "type": "time", "value": 60, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Pigeon Stretch",
+      "order": 4,
+      "target": { "type": "time", "value": 60, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Butterfly Stretch",
+      "order": 5,
+      "target": { "type": "time", "value": 60, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Cobra Extension",
+      "order": 6,
+      "target": { "type": "time", "value": 45, "unit": "s" },
+      "sets": 1
+    },
+    {
+      "routineName": "Before-Bed Unwind",
+      "movementName": "Lying Spinal Twist",
+      "order": 7,
+      "target": { "type": "time", "value": 45, "unit": "s" },
       "sets": 1
     }
   ]

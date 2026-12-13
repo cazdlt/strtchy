@@ -1,6 +1,8 @@
 <script lang="ts">
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../components/ui/AppFooter.svelte';
+	import { enhance } from '$app/forms';
+	import { trackEvent } from '$lib/analytics';
 	import { ArrowUp, ArrowDown, X, Plus, MagnifyingGlass } from 'phosphor-svelte';
 
 	interface Movement {
@@ -240,7 +242,19 @@
 			</p>
 		</section>
 
-		<form method="POST" id="routine-form" class="space-y-10">
+		<form
+			method="POST"
+			id="routine-form"
+			class="space-y-10"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					if (result.type === 'redirect' && mode === 'create') {
+						trackEvent('routine_created');
+					}
+					await update();
+				};
+			}}
+		>
 			{#if formError}
 				<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 					{formError}

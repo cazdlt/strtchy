@@ -14,7 +14,11 @@ export const load = async ({ url }: { url: URL }) => {
   const registered = url.searchParams.get("registered");
   const reset = url.searchParams.get("reset");
   const redirectTo = getSafeRedirectTo(url.searchParams.get("redirectTo"));
-  return { registered, reset, redirectTo };
+  const googleOAuthEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CLIENT_SECRET?.trim(),
+  );
+  return { registered, reset, redirectTo, googleOAuthEnabled };
 };
 
 export const actions = {

@@ -1,11 +1,15 @@
 <script lang="ts">
+	import FeedbackModal from './FeedbackModal.svelte';
+
 	let {
 		user = null,
 		maxWidth = 'max-w-5xl'
 	}: {
-		user?: { id: string } | null;
+		user?: { id: string; email?: string | null } | null;
 		maxWidth?: 'max-w-4xl' | 'max-w-5xl' | 'max-w-6xl';
 	} = $props();
+
+	let feedbackOpen = $state(false);
 </script>
 
 <footer class="border-t-2 border-accent-track bg-base mt-auto">
@@ -23,6 +27,7 @@
 		>
 			<a href="/routines" class="hover:text-accent-primary transition-colors">Routines</a>
 			<a href="/movements" class="hover:text-accent-primary transition-colors">Movements</a>
+			<a href="/integrations" class="hover:text-accent-primary transition-colors">Integrations</a>
 			{#if user}
 				<a href="/practices" class="hover:text-accent-primary transition-colors">History</a>
 				<a href="/profile" class="hover:text-accent-primary transition-colors">Profile</a>
@@ -30,8 +35,17 @@
 				<a href="/login" class="hover:text-accent-primary transition-colors">Log in</a>
 				<a href="/register" class="hover:text-accent-primary transition-colors">Sign up</a>
 			{/if}
+			<button
+				type="button"
+				onclick={() => (feedbackOpen = true)}
+				class="hover:text-accent-primary transition-colors uppercase cursor-pointer"
+			>
+				Feedback
+			</button>
 			<a href="/terms" class="hover:text-accent-primary transition-colors">Terms</a>
 			<a href="/privacy" class="hover:text-accent-primary transition-colors">Privacy</a>
 		</nav>
 	</div>
 </footer>
+
+<FeedbackModal bind:open={feedbackOpen} defaultEmail={user?.email ?? ''} />

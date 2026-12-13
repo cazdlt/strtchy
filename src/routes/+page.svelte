@@ -10,6 +10,26 @@
 
 	const restingArt = movementArt({ name: 'Butterfly Stretch' });
 
+	const siteUrl = 'https://strtchy.kolibrika.com';
+	const pageTitle = 'Strtchy — Guided Mobility & Stretching';
+	const pageDescription =
+		'Guided stretching and mobility routines with audio cues, bilateral timers, and 3D movement previews — built for humans and AI.';
+	const ogImage = `${siteUrl}/og-image.png`;
+	const jsonLd = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'WebApplication',
+		name: 'Strtchy',
+		url: siteUrl,
+		description: pageDescription,
+		applicationCategory: 'HealthApplication',
+		operatingSystem: 'Web',
+		offers: {
+			'@type': 'Offer',
+			price: '0',
+			priceCurrency: 'USD'
+		}
+	}).replace(/</g, '\\u003c');
+
 	let { data }: { data: PageData } = $props();
 
 	function getGreeting(): string {
@@ -21,7 +41,20 @@
 </script>
 
 <svelte:head>
-	<title>Strtchy — Your stretching practice</title>
+	<title>{pageTitle}</title>
+	<link rel="canonical" href={`${siteUrl}/`} />
+	<meta name="description" content={pageDescription} />
+	<meta property="og:title" content={pageTitle} />
+	<meta property="og:description" content={pageDescription} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${siteUrl}/`} />
+	<meta property="og:image" content={ogImage} />
+	<meta property="og:site_name" content="Strtchy" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={pageTitle} />
+	<meta name="twitter:description" content={pageDescription} />
+	<meta name="twitter:image" content={ogImage} />
+	{@html `<script type="application/ld+json">${jsonLd}<` + `/script>`}
 </svelte:head>
 
 {#if !data.user}

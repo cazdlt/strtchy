@@ -3,7 +3,7 @@ import { sequence } from "@sveltejs/kit/hooks";
 import { env as publicEnv } from "$env/dynamic/public";
 import { auth } from "$lib/auth";
 import { checkRateLimit } from "$lib/server/rate-limit";
-import { getGuestId } from "$lib/server/guest";
+import { claimGuestPractices, getGuestId } from "$lib/server/guest";
 import { logger } from "$lib/server/logger";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { building } from "$app/environment";
@@ -190,6 +190,18 @@ const appHandle: Handle = async ({ event, resolve }) => {
     event.locals.session = sessionResult.session;
     event.locals.user = sessionResult.user;
     Sentry.setUser({ id: sessionResult.user.id });
+
+    // Automatically claim any guest practices once authenticated (covers email/password + OAuth)
+    if (getGuestId(event.cookies)) {
+      try {
+        await claimGuestPractices(event.cookies, sessionResult.user.id);
+      } catch (err) {
+        logger.error("guest_claim_hook_error", err, {
+          requestId: event.locals.requestId,
+          userId: sessionResult.user.id,
+        });
+      }
+    }
   } else {
     event.locals.session = null;
     event.locals.user = null;

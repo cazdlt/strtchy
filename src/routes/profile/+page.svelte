@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
+	import { trackEvent } from '$lib/analytics';
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import {
@@ -46,6 +47,14 @@
 	let showRotateConfirm = $state(false);
 	// svelte-ignore state_referenced_locally
 	let showDeveloperAccess = $state(Boolean(form?.apiKey));
+	let trackedApiKey = $state(false);
+
+	$effect(() => {
+		if (form?.apiKey && !trackedApiKey) {
+			trackedApiKey = true;
+			trackEvent('api_key_created');
+		}
+	});
 
 	const monogram = $derived.by(() => {
 		const source = (name || username || data.user.email || 'S').trim();

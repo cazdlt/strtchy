@@ -28,7 +28,8 @@
 		Plus,
 		Minus,
 		ArrowCounterClockwise,
-		Check
+		Check,
+		Link
 	} from 'phosphor-svelte';
 	import MovementDetailModal from '../../../components/practice/MovementDetailModal.svelte';
 	import AddMovementModal from '../../../components/practice/AddMovementModal.svelte';
@@ -40,6 +41,28 @@
 	let showAddModal = $state(false);
 	let customizeNotice = $state<string | null>(null);
 	let confirmDeleteRoutine = $state(false);
+	let linkCopied = $state(false);
+	let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+	async function copyPlayLink() {
+		const playUrl = `${window.location.origin}/routine/${data.routine.id}/play`;
+		try {
+			await navigator.clipboard.writeText(playUrl);
+		} catch {
+			const input = document.createElement('input');
+			input.value = playUrl;
+			document.body.appendChild(input);
+			input.select();
+			document.execCommand('copy');
+			document.body.removeChild(input);
+		}
+		linkCopied = true;
+		if (copyResetTimer) clearTimeout(copyResetTimer);
+		copyResetTimer = setTimeout(() => {
+			linkCopied = false;
+			copyResetTimer = null;
+		}, 2000);
+	}
 
 	interface CustomMovementItem {
 		id: string;
@@ -259,10 +282,42 @@
 		if (!rm.weight) return null;
 		return `${rm.weight} ${rm.weightUnit || 'kg'}`;
 	}
+	const seoTitle = $derived(`${data.routine.name} — Strtchy`);
+	const seoDurationLabel = $derived(
+		dynamicDuration
+			? dynamicDuration >= 60
+				? `${Math.round(dynamicDuration / 60)} min`
+				: `${dynamicDuration}s`
+			: null
+	);
+	const seoDescription = $derived(
+		data.routine.description
+			? `${data.routine.description}${seoDurationLabel ? ` (${seoDurationLabel})` : ''}`
+			: `Guided stretching routine: ${data.routine.name}${seoDurationLabel ? ` (${seoDurationLabel})` : ''} on Strtchy.`
+	);
+	const seoUrl = $derived(`https://strtchy.kolibrika.com/routine/${data.routine.id}`);
+	const seoImage = $derived.by(() => {
+		const cover = routineCover(data.routine);
+		return cover
+			? `https://strtchy.kolibrika.com${cover}`
+			: 'https://strtchy.kolibrika.com/og-image.png';
+	});
 </script>
 
 <svelte:head>
-	<title>{data.routine.name} — Strtchy</title>
+	<title>{seoTitle}</title>
+	<link rel="canonical" href={seoUrl} />
+	<meta name="description" content={seoDescription} />
+	<meta property="og:title" content={seoTitle} />
+	<meta property="og:description" content={seoDescription} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={seoUrl} />
+	<meta property="og:image" content={seoImage} />
+	<meta property="og:site_name" content="Strtchy" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={seoTitle} />
+	<meta name="twitter:description" content={seoDescription} />
+	<meta name="twitter:image" content={seoImage} />
 </svelte:head>
 
 <div class="min-h-screen bg-base text-text-primary flex flex-col">
@@ -273,7 +328,29 @@
 		backText="Routines"
 		maxWidth="max-w-4xl"
 	>
-		{#if data.user && data.user.id === data.routine.userId}
+		{#if !data.routine.isCustom}
+			<button
+				type="button"
+				onclick={copyPlayLink}
+				class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-surface-elevated text-text-primary transition-colors border {linkCopied
+					? 'border-success text-success'
+					: 'border-accent-track hover:border-accent-primary'}"
+				aria-label="Copy direct play link"
+				title="Copy direct play link"
+			>
+				{#if linkCopied}
+					<Check weight="bold" size={14} class="text-success" />
+					<span class="font-body text-xs font-semibold uppercase tracking-wider">
+						Copied!
+					</span>
+				{:else}
+					<Link weight="bold" size={14} class="text-accent-primary" />
+					<span class="font-body text-xs font-semibold uppercase tracking-wider hidden sm:inline">
+						Copy Play Link
+					</span>
+				{/if}
+			</button>
+		{:else if data.user && data.user.id === data.routine.userId}
 			<div class="flex items-center gap-2">
 				<a
 					href="/routine/{data.routine.id}/edit"

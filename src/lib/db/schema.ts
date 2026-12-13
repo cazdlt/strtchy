@@ -185,6 +185,22 @@ export const practiceData = sqliteTable("practice_data", {
   completedAt: integer("completed_at", { mode: "timestamp" }).notNull(),
 });
 
+export const feedback = sqliteTable("feedback", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  guestId: text("guest_id"),
+  email: text("email"),
+  category: text("category", {
+    enum: ["bug", "idea", "friction", "other"],
+  })
+    .notNull()
+    .default("other"),
+  message: text("message").notNull(),
+  pageUrl: text("page_url"),
+  userAgent: text("user_agent"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
 // Relations
 export const userRelations = relations(user, ({ many }) => ({
   movements: many(movements),

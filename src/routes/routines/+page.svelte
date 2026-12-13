@@ -33,6 +33,27 @@
 
 <svelte:head>
 	<title>Routines — Strtchy</title>
+	<link rel="canonical" href="https://strtchy.kolibrika.com/routines" />
+	<meta
+		name="description"
+		content="Browse guided stretching and mobility routines for recovery, posture, desk relief, and flexibility."
+	/>
+	<meta property="og:title" content="Routines — Strtchy" />
+	<meta
+		property="og:description"
+		content="Browse guided stretching and mobility routines for recovery, posture, desk relief, and flexibility."
+	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://strtchy.kolibrika.com/routines" />
+	<meta property="og:image" content="https://strtchy.kolibrika.com/og-image.png" />
+	<meta property="og:site_name" content="Strtchy" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Routines — Strtchy" />
+	<meta
+		name="twitter:description"
+		content="Browse guided stretching and mobility routines for recovery, posture, desk relief, and flexibility."
+	/>
+	<meta name="twitter:image" content="https://strtchy.kolibrika.com/og-image.png" />
 </svelte:head>
 
 <div class="min-h-screen bg-base flex flex-col">

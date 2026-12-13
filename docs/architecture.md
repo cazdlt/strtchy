@@ -188,5 +188,6 @@ Practice execution state is managed by Svelte 5 rune-based classes rather than m
 - **Structured Logging (`src/lib/server/logger.ts`)**:
   - Single-line JSON logs to stdout (`requestId`, `method`, `path`, `routeId`, `status`, `durationMs`, `auth` mode, and domain events).
 - **Umami Analytics (`src/lib/analytics.ts`, `src/routes/+layout.svelte`)**:
-  - Cookieless script loaded only when `PUBLIC_UMAMI_WEBSITE_ID` is set.
+  - Cookieless script loaded directly from `PUBLIC_UMAMI_SRC` (`https://cloud.umami.is/script.js` by default) only when `PUBLIC_UMAMI_WEBSITE_ID` is set — intentionally not proxied first-party so user adblockers and tracking protection are respected.
   - Custom product events: `practice_started`, `practice_completed`, `guest_claimed`, `signup`, `routine_created`.
+  - **Cloudflare Web Analytics (RUM)** auto-injection is disabled on the `kolibrika.com` zone (`rum: off`, `auto_install: false`) to avoid duplicating Umami and triggering CORS/SRI console errors when `static.cloudflareinsights.com` is blocked by DNS/adblockers.

@@ -3,7 +3,10 @@ export type ProductEventName =
   | "practice_completed"
   | "guest_claimed"
   | "signup"
-  | "routine_created";
+  | "routine_created"
+  | "landing_cta"
+  | "guest_practice_start"
+  | "api_key_created";
 
 declare global {
   interface Window {
