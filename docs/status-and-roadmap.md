@@ -12,7 +12,7 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
 | --- | --- | --- |
 | Core product (movements, routines, practice player) | Live | 37 built-in movements, 10 built-in routines (incl. 4 niche hook routines), direct `/routine/[id]/play` links |
 | 3D art & voice cues | Live | Static 3D renders + normalized MP3 cues |
-| Auth, multi-tenancy & guest mode | Live | BetterAuth v1, Resend password reset, guest auto-claim; env-gated Google OAuth ready in code (GCP Console setup pending) |
+| Auth, multi-tenancy & guest mode | Live | BetterAuth v1, Google OAuth, Resend password reset, guest auto-claim |
 | REST API & MCP server | Live | `/api/*` + `/api/mcp` (16 tools, 3 resources, 1 prompt); public `/integrations` docs page live |
 | Hosting & backups | Live | GCP `e2-micro`, GHCR CI/CD, Cloudflare Tunnel, Litestream B2 (restore drill verified `2026-12-13 UTC`) |
 | Observability, feedback & SEO | Live | Sentry + JSON logs + Uptime Monitor (`#11258524`, 60s) + Umami funnel events, SEO/sitemap/OG cards, and in-app feedback (`POST /api/feedback`) |
@@ -29,7 +29,7 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
   - **PWA** via VitePWA (installable on mobile, offline asset caching).
   - **Design System**: "Zen Athletic 80s" aesthetic with Evening (dark) and Morning (light) themes ([`docs/design-system.md`](design-system.md)).
 - **Auth, Multi-Tenancy & Onboarding**
-  - BetterAuth v1 email/password authentication with CSRF protection, secure production cookies, rate limiting (`src/hooks.server.ts`), Resend-backed password reset emails, and env-gated **Google OAuth** (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, ready in code).
+  - BetterAuth v1 email/password authentication with CSRF protection, secure production cookies, rate limiting (`src/hooks.server.ts`), Resend-backed password reset emails, and live **Google OAuth** (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`).
   - Multi-tenant ownership isolation on all user queries and mutations; built-in seed records (`isCustom: false`) are protected from user modification.
   - **Guest Practice Mode**: unauthenticated visitors can browse and practice built-in routines via an HttpOnly `strtchy_guest_id` cookie; guest practices are automatically claimed on signup/login (email/password and OAuth).
   - Public English landing page (`/`), `/integrations` docs page, legal pages (`/terms`, `/privacy`), custom error pages (`+error.svelte`, `error.html` with `requestId` reference), `robots.txt`, dynamic `/sitemap.xml`, OpenGraph/Twitter cards (`static/og-image.png`), and `WebApplication` JSON-LD; no cookie banner required (strictly necessary session/guest cookies only).
@@ -55,7 +55,7 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 - **Umami Funnel Events** *(done)*: `landing_cta`, `guest_practice_start`, `practice_started`, `practice_completed`, `signup`, `guest_claimed`, `routine_created`, `api_key_created`.
 - **SEO & Social Sharing (OG Cards)** *(done)*: `static/robots.txt`, dynamic `/sitemap.xml`, canonical/meta tags, `WebApplication` JSON-LD, and `static/og-image.png` OG/Twitter cards.
 - **In-App Feedback** *(done)*: `FeedbackModal.svelte` (footer + post-practice summary), `POST /api/feedback` -> SQLite `feedback` table (`0004`) + Resend email (`strtchy@kolibrika.com`).
-- **Google OAuth** *(code ready — GCP Console setup pending)*: Env-gated `socialProviders.google` in BetterAuth, automatic guest claim on OAuth callback, and "Continue with Google" button on `/login` and `/register`.
+- **Google OAuth** *(done)*: Live in production (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` configured in VM), automatic guest claim on OAuth callback, and "Continue with Google" button on `/login` and `/register`.
 - **Litestream B2 Restore Drill** *(done `2026-12-13 UTC`)*: Verified active replication to `strtchy-prod` B2 bucket and non-destructive restore (`PRAGMA integrity_check = ok`).
 - **Uptime Monitor** *(done `2026-12-13 UTC`)*: Sentry Uptime Monitor `Strtchy Health` (`#11258524`) active polling `GET https://strtchy.kolibrika.com/api/health` every 60s.
 - **Mobile Web & PWA Audit** *(human device testing)*: End-to-end test and polish on real phones (iOS Safari + Android Chrome) — landing, guest flow, Practice Player touch controls, Wake Lock, audio cues, safe areas, and PWA installability.
@@ -69,17 +69,7 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 
 ### Pendientes Humanos / Ops (Solo intervención manual)
 
-1. **Configurar Google OAuth en GCP Console**:
-   - En **Google Cloud Console → APIs & Services → OAuth consent screen**: publicar/configurar la app (External, dominio `kolibrika.com`).
-   - En **Credentials → Create OAuth client ID (Web application)**:
-     - Authorized JavaScript origins: `https://strtchy.kolibrika.com`
-     - Authorized redirect URI: `https://strtchy.kolibrika.com/api/auth/callback/google`
-   - Cargar credenciales en la VM y reiniciar:
-     ```bash
-     ./scripts/gcp/remote.sh env set GOOGLE_CLIENT_ID=<client_id> GOOGLE_CLIENT_SECRET=<client_secret>
-     ./scripts/gcp/remote.sh restart
-     ```
-2. **Auditoría en dispositivo real (Mobile Web & PWA)**:
+1. **Auditoría en dispositivo real (Mobile Web & PWA)**:
    - Probar en **iOS Safari** y **Android Chrome**: flujo invitado desde landing o `/routine/[id]/play`, controles táctiles del player, Wake Lock, voice cues con pantalla bloqueada/silencio, safe areas e instalación PWA.
    - *(Opcional futuro)* Si en algún momento quieres redundancia externa fuera de Sentry, desplegar **Uptime Kuma** en tu home server apuntando a `https://strtchy.kolibrika.com/api/health`.
 
