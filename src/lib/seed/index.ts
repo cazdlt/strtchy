@@ -85,23 +85,27 @@ export async function seedDatabase() {
   try {
     console.log("Starting database seed...");
 
-    const testEmail = "test@example.com";
-    const testPassword = "test1234";
-    const existingUser = await db.query.user.findFirst({
-      where: (user, { eq }) => eq(user.email, testEmail),
-    });
-    if (!existingUser) {
-      await auth.api.signUpEmail({
-        body: {
-          email: testEmail,
-          password: testPassword,
-          name: "Test User",
-          username: "testuser",
-        },
+    if (process.env.NODE_ENV !== "production") {
+      const testEmail = "test@example.com";
+      const testPassword = "test1234";
+      const existingUser = await db.query.user.findFirst({
+        where: (user, { eq }) => eq(user.email, testEmail),
       });
-      console.log("✓ Created test user (test@example.com / test1234)");
+      if (!existingUser) {
+        await auth.api.signUpEmail({
+          body: {
+            email: testEmail,
+            password: testPassword,
+            name: "Test User",
+            username: "testuser",
+          },
+        });
+        console.log("✓ Created test user (test@example.com / test1234)");
+      } else {
+        console.log("✓ Test user already exists");
+      }
     } else {
-      console.log("✓ Test user already exists");
+      console.log("✓ Skipping test user in production");
     }
 
     const movementIdMap = new Map<string, string>();

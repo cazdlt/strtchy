@@ -10,6 +10,7 @@ set -euo pipefail
 #
 # Usage:
 #   ./scripts/gcp/remote.sh deploy
+#   ./scripts/gcp/remote.sh seed
 #   ./scripts/gcp/remote.sh restart
 #   ./scripts/gcp/remote.sh status
 #   ./scripts/gcp/remote.sh logs [service] [lines]
@@ -59,6 +60,15 @@ cd ~/strtchy
 git pull --ff-only
 ./scripts/docker/deploy.sh
 EOF
+}
+
+cmd_seed() {
+  {
+    remote_compose_preamble
+    cat <<'EOF'
+"${COMPOSE_CMD[@]}" exec -T -e DATABASE_URL=/app/data/prod/local.db strtchy npx tsx scripts/db/seed.ts
+EOF
+  } | gcloud_ssh_script
 }
 
 cmd_restart() {
@@ -240,6 +250,9 @@ cmd_ssh() {
 case "${1:-}" in
   deploy)
     cmd_deploy
+    ;;
+  seed)
+    cmd_seed
     ;;
   restart)
     cmd_restart
