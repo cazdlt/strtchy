@@ -1,4 +1,5 @@
-export type Locale = 'en';
+import type { Locale } from './config';
+export type { Locale };
 
 export interface LandingDemoTab {
 	movementName: string;
@@ -67,7 +68,7 @@ export interface LandingCopy {
 	};
 }
 
-export const landingCopy: Record<Locale, LandingCopy> = {
+export const landingCopy: Partial<Record<Locale, LandingCopy>> & { en: LandingCopy } = {
 	en: {
 		nav: {
 			routines: 'Routines',

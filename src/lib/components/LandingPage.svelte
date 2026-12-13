@@ -3,7 +3,9 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import { theme } from '$lib/theme.svelte';
 	import { movementArt, routineCover } from '$lib/art';
-	import { getLandingCopy, type Locale } from '$lib/i18n/landing';
+	import { getLocale, lhref, type Locale } from '$lib/i18n';
+	import { getLandingCopy } from '$lib/i18n/landing';
+	import LocaleSwitcher from '../../components/ui/LocaleSwitcher.svelte';
 	import { trackEvent } from '$lib/analytics';
 	import {
 		ArrowRight,
@@ -26,13 +28,14 @@
 
 	let {
 		routines = [],
-		locale = 'en'
+		locale = undefined
 	}: {
 		routines: RoutineItem[];
 		locale?: Locale;
 	} = $props();
 
-	const copy = $derived(getLandingCopy(locale));
+	const activeLocale = $derived(locale ?? getLocale());
+	const copy = $derived(getLandingCopy(activeLocale));
 
 	let mobileMenuOpen = $state(false);
 	let activeDemoIndex = $state(0);
@@ -114,6 +117,7 @@
 					>
 						{copy.nav.movements}
 					</a>
+					<LocaleSwitcher compact={true} />
 					<button
 						type="button"
 						onclick={() => theme.toggle()}
@@ -144,6 +148,7 @@
 
 				<!-- Mobile Controls -->
 				<div class="flex md:hidden items-center gap-1">
+					<LocaleSwitcher compact={true} />
 					<button
 						type="button"
 						onclick={() => theme.toggle()}

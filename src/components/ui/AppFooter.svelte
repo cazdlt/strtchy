@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getLocale, getMessages, lhref } from '$lib/i18n';
 	import FeedbackModal from './FeedbackModal.svelte';
 
 	let {
@@ -10,6 +11,8 @@
 	} = $props();
 
 	let feedbackOpen = $state(false);
+	const locale = $derived(getLocale());
+	const m = $derived(getMessages(locale));
 </script>
 
 <footer class="border-t-2 border-accent-track bg-base mt-auto">
@@ -19,31 +22,49 @@
 		<div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
 			<span class="font-display text-xl tracking-wider text-text-primary">STRTCHY</span>
 			<span class="text-accent-track" aria-hidden="true">|</span>
-			<span class="text-text-muted text-xs font-body">Move better, every day.</span>
+			<span class="text-text-muted text-xs font-body">{m.footer.tagline}</span>
 		</div>
 
 		<nav
 			class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-body font-semibold uppercase tracking-wider text-text-muted"
 		>
-			<a href="/routines" class="hover:text-accent-primary transition-colors">Routines</a>
-			<a href="/movements" class="hover:text-accent-primary transition-colors">Movements</a>
-			<a href="/integrations" class="hover:text-accent-primary transition-colors">Integrations</a>
+			<a href={lhref('/routines', locale)} class="hover:text-accent-primary transition-colors">
+				{m.nav.routines}
+			</a>
+			<a href={lhref('/movements', locale)} class="hover:text-accent-primary transition-colors">
+				{m.nav.movements}
+			</a>
+			<a href={lhref('/integrations', locale)} class="hover:text-accent-primary transition-colors">
+				{m.nav.integrations}
+			</a>
 			{#if user}
-				<a href="/practices" class="hover:text-accent-primary transition-colors">History</a>
-				<a href="/profile" class="hover:text-accent-primary transition-colors">Profile</a>
+				<a href={lhref('/practices', locale)} class="hover:text-accent-primary transition-colors">
+					{m.nav.history}
+				</a>
+				<a href={lhref('/profile', locale)} class="hover:text-accent-primary transition-colors">
+					{m.nav.profile}
+				</a>
 			{:else}
-				<a href="/login" class="hover:text-accent-primary transition-colors">Log in</a>
-				<a href="/register" class="hover:text-accent-primary transition-colors">Sign up</a>
+				<a href={lhref('/login', locale)} class="hover:text-accent-primary transition-colors">
+					{m.nav.login}
+				</a>
+				<a href={lhref('/register', locale)} class="hover:text-accent-primary transition-colors">
+					{m.nav.signUp}
+				</a>
 			{/if}
 			<button
 				type="button"
 				onclick={() => (feedbackOpen = true)}
 				class="hover:text-accent-primary transition-colors uppercase cursor-pointer"
 			>
-				Feedback
+				{m.nav.feedback}
 			</button>
-			<a href="/terms" class="hover:text-accent-primary transition-colors">Terms</a>
-			<a href="/privacy" class="hover:text-accent-primary transition-colors">Privacy</a>
+			<a href={lhref('/terms', locale)} class="hover:text-accent-primary transition-colors">
+				{m.nav.terms}
+			</a>
+			<a href={lhref('/privacy', locale)} class="hover:text-accent-primary transition-colors">
+				{m.nav.privacy}
+			</a>
 		</nav>
 	</div>
 </footer>

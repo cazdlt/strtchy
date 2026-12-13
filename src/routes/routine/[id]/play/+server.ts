@@ -5,6 +5,7 @@ import { db } from "$lib/db";
 import { practiceLogs, routines } from "$lib/db/schema";
 import { getOrCreateGuestId } from "$lib/server/guest";
 import { logEvent } from "$lib/server/logger";
+import { localizePath } from "$lib/i18n/config";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ params, locals, cookies }) => {
@@ -40,5 +41,5 @@ export const GET: RequestHandler = async ({ params, locals, cookies }) => {
     source: "direct_play_link",
   });
 
-  redirect(302, `/practice/${practiceId}`);
+  redirect(302, localizePath(`/practice/${practiceId}`, locals.locale));
 };

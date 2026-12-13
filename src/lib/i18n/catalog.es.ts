@@ -18,6 +18,7 @@ export const RETIRED_ROUTINE_MERGES: Record<string, string> = {
 };
 
 export interface MovementCatalogEs {
+	name?: string;
 	description: string;
 	equipment: string[];
 }

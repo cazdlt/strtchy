@@ -2,6 +2,15 @@ import * as Sentry from "@sentry/sveltekit";
 import { sequence } from "@sveltejs/kit/hooks";
 import { env as publicEnv } from "$env/dynamic/public";
 import { auth } from "$lib/auth";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  getLocaleFromPathname,
+  isNonLocalizedPath,
+  localizePath,
+  stripLocalePrefix,
+  type Locale,
+} from "$lib/i18n/config";
 import { checkRateLimit } from "$lib/server/rate-limit";
 import { claimGuestPractices, getGuestId } from "$lib/server/guest";
 import { logger } from "$lib/server/logger";
@@ -125,16 +134,31 @@ const requestObservabilityHandle: Handle = async ({ event, resolve }) => {
 
 const appHandle: Handle = async ({ event, resolve }) => {
   const { pathname } = event.url;
+  const canonicalPath = stripLocalePrefix(pathname);
+  const urlLocale = getLocaleFromPathname(pathname);
   const method = event.request.method;
   const ip = getClientIp(event);
 
+  if (
+    method === "GET" &&
+    !urlLocale &&
+    !isNoisyAsset(pathname) &&
+    !isNonLocalizedPath(canonicalPath) &&
+    event.cookies.get(LOCALE_COOKIE) === "es"
+  ) {
+    redirect(302, localizePath(pathname + event.url.search, "es"));
+  }
+
+  const locale: Locale = urlLocale ?? DEFAULT_LOCALE;
+  event.locals.locale = locale;
+
   const isAuthSubmission =
     method === "POST" &&
-    (pathname === "/login" ||
-      pathname === "/register" ||
-      pathname === "/forgot-password" ||
-      pathname === "/reset-password" ||
-      pathname.startsWith("/api/auth/"));
+    (canonicalPath === "/login" ||
+      canonicalPath === "/register" ||
+      canonicalPath === "/forgot-password" ||
+      canonicalPath === "/reset-password" ||
+      canonicalPath.startsWith("/api/auth/"));
 
   if (isAuthSubmission) {
     const result = checkRateLimit(
@@ -208,12 +232,25 @@ const appHandle: Handle = async ({ event, resolve }) => {
     Sentry.setUser(null);
   }
 
-  if (!event.locals.user && isProtectedRoute(pathname)) {
+  if (!event.locals.user && isProtectedRoute(canonicalPath)) {
     const redirectTo = encodeURIComponent(pathname + event.url.search);
-    redirect(302, `/login?redirectTo=${redirectTo}`);
+    redirect(302, localizePath(`/login?redirectTo=${redirectTo}`, locale));
   }
 
-  return svelteKitHandler({ event, resolve, auth, building });
+  const resolveWithLang: Parameters<Handle>[0]["resolve"] = (ev, opts) =>
+    resolve(ev, {
+      ...opts,
+      transformPageChunk: ({ html, done }) => {
+        const transformed = opts?.transformPageChunk
+          ? opts.transformPageChunk({ html, done })
+          : html;
+        return typeof transformed === "string"
+          ? transformed.replace("%lang%", locale)
+          : transformed;
+      },
+    });
+
+  return svelteKitHandler({ event, resolve: resolveWithLang, auth, building });
 };
 
 export const handle = sequence(
