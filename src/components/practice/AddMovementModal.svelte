@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { X, MagnifyingGlass, CircleNotch } from 'phosphor-svelte';
+
 	interface Movement {
 		id: string;
 		name: string;
@@ -21,54 +23,132 @@
 		onAdd: (movementId: string) => void;
 		onClose: () => void;
 	}>();
+
+	let search = $state('');
+
+	$effect(() => {
+		if (!isOpen) {
+			search = '';
+		}
+	});
+
+	const filteredGroups = $derived.by(() => {
+		const q = search.trim().toLowerCase();
+		const entries: Array<[string, Movement[]]> = [];
+		for (const [category, list] of Object.entries(groupedMovements)) {
+			const movements = list as Movement[];
+			const filtered = q
+				? movements.filter(
+						(m) =>
+							m.name.toLowerCase().includes(q) ||
+							(m.description ? m.description.toLowerCase().includes(q) : false)
+					)
+				: movements;
+			if (filtered.length > 0) {
+				entries.push([category, filtered]);
+			}
+		}
+		return entries;
+	});
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (isOpen && event.key === 'Escape') {
+			onClose();
+		}
+	}
 </script>
 
+<svelte:window onkeydown={handleKeydown} />
+
 {#if isOpen}
-	<div class="fixed inset-0 bg-base/95 z-50 flex items-center justify-center p-4">
-		<div class="bg-surface border-t-4 border-t-accent-primary max-w-2xl w-full max-h-[80vh] flex flex-col" style="box-shadow: var(--shadow-floating);">
-			<div class="p-4 border-b border-accent-track flex items-center justify-between">
-				<h2 class="text-lg font-display text-text-primary tracking-wider">Add Movement</h2>
+	<div class="fixed inset-0 bg-base/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+		<div
+			class="bg-surface border border-accent-track max-w-2xl w-full max-h-[80vh] flex flex-col"
+			style="box-shadow: var(--shadow-floating);"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="add-movement-title"
+		>
+			<div class="px-5 py-4 border-b border-accent-track flex items-center justify-between gap-4">
+				<h2
+					id="add-movement-title"
+					class="text-2xl font-display text-text-primary tracking-wider leading-none"
+				>
+					ADD MOVEMENT
+				</h2>
 				<button
+					type="button"
 					onclick={onClose}
 					aria-label="Close"
 					class="w-8 h-8 flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors"
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-					</svg>
+					<X weight="bold" size={18} />
 				</button>
 			</div>
-			<div class="p-4 overflow-y-auto flex-1">
+
+			<div class="px-5 py-3 border-b border-accent-track bg-base/40">
+				<div class="relative">
+					<MagnifyingGlass
+						weight="duotone"
+						size={16}
+						class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+					/>
+					<input
+						type="search"
+						bind:value={search}
+						placeholder="Search movements..."
+						aria-label="Search movements"
+						class="w-full bg-inset text-text-primary border border-accent-track pl-9 pr-8 py-2 text-sm font-body focus:border-accent-primary focus:outline-none transition-colors"
+					/>
+					{#if search}
+						<button
+							type="button"
+							onclick={() => (search = '')}
+							class="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary p-1"
+							aria-label="Clear search"
+						>
+							<X weight="bold" size={14} />
+						</button>
+					{/if}
+				</div>
+			</div>
+
+			<div class="p-5 overflow-y-auto flex-1">
 				{#if isLoading}
-					<div class="flex items-center justify-center py-8">
-						<svg class="animate-spin h-6 w-6 text-accent-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-							<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-							<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-						</svg>
+					<div class="flex items-center justify-center py-10">
+						<CircleNotch weight="bold" size={24} class="animate-spin text-accent-primary" />
 					</div>
-			{:else}
-				{#each Object.entries(groupedMovements) as [category, movementsList] (category)}
-					{@const movements = movementsList as Movement[]}
-					{#if movements.length > 0}
-						<div class="mb-4">
-							<h3 class="text-xs font-bold uppercase tracking-wider text-text-muted mb-2 font-title">{category}</h3>
-							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+				{:else if filteredGroups.length === 0}
+					<p class="text-center text-sm font-body text-text-secondary py-8">
+						No movements match "{search}".
+					</p>
+				{:else}
+					{#each filteredGroups as [category, movements] (category)}
+						<div class="mb-5 last:mb-0">
+							<h3 class="text-xs font-mono uppercase tracking-widest text-text-muted mb-2.5">
+								{category}
+							</h3>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
 								{#each movements as movement (movement.id)}
-								<button
-									onclick={() => onAdd(movement.id)}
-									class="text-left p-3 bg-surface-elevated border border-accent-track hover:border-accent-primary hover:bg-surface transition-colors"
-								>
-										<div class="font-title font-bold text-sm text-text-primary">{movement.name}</div>
+									<button
+										type="button"
+										onclick={() => onAdd(movement.id)}
+										class="text-left p-3.5 bg-surface-elevated border border-accent-track hover:border-accent-primary hover:bg-surface transition-colors"
+									>
+										<div class="font-title font-bold text-sm text-text-primary">
+											{movement.name}
+										</div>
 										{#if movement.description}
-											<div class="text-xs text-text-secondary mt-1 line-clamp-2 font-body">{movement.description}</div>
+											<div class="text-xs text-text-secondary mt-1 line-clamp-2 font-body">
+												{movement.description}
+											</div>
 										{/if}
 									</button>
 								{/each}
 							</div>
 						</div>
-					{/if}
-				{/each}
-			{/if}
+					{/each}
+				{/if}
 			</div>
 		</div>
 	</div>

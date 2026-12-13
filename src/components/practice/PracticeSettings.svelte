@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { X, CircleNotch } from 'phosphor-svelte';
+
 	let {
 		show,
 		settings,
@@ -40,31 +42,66 @@
 	function handleSave() {
 		onSave(localSettings);
 	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (show && event.key === 'Escape') {
+			onCancel();
+		}
+	}
 </script>
 
-{#if show}
-	<div class="fixed inset-0 bg-base/95 backdrop-blur z-50 flex items-center justify-center p-4">
-		<div class="bg-surface border-t-4 border-t-accent-primary max-w-md w-full" style="box-shadow: var(--shadow-floating);">
-			<div class="p-6">
-				<h2 class="text-2xl font-display text-text-primary tracking-wider mb-6">Practice Settings</h2>
+<svelte:window onkeydown={handleKeydown} />
 
-				<div class="space-y-6">
+{#if show}
+	<div class="fixed inset-0 bg-base/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+		<div
+			class="bg-surface border border-accent-track max-w-md w-full"
+			style="box-shadow: var(--shadow-floating);"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="practice-settings-title"
+		>
+			<div class="flex items-center justify-between px-6 py-4 border-b border-accent-track">
+				<h2
+					id="practice-settings-title"
+					class="text-2xl font-display text-text-primary tracking-wider leading-none"
+				>
+					PRACTICE SETTINGS
+				</h2>
+				<button
+					type="button"
+					onclick={onCancel}
+					class="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors"
+					aria-label="Close settings"
+				>
+					<X weight="bold" size={18} />
+				</button>
+			</div>
+
+			<div class="p-6">
+				<div class="space-y-5">
 					{#if error}
-						<div class="p-3 bg-error/20 border border-error">
-							<p class="text-error text-sm">{error}</p>
+						<div class="p-3 bg-error/15 border border-error text-error text-sm font-body">
+							{error}
 						</div>
 					{/if}
-					<div class="flex items-center justify-between">
+
+					<div class="flex items-center justify-between gap-4">
 						<div>
-							<p class="text-text-primary font-title font-bold">Auto-play</p>
-							<p class="text-text-secondary text-sm font-body">Automatically advance to next set</p>
+							<p class="text-text-primary font-title text-sm">Auto-play</p>
+							<p class="text-text-secondary text-xs font-body mt-0.5">
+								Automatically advance to next set
+							</p>
 						</div>
-					<button
-						onclick={() => (localSettings.autoPlay = !localSettings.autoPlay)}
-						aria-label="Toggle auto-play"
-						class="w-12 h-7 transition-colors {localSettings.autoPlay
+						<button
+							type="button"
+							role="switch"
+							aria-checked={localSettings.autoPlay}
+							aria-label="Toggle auto-play"
+							onclick={() => (localSettings.autoPlay = !localSettings.autoPlay)}
+							class="w-12 h-7 shrink-0 transition-colors relative {localSettings.autoPlay
 								? 'bg-accent-primary'
-								: 'bg-accent-track'} relative"
+								: 'bg-accent-track'}"
 						>
 							<div
 								class="w-5 h-5 bg-white absolute top-1 transition-transform {localSettings.autoPlay
@@ -74,17 +111,22 @@
 						</button>
 					</div>
 
-					<div class="flex items-center justify-between">
+					<div class="flex items-center justify-between gap-4">
 						<div>
-							<p class="text-text-primary font-title font-bold">Audio cues</p>
-							<p class="text-text-secondary text-sm font-body">Play sounds for timer and completion</p>
+							<p class="text-text-primary font-title text-sm">Audio cues</p>
+							<p class="text-text-secondary text-xs font-body mt-0.5">
+								Play chimes for timers and completion
+							</p>
 						</div>
-					<button
-						onclick={() => (localSettings.audioEnabled = !localSettings.audioEnabled)}
-						aria-label="Toggle audio cues"
-						class="w-12 h-7 transition-colors {localSettings.audioEnabled
+						<button
+							type="button"
+							role="switch"
+							aria-checked={localSettings.audioEnabled}
+							aria-label="Toggle audio cues"
+							onclick={() => (localSettings.audioEnabled = !localSettings.audioEnabled)}
+							class="w-12 h-7 shrink-0 transition-colors relative {localSettings.audioEnabled
 								? 'bg-accent-primary'
-								: 'bg-accent-track'} relative"
+								: 'bg-accent-track'}"
 						>
 							<div
 								class="w-5 h-5 bg-white absolute top-1 transition-transform {localSettings.audioEnabled
@@ -94,17 +136,22 @@
 						</button>
 					</div>
 
-					<div class="flex items-center justify-between">
+					<div class="flex items-center justify-between gap-4">
 						<div>
-							<p class="text-text-primary font-title font-bold">Voice cues</p>
-							<p class="text-text-secondary text-sm font-body">Spoken exercise names and transitions</p>
+							<p class="text-text-primary font-title text-sm">Voice cues</p>
+							<p class="text-text-secondary text-xs font-body mt-0.5">
+								Spoken exercise names and transitions
+							</p>
 						</div>
-					<button
-						onclick={() => (localSettings.voiceEnabled = !localSettings.voiceEnabled)}
-						aria-label="Toggle voice cues"
-						class="w-12 h-7 transition-colors {localSettings.voiceEnabled
+						<button
+							type="button"
+							role="switch"
+							aria-checked={localSettings.voiceEnabled}
+							aria-label="Toggle voice cues"
+							onclick={() => (localSettings.voiceEnabled = !localSettings.voiceEnabled)}
+							class="w-12 h-7 shrink-0 transition-colors relative {localSettings.voiceEnabled
 								? 'bg-accent-primary'
-								: 'bg-accent-track'} relative"
+								: 'bg-accent-track'}"
 						>
 							<div
 								class="w-5 h-5 bg-white absolute top-1 transition-transform {localSettings.voiceEnabled
@@ -114,17 +161,22 @@
 						</button>
 					</div>
 
-					<div class="flex items-center justify-between">
+					<div class="flex items-center justify-between gap-4">
 						<div>
-							<p class="text-text-primary font-title font-bold">Keep screen awake</p>
-							<p class="text-text-secondary text-sm font-body">Prevent screen from turning off</p>
+							<p class="text-text-primary font-title text-sm">Keep screen awake</p>
+							<p class="text-text-secondary text-xs font-body mt-0.5">
+								Prevent screen from turning off
+							</p>
 						</div>
-					<button
-						onclick={() => (localSettings.keepAwake = !localSettings.keepAwake)}
-						aria-label="Toggle keep screen awake"
-						class="w-12 h-7 transition-colors {localSettings.keepAwake
+						<button
+							type="button"
+							role="switch"
+							aria-checked={localSettings.keepAwake}
+							aria-label="Toggle keep screen awake"
+							onclick={() => (localSettings.keepAwake = !localSettings.keepAwake)}
+							class="w-12 h-7 shrink-0 transition-colors relative {localSettings.keepAwake
 								? 'bg-accent-primary'
-								: 'bg-accent-track'} relative"
+								: 'bg-accent-track'}"
 						>
 							<div
 								class="w-5 h-5 bg-white absolute top-1 transition-transform {localSettings.keepAwake
@@ -135,25 +187,24 @@
 					</div>
 				</div>
 
-				<div class="flex gap-3 mt-8">
+				<div class="flex gap-3 mt-8 pt-5 border-t border-accent-track">
 					<button
+						type="button"
 						onclick={onCancel}
-						class="flex-1 bg-surface-elevated hover:bg-accent-track text-text-primary py-3 px-6 font-display text-lg tracking-widest uppercase transition-colors border-2 border-accent-track"
+						class="flex-1 bg-surface-elevated hover:bg-accent-track text-text-primary py-3 px-5 font-display text-lg tracking-widest uppercase transition-colors border border-accent-track"
 					>
 						Cancel
 					</button>
 					<button
+						type="button"
 						onclick={handleSave}
 						disabled={isSaving}
-						class="flex-1 bg-accent-primary hover:bg-accent-primary-light text-white py-3 px-6 font-display text-lg tracking-widest uppercase transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+						class="flex-1 bg-accent-primary hover:bg-accent-primary-light text-white py-3 px-5 font-display text-lg tracking-widest uppercase transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
 					>
 						{#if isSaving}
-							<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-								<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-								<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-							</svg>
+							<CircleNotch weight="bold" size={18} class="animate-spin" />
 						{/if}
-						{isSaving ? 'Saving...' : 'Save'}
+						<span>{isSaving ? 'Saving...' : 'Save'}</span>
 					</button>
 				</div>
 			</div>

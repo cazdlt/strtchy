@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { ArrowLeft, X, Trash } from 'phosphor-svelte';
+	import PageHeader from '../../../components/ui/PageHeader.svelte';
+	import AppFooter from '../../../components/ui/AppFooter.svelte';
+	import { X, Trash } from 'phosphor-svelte';
 
 	interface MovementData {
 		name: string;
@@ -116,87 +118,76 @@
 	}
 </script>
 
-<div class="min-h-screen bg-base">
-	<header class="sticky top-0 z-10 bg-surface border-b-2 border-accent-track">
-		<div class="max-w-3xl mx-auto px-6 sm:px-8 lg:px-12 py-4">
-			<div class="flex items-center gap-4">
-				<a
-					href={backUrl}
-					class="inline-flex items-center gap-2 text-text-muted hover:text-accent-primary transition-colors text-sm font-body uppercase tracking-wider"
-				>
-					<ArrowLeft weight="bold" size={16} />
-					{backText}
-				</a>
-			</div>
-		</div>
-	</header>
+<div class="min-h-screen bg-base flex flex-col">
+	<PageHeader user={null} showNav={false} {backUrl} {backText} maxWidth="max-w-4xl" />
 
-	<main class="max-w-3xl mx-auto px-6 sm:px-8 lg:px-12 py-8 pb-32">
+	<main class="flex-1 w-full max-w-3xl mx-auto px-6 sm:px-8 lg:px-12 py-10">
 		<!-- Title Section -->
 		<section class="mb-8 pb-6 border-b-2 border-accent-track">
-			<div class="space-y-2">
-				<div class="flex items-baseline gap-4">
-					<span class="text-text-muted text-sm uppercase tracking-widest font-body">MOVEMENT</span>
-					<div class="flex-1 h-px bg-accent-track"></div>
-				</div>
-				<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-					{mode === 'create' ? 'CREATE' : 'EDIT'}
-				</h1>
-			</div>
+			<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
+				{mode === 'create' ? 'NEW MOVEMENT' : 'EDIT MOVEMENT'}
+			</h1>
+			<p class="mt-2 font-body text-sm sm:text-[1rem] text-text-secondary">
+				{mode === 'create'
+					? 'Add a custom exercise to your movement library.'
+					: 'Update this movement’s defaults and cues.'}
+			</p>
 		</section>
 
 		<!-- Form Card -->
 		<div
-			class="bg-surface border-t-4 border-t-accent-primary p-6 sm:p-8"
+			class="bg-surface border border-accent-track p-6 sm:p-8"
 			style="box-shadow: var(--shadow-elevated);"
 		>
 			<form id="movement-form" method="POST" enctype="multipart/form-data" class="space-y-6">
-				<!-- Error Messages -->
 				{#if formError}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						{formError}
 					</div>
 				{/if}
 
 				{#if formUnauthorized}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						You must be logged in to {mode} a movement
 					</div>
 				{/if}
 
 				{#if formMissing}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						Please fill in all required fields
 					</div>
 				{/if}
 
 				{#if formDuplicateName}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						A movement with the name "{formDuplicateName}" already exists
 					</div>
 				{/if}
 
 				{#if formInvalidType}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						Invalid movement type
 					</div>
 				{/if}
 
 				{#if formInvalidValue}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						Default value must be a positive number
 					</div>
 				{/if}
 
 				{#if formInvalidFile}
-					<div class="p-4 bg-error/10 border-2 border-error text-error">
+					<div class="p-4 bg-error/10 border border-error text-error text-sm font-body">
 						Invalid file type. Please upload SVG, JPG, PNG, or WebP.
 					</div>
 				{/if}
 
 				<!-- Name -->
 				<div class="space-y-2">
-					<label for="name" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+					<label
+						for="name"
+						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+					>
 						Name <span class="text-error">*</span>
 					</label>
 					<input
@@ -204,7 +195,7 @@
 						name="name"
 						type="text"
 						bind:value={name}
-						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
+						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
 						placeholder="Hamstring Stretch"
 						required
 					/>
@@ -212,7 +203,10 @@
 
 				<!-- Description -->
 				<div class="space-y-2">
-					<label for="description" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+					<label
+						for="description"
+						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+					>
 						Description
 					</label>
 					<textarea
@@ -220,14 +214,17 @@
 						name="description"
 						bind:value={description}
 						rows="3"
-						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors resize-none"
-						placeholder="Brief description of the movement..."
+						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors resize-none font-body"
+						placeholder="Brief form cue or focus for this movement..."
 					></textarea>
 				</div>
 
 				<!-- Equipment -->
 				<div class="space-y-2">
-					<label for="equipment" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+					<label
+						for="equipment"
+						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+					>
 						Equipment (comma separated)
 					</label>
 					<input
@@ -235,52 +232,63 @@
 						name="equipment"
 						type="text"
 						bind:value={equipment}
-						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
-						placeholder="Banda, Pelota, Rodillo..."
+						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
+						placeholder="Resistance band, Lacrosse ball, Foam roller..."
 					/>
 				</div>
 
-				<!-- Type -->
-				<div class="space-y-2">
-					<label for="type" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
-						Type <span class="text-error">*</span>
-					</label>
-					<select
-						id="type"
-						name="type"
-						bind:value={type}
-						class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
-						required
-					>
-						{#each movementTypes as t}
-							<option value={t.value}>{t.label}</option>
-						{/each}
-					</select>
-				</div>
+				<div class="grid sm:grid-cols-2 gap-5">
+					<!-- Type -->
+					<div class="space-y-2">
+						<label
+							for="type"
+							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+						>
+							Type <span class="text-error">*</span>
+						</label>
+						<select
+							id="type"
+							name="type"
+							bind:value={type}
+							class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
+							required
+						>
+							{#each movementTypes as t}
+								<option value={t.value}>{t.label}</option>
+							{/each}
+						</select>
+					</div>
 
-				<!-- Default Target Value -->
-				<div class="space-y-2">
-					<label for="default_value" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
-						Default Target Value {#if selectedType?.unit}
-							<span class="text-text-muted">({selectedType.unit})</span>
-						{/if}
-						<span class="text-error">*</span>
-					</label>
-					<input
-						id="default_value"
-						name="default_value"
-						type="number"
-						bind:value={defaultValue}
-						min="1"
-						class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
-						placeholder={selectedType?.placeholder}
-						required
-					/>
+					<!-- Default Target Value -->
+					<div class="space-y-2">
+						<label
+							for="default_value"
+							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+						>
+							Default Target {#if selectedType?.unit}
+								<span class="text-text-muted">({selectedType.unit})</span>
+							{/if}
+							<span class="text-error">*</span>
+						</label>
+						<input
+							id="default_value"
+							name="default_value"
+							type="number"
+							bind:value={defaultValue}
+							min="1"
+							class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
+							placeholder={selectedType?.placeholder}
+							required
+						/>
+					</div>
 				</div>
 
 				<!-- Illustration -->
 				<div class="space-y-3">
-					<label for="illustration" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+					<label
+						for="illustration"
+						class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+					>
 						Illustration (optional)
 					</label>
 					<input
@@ -289,14 +297,14 @@
 						type="file"
 						accept="image/svg+xml,image/jpeg,image/png,image/webp"
 						oninput={handleFileSelect}
-						class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-none file:border-0 file:text-sm file:font-title file:bg-accent-primary file:text-white hover:file:bg-accent-primary-light"
+						class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body text-sm file:mr-4 file:py-2 file:px-4 file:rounded-none file:border-0 file:text-xs file:font-body file:font-semibold file:uppercase file:tracking-wider file:bg-accent-primary file:text-white hover:file:bg-accent-primary-light"
 					/>
 					{#if filePreview}
 						<div class="relative inline-block">
 							<img
 								src={filePreview}
 								alt="Preview"
-								class="w-32 h-32 object-contain bg-inset border-2 border-accent-track"
+								class="w-32 h-32 object-contain bg-inset border border-accent-track"
 							/>
 							<div class="absolute top-1 right-1 flex gap-1">
 								{#if selectedFile}
@@ -323,15 +331,22 @@
 							</div>
 						</div>
 					{:else}
-						<p class="text-xs text-text-muted">Supported formats: SVG, JPG, PNG, WebP</p>
+						<p class="text-xs text-text-muted font-body">Supported formats: SVG, JPG, PNG, WebP</p>
 					{/if}
-					<input type="hidden" name="remove_illustration" value={removeIllustration ? 'true' : ''} />
+					<input
+						type="hidden"
+						name="remove_illustration"
+						value={removeIllustration ? 'true' : ''}
+					/>
 				</div>
 
 				<!-- Time per Rep (non-timed only) -->
 				{#if type !== 'timed'}
 					<div class="space-y-2">
-						<label for="time_per_rep" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+						<label
+							for="time_per_rep"
+							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+						>
 							Seconds per Rep (Auto-advance)
 						</label>
 						<input
@@ -341,23 +356,26 @@
 							bind:value={timePerRep}
 							min="0"
 							max="60"
-							class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
+							class="w-full px-4 py-3 bg-inset text-text-primary placeholder-text-muted border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
 						/>
-						<p class="text-xs text-text-muted">Set to 0 to disable auto-advance</p>
+						<p class="text-xs text-text-muted font-body">Set to 0 to disable auto-advance</p>
 					</div>
 				{/if}
 
 				<!-- Weight Unit (weighted/resistance only) -->
 				{#if type === 'weighted' || type === 'resistance_band'}
 					<div class="space-y-2">
-						<label for="weight_unit" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+						<label
+							for="weight_unit"
+							class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+						>
 							Default Weight Unit <span class="text-error">*</span>
 						</label>
 						<select
 							id="weight_unit"
 							name="weight_unit"
 							bind:value={defaultUnit}
-							class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
+							class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
 							required
 						>
 							<option value="">Select unit</option>
@@ -369,11 +387,13 @@
 				{/if}
 
 				<!-- Bilateral Section -->
-				<div class="border-t-2 border-accent-track pt-6 mt-6">
-					<div class="space-y-2 mb-4">
-						<h3 class="font-display text-2xl text-text-primary tracking-wider">BILATERAL SETTINGS</h3>
-						<p class="text-text-secondary text-sm">
-							Mark this as bilateral if the exercise requires switching between left and right sides.
+				<div class="border-t border-accent-track pt-6 mt-6">
+					<div class="space-y-1 mb-4">
+						<h2 class="font-display text-2xl text-text-primary tracking-wider">
+							BILATERAL SETTINGS
+						</h2>
+						<p class="text-text-secondary text-sm font-body">
+							Mark this if the exercise switches between left and right sides.
 						</p>
 					</div>
 
@@ -384,12 +404,15 @@
 							bind:checked={isBilateral}
 							class="w-5 h-5 border-2 border-accent-track bg-inset text-accent-primary focus:ring-accent-primary"
 						/>
-						<span class="text-text-primary">This is a bilateral exercise</span>
+						<span class="text-text-primary font-body">This is a bilateral exercise</span>
 					</label>
 
 					{#if isBilateral}
 						<div class="mt-4 space-y-2">
-							<label for="switch_sides_duration" class="block font-title text-sm uppercase tracking-wider text-text-secondary">
+							<label
+								for="switch_sides_duration"
+								class="block font-body font-semibold text-xs uppercase tracking-wider text-text-secondary"
+							>
 								Switch Sides Duration (seconds)
 							</label>
 							<input
@@ -398,7 +421,7 @@
 								type="number"
 								bind:value={switchSidesDuration}
 								min="0"
-								class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors"
+								class="w-full px-4 py-3 bg-inset text-text-primary border-2 border-accent-track focus:border-accent-primary focus:outline-none transition-colors font-body"
 							/>
 						</div>
 					{/if}
@@ -407,8 +430,14 @@
 		</div>
 	</main>
 
+	<div class="mb-24">
+		<AppFooter maxWidth="max-w-4xl" />
+	</div>
+
 	<!-- Fixed Bottom Button -->
-	<div class="fixed bottom-0 left-0 right-0 p-4 bg-surface border-t-2 border-accent-track" style="box-shadow: var(--shadow-floating);">
+	<div
+		class="fixed bottom-0 left-0 right-0 p-4 bg-base/95 backdrop-blur-md border-t-2 border-accent-track z-30"
+	>
 		<div class="max-w-3xl mx-auto">
 			<button
 				type="submit"

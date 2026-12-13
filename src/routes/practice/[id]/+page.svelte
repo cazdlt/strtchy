@@ -7,6 +7,8 @@
 	import { formatTime } from '$lib/utils/formatting';
 	import { createAudioController } from '$lib/utils/audio';
 	import { trackEvent } from '$lib/analytics';
+	import { routineCover } from '$lib/art';
+	import { Plus } from 'phosphor-svelte';
 	import type { InferSelectModel } from 'drizzle-orm';
 	import type { routineMovements, movements, practiceData } from '$lib/db/schema';
 
@@ -428,6 +430,7 @@
 			totalSets={totalSets}
 			settings={session.settings}
 			equipment={data.equipment}
+			routineCoverUrl={routineCover(data.practice.routine)}
 			onStart={handleStartPractice}
 		/>
 	{/if}
@@ -542,9 +545,7 @@
 				}}
 				class="w-full p-4 bg-surface-elevated border-2 border-dashed border-accent-track text-text-secondary hover:text-text-primary hover:border-accent-primary hover:bg-surface transition-colors flex items-center justify-center gap-2 font-body"
 			>
-				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-				</svg>
+				<Plus weight="bold" size={18} />
 				Add Movement
 			</button>
 		{/if}
@@ -599,7 +600,7 @@
 					<button
 						onclick={handleSaveAndFinish}
 						disabled={isSavingRoutineChanges}
-						class="w-full py-3 px-4 bg-accent-primary text-text-primary font-title uppercase tracking-wider text-sm hover:bg-accent-primary/90 transition-colors disabled:opacity-50"
+						class="w-full py-3 px-4 bg-accent-primary text-white font-title uppercase tracking-wider text-sm hover:bg-accent-primary-light transition-colors disabled:opacity-50"
 					>
 						{isSavingRoutineChanges ? 'Saving...' : 'Save & Finish'}
 					</button>
@@ -624,7 +625,7 @@
 
 	{#if showGuestCompleteModal}
 		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-			<div class="bg-surface p-6 max-w-md w-full border-t-4 border-t-accent-warm border-x border-b border-accent-track" style="box-shadow: var(--shadow-elevated);">
+			<div class="bg-surface p-6 max-w-md w-full border border-accent-track" style="box-shadow: var(--shadow-elevated);">
 				<span class="font-mono text-xs uppercase tracking-widest text-accent-warm block mb-1">Guest Practice</span>
 				<h3 class="font-display text-3xl text-text-primary tracking-wider mb-3">FINISH PRACTICE</h3>
 				<p class="text-text-secondary font-body text-sm mb-6 leading-relaxed">
