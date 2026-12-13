@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { ArrowRight, PencilSimple, Trash, Clock, ListChecks } from 'phosphor-svelte';
+	import { PencilSimple, Trash, Clock, Play } from 'phosphor-svelte';
 	import { routineCover } from '$lib/art';
 
 	interface Routine {
 		id: string;
 		name: string;
 		description: string | null;
-		estimatedDuration: number | null;
+		estimatedDuration?: number | null;
 		movementsCount: number;
-		restBetweenMovements: number | null;
-		restBetweenSets: number | null;
-		autoAdvance: boolean | null;
+		restBetweenMovements?: number | null;
+		restBetweenSets?: number | null;
+		autoAdvance?: boolean | null;
 		isCustom: boolean | null;
-		userId: string | null;
+		userId?: string | null;
 	}
 
 	let {
@@ -26,100 +26,108 @@
 	} = $props();
 
 	const cover = $derived(routineCover(routine));
+	const durationLabel = $derived.by(() => {
+		if (!routine.estimatedDuration) return null;
+		return routine.estimatedDuration >= 60
+			? `~${Math.round(routine.estimatedDuration / 60)}m`
+			: `~${routine.estimatedDuration}s`;
+	});
 </script>
 
-<div
-	class="group bg-surface border-t-4 border-t-accent-primary hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
+<article
+	class="group bg-surface border border-accent-track hover:border-accent-primary/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden"
 	style="box-shadow: var(--shadow-elevated);"
 >
 	{#if cover}
-		<a href="/routine/{routine.id}" class="block overflow-hidden bg-inset" tabindex="-1" aria-hidden="true">
+		<a
+			href="/routine/{routine.id}"
+			class="block aspect-[16/10] bg-inset overflow-hidden border-b border-accent-track relative"
+			tabindex="-1"
+			aria-hidden="true"
+		>
 			<img
 				src={cover}
 				alt=""
 				loading="lazy"
-				class="w-full aspect-[2/1] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-				style="object-position: 50% 70%;"
+				class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+				style="object-position: 50% 68%;"
 			/>
 		</a>
 	{/if}
-	<div class="p-5">
-		<div class="flex items-start justify-between gap-3 mb-3">
-			<h3 class="font-display font-bold text-lg flex-1 min-w-0">
-				<a
-					href="/routine/{routine.id}"
-					class="text-text-primary hover:text-accent-primary transition-colors block"
-				>
-					{routine.name}
-				</a>
-			</h3>
-			<div class="flex items-center gap-1 flex-shrink-0">
-				{#if routine.isCustom}
-					<span
-						class="inline-flex items-center px-2 py-1 text-xs font-mono uppercase tracking-wider bg-accent-cream/10 text-text-muted border border-accent-track"
+
+	<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+		<div>
+			<div class="flex items-start justify-between gap-3 mb-2">
+				<h3 class="font-title text-lg leading-snug min-w-0 flex-1">
+					<a
+						href="/routine/{routine.id}"
+						class="text-text-primary group-hover:text-accent-primary transition-colors block"
 					>
-						Custom
-					</span>
-				{/if}
-				{#if showActions}
-					<div class="flex gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+						{routine.name}
+					</a>
+				</h3>
+
+				<div class="flex items-center gap-1 shrink-0">
+					{#if routine.isCustom}
+						<span
+							class="inline-flex items-center px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-surface-elevated text-text-muted border border-accent-track"
+						>
+							Yours
+						</span>
+					{/if}
+					{#if showActions}
 						<a
 							href="/routine/{routine.id}/edit"
-							class="p-1.5 bg-surface hover:bg-accent-primary text-text-muted hover:text-white transition-colors"
-							title="Edit"
-							onclick={(e) => e.stopPropagation()}
+							class="p-1.5 text-text-muted hover:text-accent-primary hover:bg-surface-elevated transition-colors"
+							title="Edit routine"
+							aria-label="Edit {routine.name}"
 						>
 							<PencilSimple weight="duotone" size={16} />
 						</a>
 						{#if onDelete}
 							<button
 								type="button"
-								class="p-1.5 bg-surface hover:bg-error text-text-muted hover:text-white transition-colors"
-								title="Delete"
-								onclick={(e) => {
-									e.stopPropagation();
-									onDelete(routine.id);
-								}}
+								class="p-1.5 text-text-muted hover:text-error hover:bg-error/10 transition-colors"
+								title="Delete routine"
+								aria-label="Delete {routine.name}"
+								onclick={() => onDelete(routine.id)}
 							>
 								<Trash weight="duotone" size={16} />
 							</button>
 						{/if}
-					</div>
-				{/if}
+					{/if}
+				</div>
 			</div>
-		</div>
 
-		{#if routine.description}
-			<p class="text-text-secondary text-sm font-body mb-4 line-clamp-2">{routine.description}</p>
-		{/if}
+			{#if routine.description}
+				<p class="text-text-secondary text-sm font-body line-clamp-2 leading-relaxed">
+					{routine.description}
+				</p>
+			{/if}
+		</div>
 
 		<a
 			href="/routine/{routine.id}"
-			class="inline-flex items-center gap-2 text-sm text-accent-primary hover:text-accent-primary-light transition-colors mb-4"
+			class="flex items-center justify-between pt-3 border-t border-accent-track"
 		>
-			<span class="font-bold uppercase tracking-wider">View Routine</span>
-			<ArrowRight weight="duotone" size={14} />
-		</a>
-
-		<div class="flex flex-wrap gap-2 text-xs font-mono pt-3 border-t border-accent-track">
-			{#if routine.estimatedDuration}
-				<span class="px-2 py-1 bg-inset text-text-muted flex items-center gap-1">
-					<Clock weight="duotone" size={12} />
-					~{routine.estimatedDuration >= 60
-						? Math.round(routine.estimatedDuration / 60) + 'm'
-						: routine.estimatedDuration + 's'}
-				</span>
-			{/if}
-			<span class="px-2 py-1 bg-inset text-text-muted flex items-center gap-1">
-				<ListChecks weight="duotone" size={12} />
-				{routine.movementsCount} movements
+			<div class="flex items-center gap-3 text-xs font-mono text-text-muted uppercase tracking-wider">
+				<span>{routine.movementsCount} {routine.movementsCount === 1 ? 'move' : 'moves'}</span>
+				{#if durationLabel}
+					<span class="inline-flex items-center gap-1">
+						<Clock weight="duotone" size={12} class="text-accent-primary" />
+						{durationLabel}
+					</span>
+				{/if}
+			</div>
+			<span
+				class="w-8 h-8 flex items-center justify-center bg-accent-primary/10 group-hover:bg-accent-primary transition-colors shrink-0"
+			>
+				<Play
+					weight="fill"
+					size={14}
+					class="text-accent-primary group-hover:text-white transition-colors"
+				/>
 			</span>
-			{#if routine.restBetweenMovements}
-				<span class="px-2 py-1 bg-inset text-text-muted">Rest: {routine.restBetweenMovements}s</span>
-			{/if}
-			{#if routine.autoAdvance}
-				<span class="px-2 py-1 bg-accent-primary/10 text-accent-primary border border-accent-primary/30">Auto-play</span>
-			{/if}
-		</div>
+		</a>
 	</div>
-</div>
+</article>

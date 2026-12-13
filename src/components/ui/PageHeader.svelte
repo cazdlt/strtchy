@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
 	import { theme } from '$lib/theme.svelte';
 	import favicon from '$lib/assets/favicon.svg';
-	import { ArrowLeft, Sun, Moon, List, User } from 'phosphor-svelte';
+	import { ArrowLeft, Sun, Moon, List, X, User } from 'phosphor-svelte';
 
 	let {
 		user = null,
@@ -11,6 +12,7 @@
 		backText = 'Back',
 		title = null,
 		subtitle = null,
+		maxWidth = 'max-w-5xl',
 		children = undefined
 	}: {
 		user?: { id: string; name?: string | null; image?: string | null } | null;
@@ -19,57 +21,94 @@
 		backText?: string;
 		title?: string | null;
 		subtitle?: string | null;
+		maxWidth?: 'max-w-4xl' | 'max-w-5xl' | 'max-w-6xl';
 		children?: Snippet | undefined;
 	} = $props();
+
+	let mobileMenuOpen = $state(false);
+
+	const pathname = $derived(page.url.pathname);
+	const isRoutinesActive = $derived(
+		pathname === '/routines' || pathname.startsWith('/routine')
+	);
+	const isMovementsActive = $derived(
+		pathname === '/movements' || pathname.startsWith('/movement')
+	);
+	const isHistoryActive = $derived(pathname.startsWith('/practices'));
+	const isProfileActive = $derived(pathname.startsWith('/profile'));
+
+	function closeMobileMenu() {
+		mobileMenuOpen = false;
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && mobileMenuOpen) {
+			closeMobileMenu();
+		}
+	}
 </script>
 
+<svelte:window onkeydown={handleKeydown} />
+
 <header class="sticky top-0 z-50 bg-base/95 backdrop-blur-md border-b border-accent-track">
-	<div class="max-w-5xl ml-auto mr-auto pl-4 pr-4 sm:pl-6 sm:pr-6">
-		<div class="flex items-center justify-between h-16">
-			<div class="flex items-center gap-4">
+	<div class="{maxWidth} mx-auto px-6 sm:px-8 lg:px-12">
+		<div class="flex items-center justify-between h-16 gap-4">
+			<div class="flex items-center gap-4 min-w-0">
 				{#if backUrl}
 					<a
 						href={backUrl}
-						class="flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors duration-150 group"
+						class="flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors duration-150 group shrink-0"
 					>
-						<ArrowLeft weight="duotone" size={20} class="transform group-hover:-translate-x-0.5 transition-transform duration-150" />
-						<span class="hidden sm:inline font-display uppercase tracking-wider text-sm">{backText}</span>
+						<ArrowLeft
+							weight="duotone"
+							size={20}
+							class="transform group-hover:-translate-x-0.5 transition-transform duration-150"
+						/>
+						<span class="hidden sm:inline font-display uppercase tracking-wider text-sm">
+							{backText}
+						</span>
 					</a>
 				{:else}
-					<a href="/" class="flex items-center gap-2.5 hover:opacity-80 transition-opacity duration-150">
+					<a
+						href="/"
+						class="flex items-center gap-2.5 hover:opacity-80 transition-opacity duration-150 shrink-0"
+					>
 						<img src={favicon} alt="" class="w-8 h-8 shrink-0 select-none" />
-						<span class="font-display text-2xl tracking-wider text-text-primary leading-none">STRTCHY</span>
+						<span class="font-display text-2xl tracking-wider text-text-primary leading-none">
+							STRTCHY
+						</span>
 					</a>
 				{/if}
 
 				{#if title}
-					<div class="flex items-center gap-3">
-						<span class="text-accent-track hidden sm:inline">|</span>
-						<div>
-							<h1 class="font-display font-bold text-lg tracking-wide text-text-primary">{title}</h1>
+					<div class="flex items-center gap-3 min-w-0">
+						<span class="text-accent-track hidden sm:inline" aria-hidden="true">|</span>
+						<div class="min-w-0">
+							<span class="block font-display text-lg tracking-wider text-text-primary truncate leading-none">
+								{title}
+							</span>
 							{#if subtitle}
-								<p class="text-text-muted text-sm hidden sm:block font-body">{subtitle}</p>
+								<span class="block text-text-muted text-xs hidden sm:block font-body truncate mt-0.5">
+									{subtitle}
+								</span>
 							{/if}
 						</div>
-					</div>
-				{:else if !backUrl}
-					<div class="hidden sm:block">
-						<p class="text-text-secondary text-xs font-body uppercase tracking-wider">Your recovery companion</p>
 					</div>
 				{/if}
 			</div>
 
-			<div class="flex items-center gap-2">
+			<div class="flex items-center gap-1 sm:gap-2 shrink-0">
 				{#if children}
 					{@render children()}
 				{/if}
 
 				<!-- Theme Toggle -->
 				<button
+					type="button"
 					onclick={() => theme.toggle()}
-					class="p-2 text-text-secondary hover:text-accent-primary hover:bg-surface transition-all duration-150"
-					aria-label="Toggle theme"
-					title="Toggle dark/light mode"
+					class="p-2 text-text-secondary hover:text-accent-primary hover:bg-surface transition-colors duration-150"
+					aria-label="Switch color theme"
+					title="Switch dark/light mode"
 				>
 					{#if $theme === 'dark'}
 						<Sun weight="duotone" size={20} />
@@ -81,57 +120,142 @@
 				{#if !showNav && user}
 					<a
 						href="/profile"
-						class="w-10 h-10 flex items-center justify-center text-text-secondary hover:text-accent-primary hover:bg-surface transition-all duration-150"
+						class="w-10 h-10 flex items-center justify-center text-text-secondary hover:text-accent-primary hover:bg-surface transition-colors duration-150"
 						aria-label="Profile"
+						title="Profile"
 					>
 						<User weight="duotone" size={20} />
 					</a>
-				{:else if !showNav && !user}
-					<!-- No sign in button here - home page body has it -->
 				{/if}
 
 				{#if showNav}
-					<nav class="hidden md:flex items-center">
+					<nav class="hidden md:flex items-center gap-1">
 						<a
 							href="/routines"
-							class="px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-all duration-150 text-sm font-bold uppercase tracking-wider"
+							class="px-3.5 py-2 transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap {isRoutinesActive
+								? 'text-accent-primary bg-surface'
+								: 'text-text-secondary hover:text-text-primary hover:bg-surface'}"
 						>
 							Routines
 						</a>
 						<a
 							href="/movements"
-							class="px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-all duration-150 text-sm font-bold uppercase tracking-wider"
+							class="px-3.5 py-2 transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap {isMovementsActive
+								? 'text-accent-primary bg-surface'
+								: 'text-text-secondary hover:text-text-primary hover:bg-surface'}"
 						>
 							Movements
 						</a>
 						{#if user}
 							<a
+								href="/practices"
+								class="px-3.5 py-2 transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap {isHistoryActive
+									? 'text-accent-primary bg-surface'
+									: 'text-text-secondary hover:text-text-primary hover:bg-surface'}"
+							>
+								History
+							</a>
+							<a
 								href="/profile"
-								class="px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-all duration-150 text-sm font-bold uppercase tracking-wider flex items-center gap-2"
+								class="px-3.5 py-2 transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap {isProfileActive
+									? 'text-accent-primary bg-surface'
+									: 'text-text-secondary hover:text-text-primary hover:bg-surface'}"
 							>
 								<User weight="duotone" size={18} />
 								<span class="hidden lg:inline">Profile</span>
 							</a>
 						{:else}
-						<a
-							href="/login"
-							class="px-4 py-2 bg-accent-primary hover:bg-accent-primary-light text-white transition-all duration-150 text-sm font-bold uppercase tracking-wider ml-2"
-						>
-							Sign in
-						</a>
+							<a
+								href="/login"
+								class="px-3.5 py-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors duration-150 text-sm font-body font-semibold uppercase tracking-wider whitespace-nowrap"
+							>
+								Log in
+							</a>
+							<a
+								href="/register"
+								class="px-5 py-2.5 bg-accent-primary hover:bg-accent-primary-light text-white transition-colors duration-150 font-display text-[1rem] tracking-widest uppercase ml-1 whitespace-nowrap"
+							>
+								Sign up
+							</a>
 						{/if}
 					</nav>
 
 					<!-- Mobile menu button -->
 					<button
-						class="md:hidden p-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-all duration-150"
-						onclick={() => {/* Mobile menu logic would go here */}}
-						aria-label="Open menu"
+						type="button"
+						class="md:hidden p-2 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors duration-150"
+						onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
+						aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+						aria-expanded={mobileMenuOpen}
 					>
-						<List weight="duotone" size={20} />
+						{#if mobileMenuOpen}
+							<X weight="bold" size={22} />
+						{:else}
+							<List weight="duotone" size={22} />
+						{/if}
 					</button>
 				{/if}
 			</div>
 		</div>
 	</div>
+
+	{#if showNav && mobileMenuOpen}
+		<nav class="md:hidden border-t border-accent-track bg-surface">
+			<div class="{maxWidth} mx-auto px-6 py-4 flex flex-col gap-1">
+				<a
+					href="/routines"
+					onclick={closeMobileMenu}
+					class="py-3 px-3 transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track {isRoutinesActive
+						? 'text-accent-primary bg-surface-elevated'
+						: 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'}"
+				>
+					Routines
+				</a>
+				<a
+					href="/movements"
+					onclick={closeMobileMenu}
+					class="py-3 px-3 transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track {isMovementsActive
+						? 'text-accent-primary bg-surface-elevated'
+						: 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'}"
+				>
+					Movements
+				</a>
+				{#if user}
+					<a
+						href="/practices"
+						onclick={closeMobileMenu}
+						class="py-3 px-3 transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track {isHistoryActive
+							? 'text-accent-primary bg-surface-elevated'
+							: 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'}"
+					>
+						History
+					</a>
+					<a
+						href="/profile"
+						onclick={closeMobileMenu}
+						class="py-3 px-3 transition-colors font-body text-sm font-semibold uppercase tracking-wider {isProfileActive
+							? 'text-accent-primary bg-surface-elevated'
+							: 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'}"
+					>
+						Profile
+					</a>
+				{:else}
+					<a
+						href="/login"
+						onclick={closeMobileMenu}
+						class="py-3 px-3 text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors font-body text-sm font-semibold uppercase tracking-wider border-b border-accent-track"
+					>
+						Log in
+					</a>
+					<a
+						href="/register"
+						onclick={closeMobileMenu}
+						class="mt-3 py-3.5 px-4 bg-accent-primary hover:bg-accent-primary-light text-white text-center font-display text-lg tracking-widest uppercase transition-colors"
+					>
+						Sign up
+					</a>
+				{/if}
+			</div>
+		</nav>
+	{/if}
 </header>

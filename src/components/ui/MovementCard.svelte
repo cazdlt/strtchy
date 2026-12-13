@@ -31,97 +31,113 @@
 	} = $props();
 </script>
 
-<div
-	class="group bg-surface border-t-4 border-t-accent-primary hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
+<article
+	class="group bg-surface border border-accent-track hover:border-accent-primary/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden"
 	style="box-shadow: var(--shadow-elevated);"
 >
-	<div class="p-5">
-		<!-- Name row - full width -->
-		<div class="flex items-start gap-2 mb-2">
-			<h3 class="font-display font-bold text-lg leading-tight">
-				<a
-					href="/movement/{movement.id}"
-					class="text-text-primary hover:text-accent-primary transition-colors"
-				>
-					{movement.name}
-				</a>
-			</h3>
-			{#if movement.isBilateral}
-				<span class="inline-flex items-center px-2 py-0.5 text-xs font-mono bg-accent-primary/10 text-accent-primary border border-accent-primary/30 whitespace-nowrap shrink-0 mt-1">
-					L/R
-				</span>
-			{/if}
-		</div>
+	<!-- 3D / Illustration Visual Stage -->
+	<a
+		href="/movement/{movement.id}"
+		class="relative aspect-[16/10] bg-base border-b border-accent-track flex items-center justify-center p-4 overflow-hidden"
+		tabindex="-1"
+		aria-hidden="true"
+	>
+		<MovementArt
+			{movement}
+			class="w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
+		/>
 
-		<!-- Metadata row -->
-		<div class="flex items-center gap-3 mb-3">
-			<!-- Movement art (3D still for built-ins, uploaded illustration otherwise) -->
-			<div class="w-16 h-16 bg-inset shrink-0 overflow-hidden">
-				<MovementArt {movement} class="w-full h-full" />
+		{#if movement.isBilateral || movement.isCustom}
+			<div class="absolute top-3 left-3 flex items-center gap-1.5">
+				{#if movement.isBilateral}
+					<span
+						class="px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-surface/90 text-accent-primary border border-accent-track"
+					>
+						L/R
+					</span>
+				{/if}
+				{#if movement.isCustom}
+					<span
+						class="px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-surface/90 text-text-muted border border-accent-track"
+					>
+						Yours
+					</span>
+				{/if}
+			</div>
+		{/if}
+	</a>
+
+	<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+		<div>
+			<div class="flex items-start justify-between gap-2 mb-2">
+				<h3 class="font-title text-lg leading-snug min-w-0 flex-1">
+					<a
+						href="/movement/{movement.id}"
+						class="text-text-primary group-hover:text-accent-primary transition-colors block"
+					>
+						{movement.name}
+					</a>
+				</h3>
+
+				{#if showActions}
+					<div class="flex items-center gap-1 shrink-0">
+						<a
+							href="/movement/{movement.id}/edit"
+							class="p-1.5 text-text-muted hover:text-accent-primary hover:bg-surface-elevated transition-colors"
+							title="Edit movement"
+							aria-label="Edit {movement.name}"
+						>
+							<PencilSimple weight="duotone" size={16} />
+						</a>
+						{#if onDelete}
+							<button
+								type="button"
+								class="p-1.5 text-text-muted hover:text-error hover:bg-error/10 transition-colors"
+								title="Delete movement"
+								aria-label="Delete {movement.name}"
+								onclick={() => onDelete(movement.id)}
+							>
+								<Trash weight="duotone" size={16} />
+							</button>
+						{/if}
+					</div>
+				{/if}
 			</div>
 
-			<span class="px-2 py-0.5 bg-inset text-xs text-text-muted font-mono uppercase tracking-wider">
-				{movement.type}
-			</span>
-
-			{#if movement.isCustom}
-				<span class="inline-flex items-center px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-accent-cream/10 text-text-muted border border-accent-track">
-					Custom
-				</span>
-			{/if}
-
-			{#if showActions}
-				<div class="flex gap-1 ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-					<a
-						href="/movement/{movement.id}/edit"
-						class="p-1.5 bg-surface hover:bg-accent-primary text-text-muted hover:text-white transition-colors"
-						title="Edit"
-						onclick={(e) => e.stopPropagation()}
-					>
-						<PencilSimple weight="duotone" size={16} />
-					</a>
-					{#if onDelete}
-						<button
-							type="button"
-							class="p-1.5 bg-surface hover:bg-error text-text-muted hover:text-white transition-colors"
-							title="Delete"
-							onclick={(e) => {
-								e.stopPropagation();
-								onDelete(movement.id);
-							}}
-						>
-							<Trash weight="duotone" size={16} />
-						</button>
-					{/if}
-				</div>
+			{#if movement.description}
+				<p class="text-text-secondary text-sm font-body line-clamp-2 leading-relaxed">
+					{movement.description}
+				</p>
 			{/if}
 		</div>
 
-		{#if movement.description}
-			<p class="text-text-secondary text-sm font-body mb-3 line-clamp-2">{movement.description}</p>
-		{/if}
-
-		<div class="flex items-center justify-between">
-			<div class="flex flex-wrap gap-2 text-xs font-mono">
+		<a
+			href="/movement/{movement.id}"
+			class="flex items-center justify-between gap-2 pt-3 border-t border-accent-track"
+		>
+			<div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+				<span class="px-2 py-0.5 bg-inset text-text-muted uppercase tracking-wider">
+					{movement.type}
+				</span>
 				{#if movement.metadata?.defaultTarget}
-					<span class="px-2 py-1 bg-inset text-text-muted">
-						Default: {movement.metadata.defaultTarget.value}
-						{movement.metadata.defaultTarget.unit || ''}
+					<span class="px-2 py-0.5 bg-inset text-text-muted">
+						{movement.metadata.defaultTarget.value}{movement.metadata.defaultTarget.unit || ''}
 					</span>
 				{/if}
 				{#if movement.equipment && movement.equipment.length > 0}
-					{#each movement.equipment as item}
-						<span class="px-2 py-1 bg-accent-primary/10 text-accent-primary border border-accent-primary/30">{item}</span>
+					{#each movement.equipment.slice(0, 2) as item}
+						<span class="px-2 py-0.5 bg-accent-primary/10 text-accent-primary">
+							{item}
+						</span>
 					{/each}
 				{/if}
 			</div>
-			
-		<a
-			href="/movement/{movement.id}"
-			class="text-text-muted hover:text-accent-primary transition-colors shrink-0 ml-2"
-		>
-				<ArrowRight weight="duotone" size={14} />
-			</a>
-		</div>
+
+			<ArrowRight
+				weight="bold"
+				size={15}
+				class="text-text-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all shrink-0"
+			/>
+		</a>
 	</div>
-</div>
+</article>
