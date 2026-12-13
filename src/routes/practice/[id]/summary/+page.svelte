@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { formatDuration, getRelativeTime, formatTime } from '$lib/utils/formatting';
 	import type { PageData } from './$types';
+	import PageHeader from '../../../../components/ui/PageHeader.svelte';
+	import AppFooter from '../../../../components/ui/AppFooter.svelte';
+	import { CheckCircle, ArrowRight } from 'phosphor-svelte';
 
 	let { data }: { data: PageData } = $props();
 
-	// Group practice data by movement
 	const grouped = $derived.by(() => {
 		const map = new Map<string, typeof data.practiceData>();
 		for (const pd of data.practiceData) {
@@ -28,49 +30,71 @@
 					movementId,
 					name: sets[0].movementName,
 					type: sets[0].movementType,
-					sets,
+					sets
 				});
 			}
 		}
 		return result;
 	});
 
-	const completedSets = $derived(data.practiceData.filter(pd => pd.status !== 'skipped').length);
-	const skippedSets = $derived(data.practiceData.filter(pd => pd.status === 'skipped').length);
+	const completedSets = $derived(data.practiceData.filter((pd) => pd.status !== 'skipped').length);
+	const skippedSets = $derived(data.practiceData.filter((pd) => pd.status === 'skipped').length);
 </script>
 
 <svelte:head>
-	<title>Practice Summary - Strtchy</title>
+	<title>Practice Summary — Strtchy</title>
 </svelte:head>
 
-<div class="min-h-screen bg-base text-text-primary">
-	<header class="p-6 border-b border-accent-track">
-		<div class="max-w-4xl mx-auto">
-			<a href="/routine/{data.practice.routineId}" class="text-text-secondary hover:text-text-primary text-sm mb-2 inline-block font-body uppercase tracking-wider">&larr; Start Again</a>
-			<h1 class="text-3xl font-display text-text-primary tracking-wide">Practice Complete!</h1>
-			<p class="text-text-secondary mt-2 font-body">{data.practice.routine.name}</p>
-		</div>
-	</header>
+<div class="min-h-screen bg-base text-text-primary flex flex-col">
+	<PageHeader
+		user={data.user}
+		showNav={!data.isGuest}
+		backUrl="/routine/{data.practice.routineId}"
+		backText="Routine"
+		maxWidth="max-w-4xl"
+	/>
 
-	<main class="max-w-4xl mx-auto p-6">
+	<main class="flex-1 w-full max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 py-10">
+		<!-- Completion Header -->
+		<section class="pb-6 mb-8 border-b-2 border-accent-track">
+			<div class="flex items-center gap-2.5 text-success mb-3">
+				<CheckCircle weight="duotone" size={20} />
+				<span class="font-mono text-xs uppercase tracking-widest">Session logged</span>
+			</div>
+			<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
+				PRACTICE COMPLETE
+			</h1>
+			<p class="mt-2 font-body text-sm sm:text-[1rem] text-text-secondary">
+				{data.practice.routine.name}
+				{#if data.practice.completedAt}
+					· {getRelativeTime(data.practice.completedAt)}
+				{/if}
+			</p>
+		</section>
+
 		{#if data.isGuest}
-			<div class="bg-surface border-t-4 border-t-accent-warm border-x border-b border-accent-track p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="box-shadow: var(--shadow-elevated);">
+			<div
+				class="bg-surface border border-accent-track p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+				style="box-shadow: var(--shadow-elevated);"
+			>
 				<div>
-					<span class="font-mono text-xs uppercase tracking-widest text-accent-warm block mb-1">Guest Session</span>
+					<span class="font-mono text-xs uppercase tracking-widest text-accent-warm block mb-1">
+						Guest Session
+					</span>
 					<p class="font-body text-sm text-text-primary">
-						Create a free account to save this practice, track your streak, and build custom routines.
+						Create a free account to save this session, track your history, and build custom routines.
 					</p>
 				</div>
-				<div class="flex items-center gap-3 shrink-0">
+				<div class="flex items-center gap-2 shrink-0">
 					<a
 						href="/register"
-						class="bg-accent-primary hover:bg-accent-primary-light text-white px-5 py-2.5 font-display text-base tracking-widest uppercase transition-colors"
+						class="bg-accent-primary hover:bg-accent-primary-light text-white px-5 py-2.5 font-display text-[1rem] tracking-widest uppercase transition-colors whitespace-nowrap"
 					>
 						Create Free Account
 					</a>
 					<a
 						href="/login"
-						class="border border-accent-track hover:border-accent-primary text-text-secondary hover:text-text-primary px-4 py-2.5 font-display text-base tracking-widest uppercase transition-colors"
+						class="border border-accent-track hover:border-accent-primary text-text-secondary hover:text-text-primary px-4 py-2.5 font-display text-[1rem] tracking-widest uppercase transition-colors whitespace-nowrap"
 					>
 						Log In
 					</a>
@@ -78,107 +102,123 @@
 			</div>
 		{/if}
 
-		<!-- Stats -->
-		<div class="grid grid-cols-2 gap-4 mb-8">
-			<div class="bg-surface border-t-4 border-t-accent-primary p-6" style="box-shadow: var(--shadow-elevated);">
-				<p class="text-text-muted text-sm mb-1 font-body uppercase tracking-wider">Duration</p>
-				<p class="text-2xl font-display text-text-primary">
+		<!-- Hairline Summary Strip -->
+		<section
+			class="bg-surface border border-accent-track grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-accent-track mb-10"
+			style="box-shadow: var(--shadow-elevated);"
+		>
+			<div class="p-5">
+				<span class="block text-text-muted text-xs font-mono uppercase tracking-wider mb-1">
+					Duration
+				</span>
+				<span class="font-display text-3xl text-text-primary">
 					{data.practice.duration ? formatDuration(data.practice.duration) : 'In progress'}
-				</p>
+				</span>
 			</div>
-			<div class="bg-surface border-t-4 border-t-accent-primary p-6" style="box-shadow: var(--shadow-elevated);">
-				<p class="text-text-muted text-sm mb-1 font-body uppercase tracking-wider">Completed At</p>
-				<p class="text-2xl font-display text-text-primary">
-					{data.practice.completedAt ? getRelativeTime(data.practice.completedAt) : 'N/A'}
-				</p>
+			<div class="p-5">
+				<span class="block text-text-muted text-xs font-mono uppercase tracking-wider mb-1">
+					Completed
+				</span>
+				<span class="font-display text-3xl text-success">{completedSets}</span>
 			</div>
-		</div>
+			<div class="p-5">
+				<span class="block text-text-muted text-xs font-mono uppercase tracking-wider mb-1">
+					Skipped
+				</span>
+				<span class="font-display text-3xl text-warning">{skippedSets}</span>
+			</div>
+			<div class="p-5">
+				<span class="block text-text-muted text-xs font-mono uppercase tracking-wider mb-1">
+					Movements
+				</span>
+				<span class="font-display text-3xl text-accent-primary">{movements.length}</span>
+			</div>
+		</section>
 
-		<!-- Summary stats -->
-		<div class="grid grid-cols-3 gap-4 mb-6">
-			<div class="bg-surface border-t-4 border-t-success p-4 text-center" style="box-shadow: var(--shadow-elevated);">
-				<p class="text-3xl font-display text-success">{completedSets}</p>
-				<p class="text-xs text-text-muted font-body uppercase tracking-wider">Completed</p>
-			</div>
-			<div class="bg-surface border-t-4 border-t-warning p-4 text-center" style="box-shadow: var(--shadow-elevated);">
-				<p class="text-3xl font-display text-warning">{skippedSets}</p>
-				<p class="text-xs text-text-muted font-body uppercase tracking-wider">Skipped</p>
-			</div>
-			<div class="bg-surface border-t-4 border-t-text-muted p-4 text-center" style="box-shadow: var(--shadow-elevated);">
-				<p class="text-3xl font-display text-text-muted">{movements.length}</p>
-				<p class="text-xs text-text-muted font-body uppercase tracking-wider">Movements</p>
-			</div>
-		</div>
+		<!-- Sets Breakdown -->
+		<section class="mb-10">
+			<h2 class="font-display text-2xl text-text-primary tracking-wider mb-4 pb-3 border-b border-accent-track">
+				SESSION LOG
+			</h2>
 
-		<!-- All sets grouped by movement -->
-		<h2 class="text-xl font-display text-text-primary tracking-wider mb-4">All Sets</h2>
-		<div class="space-y-3 mb-8">
-			{#each movements as mv}
-				<div class="bg-surface border-t-2 border-t-accent-track p-4" style="box-shadow: var(--shadow-elevated);">
-					<h3 class="font-title font-bold text-text-primary mb-2">{mv.name}</h3>
-					<div class="space-y-2">
-						{#each mv.sets as set}
-							<div class="flex items-center justify-between py-1 border-b border-accent-track/30 last:border-0">
-								<div class="flex items-center gap-2">
-									<span class="text-sm text-text-secondary font-body">
-										Set {set.setNumber}
+			<div class="space-y-3">
+				{#each movements as mv}
+					<div
+						class="bg-surface border border-accent-track p-5"
+						style="box-shadow: var(--shadow-elevated);"
+					>
+						<h3 class="font-title text-text-primary mb-3">{mv.name}</h3>
+						<div class="divide-y divide-accent-track/60">
+							{#each mv.sets as set}
+								<div class="flex items-center justify-between py-2 first:pt-0 last:pb-0">
+									<div class="flex items-center gap-2">
+										<span class="text-sm text-text-secondary font-body">
+											Set {set.setNumber}
+										</span>
 										{#if set.side}
-											<span class="ml-1 px-1.5 py-0.5 bg-accent-primary/20 text-accent-primary text-xs uppercase">{set.side}</span>
+											<span class="px-1.5 py-0.5 bg-accent-primary/15 text-accent-primary font-mono text-xs uppercase">
+												{set.side}
+											</span>
 										{/if}
-									</span>
-									{#if set.status === 'skipped'}
-										<span class="text-xs text-warning">Skipped</span>
-									{/if}
-								</div>
-								<div class="text-right">
-									{#if mv.type === 'timed'}
-										<span class="text-lg font-display text-accent-primary">{formatTime(set.value)}</span>
-									{:else}
-										<span class="text-lg font-display text-accent-primary">{set.value}</span>
-										<span class="text-sm text-text-secondary">{set.targetType === 'time' ? 's' : 'reps'}</span>
-									{/if}
-									{#if set.weight}
-										<span class="text-sm text-text-muted ml-2">{set.weight} {set.weightUnit || ''}</span>
-									{/if}
-									{#if set.rating}
-										<span class="text-sm text-success ml-2">@{set.rating}</span>
-									{/if}
-								</div>
-							</div>
-						{/each}
-					</div>
-				</div>
-			{/each}
-		</div>
+										{#if set.status === 'skipped'}
+											<span class="text-xs font-mono uppercase text-warning">Skipped</span>
+										{/if}
+									</div>
 
-		<!-- Notes -->
-		{#if data.practice.notes}
-			<div class="bg-surface border-t-2 border-t-accent-track p-6 mb-8" style="box-shadow: var(--shadow-elevated);">
-				<h3 class="text-lg font-display text-text-primary tracking-wider mb-2">Notes</h3>
-				<p class="text-text-secondary font-body">{data.practice.notes}</p>
+									<div class="text-right flex items-baseline gap-2">
+										{#if mv.type === 'timed'}
+											<span class="font-mono text-sm text-accent-primary">
+												{formatTime(set.value)}
+											</span>
+										{:else}
+											<span class="font-mono text-sm text-accent-primary">
+												{set.value} {set.targetType === 'time' ? 's' : 'reps'}
+											</span>
+										{/if}
+										{#if set.weight}
+											<span class="text-xs font-mono text-text-muted">
+												{set.weight} {set.weightUnit || ''}
+											</span>
+										{/if}
+										{#if set.rating}
+											<span class="text-xs font-mono text-success">@{set.rating}</span>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+					</div>
+				{/each}
 			</div>
+		</section>
+
+		{#if data.practice.notes}
+			<section
+				class="bg-surface border border-accent-track p-6 mb-10"
+				style="box-shadow: var(--shadow-elevated);"
+			>
+				<h2 class="text-lg font-display text-text-primary tracking-wider mb-2">NOTES</h2>
+				<p class="text-text-secondary font-body leading-relaxed">{data.practice.notes}</p>
+			</section>
 		{/if}
 
-		<!-- Actions -->
-		<div class="flex gap-3">
+		<!-- Bottom Actions -->
+		<div class="flex flex-col sm:flex-row gap-3">
 			<a
 				href="/routine/{data.practice.routineId}"
-				class="flex-1 bg-surface-elevated hover:bg-accent-track text-text-primary py-4 px-6 font-display text-lg tracking-widest uppercase text-center transition-colors border-2 border-accent-track"
+				class="flex-1 bg-surface hover:bg-surface-elevated text-text-primary py-4 px-6 font-display text-lg tracking-widest uppercase text-center transition-colors border border-accent-track hover:border-accent-primary"
 			>
-				View Routine
+				Practice Again
 			</a>
 			<a
 				href="/"
-				class="flex-1 bg-accent-primary hover:bg-accent-primary-light text-white py-4 px-6 font-display text-lg tracking-widest uppercase text-center transition-colors"
+				class="flex-1 bg-accent-primary hover:bg-accent-primary-light text-white py-4 px-6 font-display text-lg tracking-widest uppercase text-center transition-colors inline-flex items-center justify-center gap-2"
 			>
-				Back to Home
+				<span>Back to Home</span>
+				<ArrowRight weight="bold" size={18} />
 			</a>
 		</div>
 	</main>
-</div>
 
-<style>
-	:global(body) {
-		background: var(--color-base);
-	}
-</style>
+	<AppFooter user={data.user} maxWidth="max-w-4xl" />
+</div>

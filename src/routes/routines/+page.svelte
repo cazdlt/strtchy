@@ -1,137 +1,193 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import PageHeader from '../../components/ui/PageHeader.svelte';
+	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import RoutineCard from '../../components/ui/RoutineCard.svelte';
 	import GuestBanner from '$lib/components/GuestBanner.svelte';
-	import { ListChecks, Plus, ArrowRight } from 'phosphor-svelte';
+	import { Plus, MagnifyingGlass, X } from 'phosphor-svelte';
 
 	let { data, form }: { data: PageData; form?: { error?: string } } = $props();
 
-	let deleteForm: HTMLFormElement | null = $state(null);
-	let deleteId: string | null = $state(null);
+	let searchQuery = $state('');
+	let filterMode = $state<'all' | 'builtin' | 'custom'>('all');
+	let pendingDeleteId = $state<string | null>(null);
 
-	function getGreeting(): string {
-		const hour = new Date().getHours();
-		if (hour < 12) return 'MORNING';
-		if (hour < 17) return 'AFTERNOON';
-		return 'EVENING';
-	}
+	const customCount = $derived(data.routines.filter((r) => r.isCustom).length);
+	const pendingDeleteRoutine = $derived(
+		pendingDeleteId ? data.routines.find((r) => r.id === pendingDeleteId) ?? null : null
+	);
 
-	function handleDelete(id: string) {
-		if (confirm('Are you sure you want to delete this routine?')) {
-			deleteId = id;
-			deleteForm?.requestSubmit();
-		}
-	}
+	const filteredRoutines = $derived.by(() => {
+		const q = searchQuery.trim().toLowerCase();
+		return data.routines.filter((r) => {
+			if (filterMode === 'builtin' && r.isCustom) return false;
+			if (filterMode === 'custom' && !r.isCustom) return false;
+			if (!q) return true;
+			return (
+				r.name.toLowerCase().includes(q) ||
+				(r.description ? r.description.toLowerCase().includes(q) : false)
+			);
+		});
+	});
 </script>
 
 <svelte:head>
 	<title>Routines — Strtchy</title>
 </svelte:head>
 
-<div class="min-h-screen bg-base">
-	<PageHeader
-		user={data.user}
-		title="Routines"
-		subtitle="All available routines"
-		backUrl="/"
-		backText="Home"
-	/>
+<div class="min-h-screen bg-base flex flex-col">
+	<PageHeader user={data.user} showNav={true} />
 
 	{#if !data.user}
 		<GuestBanner />
 	{/if}
 
-	<main class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
-		<!-- Hero Section -->
-		<section class="pt-8 pb-6 border-b-2 border-accent-track">
-			<div class="flex flex-col gap-6">
-				<!-- Greeting Block -->
-				<div class="space-y-2">
-					<div class="flex items-baseline gap-4">
-						<span class="text-text-muted text-sm uppercase tracking-widest font-body">{getGreeting()}</span>
-						<div class="flex-1 h-px bg-accent-track"></div>
-					</div>
-					<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
-						YOUR ROUTINES
-					</h1>
-				</div>
-
-				<!-- Stats Bar -->
-				<div class="flex items-center gap-8 py-4">
-					<div class="flex items-baseline gap-2">
-						<span class="font-display text-4xl text-accent-primary">{data.routines.length}</span>
-						<span class="text-text-muted text-sm uppercase tracking-wider">total</span>
-					</div>
-					<div class="w-px h-8 bg-accent-track"></div>
-					<div class="flex items-baseline gap-2">
-						<span class="font-display text-4xl text-accent-secondary">
-							{data.routines.reduce((acc, r) => acc + (r.movementsCount || 0), 0)}
-						</span>
-						<span class="text-text-muted text-sm uppercase tracking-wider">movements</span>
-					</div>
-					<div class="w-px h-8 bg-accent-track"></div>
-					<div class="flex items-baseline gap-2">
-						<span class="font-display text-4xl text-accent-warm">
-							{data.routines.filter(r => r.isCustom).length}
-						</span>
-						<span class="text-text-muted text-sm uppercase tracking-wider">custom</span>
-					</div>
-				</div>
+	<main class="flex-1 w-full max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-10">
+		<!-- Header Row -->
+		<section class="pb-6 border-b-2 border-accent-track flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+			<div>
+				<h1 class="font-display text-5xl sm:text-6xl text-text-primary tracking-wide leading-none">
+					ROUTINES
+				</h1>
+				<p class="mt-2 font-body text-sm sm:text-[1rem] text-text-secondary">
+					{data.routines.length} guided sequences{#if customCount > 0} · {customCount} custom{/if}
+				</p>
 			</div>
-		</section>
 
-		<!-- Create CTA Section -->
-		{#if data.user}
-			<section class="py-10 border-b border-accent-track">
-				<div class="flex items-center justify-between mb-6 pb-4 border-b border-accent-track">
-					<h2 class="font-display text-3xl text-text-primary tracking-wider">
-						CREATE ROUTINE
-					</h2>
-				</div>
-				
+			{#if data.user}
 				<a
 					href="/routine/create"
-					class="group inline-flex items-center gap-3 px-5 py-3 bg-surface hover:bg-surface-elevated transition-colors"
-					style="box-shadow: var(--shadow-elevated);"
+					class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent-primary text-white hover:bg-accent-primary-light transition-colors font-display text-[1rem] tracking-widest uppercase shrink-0 whitespace-nowrap"
 				>
-					<div class="w-10 h-10 bg-accent-primary/10 flex items-center justify-center">
-						<ListChecks weight="duotone" size={20} class="text-accent-primary" />
-					</div>
-					<div class="text-left">
-						<span class="block font-title text-text-primary text-sm uppercase tracking-wider">New routine</span>
-						<span class="block text-text-muted text-xs">Build a custom sequence</span>
-					</div>
-					<Plus weight="bold" size={14} class="text-text-muted group-hover:text-accent-primary transition-colors ml-2" />
+					<Plus weight="bold" size={16} />
+					<span>New Routine</span>
 				</a>
-			</section>
-		{/if}
+			{/if}
+		</section>
 
-		<!-- Routines Grid -->
-		<section class="py-10">
-			<div class="flex items-center justify-between mb-6 pb-4 border-b border-accent-track">
-				<h2 class="font-display text-3xl text-text-primary tracking-wider">
-					ALL ROUTINES
-				</h2>
+		<!-- Search & Filter Bar -->
+		<section class="py-6 border-b border-accent-track flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+			<div class="relative flex-1 max-w-md">
+				<MagnifyingGlass
+					weight="duotone"
+					size={18}
+					class="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+				/>
+				<input
+					type="search"
+					bind:value={searchQuery}
+					placeholder="Search routines..."
+					aria-label="Search routines"
+					class="w-full bg-inset text-text-primary border border-accent-track pl-10 pr-9 py-2.5 text-sm font-body focus:border-accent-primary focus:outline-none transition-colors"
+				/>
+				{#if searchQuery}
+					<button
+						type="button"
+						onclick={() => (searchQuery = '')}
+						class="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary p-1"
+						aria-label="Clear search"
+					>
+						<X weight="bold" size={14} />
+					</button>
+				{/if}
 			</div>
 
+			{#if data.user && customCount > 0}
+				<div class="flex items-center gap-1 border border-accent-track bg-surface p-1 self-start sm:self-auto">
+					<button
+						type="button"
+						onclick={() => (filterMode = 'all')}
+						class="px-3.5 py-1.5 text-xs font-body font-semibold uppercase tracking-wider transition-colors {filterMode === 'all'
+							? 'bg-accent-primary text-white'
+							: 'text-text-secondary hover:text-text-primary'}"
+					>
+						All
+					</button>
+					<button
+						type="button"
+						onclick={() => (filterMode = 'builtin')}
+						class="px-3.5 py-1.5 text-xs font-body font-semibold uppercase tracking-wider transition-colors {filterMode === 'builtin'
+							? 'bg-accent-primary text-white'
+							: 'text-text-secondary hover:text-text-primary'}"
+					>
+						Built-in
+					</button>
+					<button
+						type="button"
+						onclick={() => (filterMode = 'custom')}
+						class="px-3.5 py-1.5 text-xs font-body font-semibold uppercase tracking-wider transition-colors {filterMode === 'custom'
+							? 'bg-accent-primary text-white'
+							: 'text-text-secondary hover:text-text-primary'}"
+					>
+						Yours
+					</button>
+				</div>
+			{/if}
+		</section>
+
+		<!-- Routines Grid -->
+		<section class="py-8">
 			{#if form?.error}
-				<div class="mb-6 p-4 bg-error/10 border-2 border-error text-error">
+				<div class="mb-6 p-4 bg-error/10 border border-error text-error text-sm font-body">
 					{form.error}
 				</div>
 			{/if}
 
-			<form bind:this={deleteForm} method="POST" action="?/delete" class="hidden">
-				<input type="hidden" name="id" value={deleteId || ''} />
-			</form>
+			{#if pendingDeleteRoutine}
+				<div
+					class="mb-6 p-4 bg-surface border border-error flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+					style="box-shadow: var(--shadow-elevated);"
+				>
+					<p class="font-body text-sm text-text-primary">
+						Delete <span class="font-title">{pendingDeleteRoutine.name}</span>? This cannot be undone.
+					</p>
+					<div class="flex items-center gap-2 shrink-0">
+						<form method="POST" action="?/delete">
+							<input type="hidden" name="id" value={pendingDeleteRoutine.id} />
+							<button
+								type="submit"
+								class="px-4 py-2 bg-error text-white hover:bg-error/85 transition-colors font-display text-sm tracking-widest uppercase"
+							>
+								Confirm Delete
+							</button>
+						</form>
+						<button
+							type="button"
+							onclick={() => (pendingDeleteId = null)}
+							class="px-4 py-2 bg-surface-elevated hover:bg-accent-track text-text-secondary hover:text-text-primary transition-colors font-body text-sm"
+						>
+							Cancel
+						</button>
+					</div>
+				</div>
+			{/if}
 
-			{#if data.routines.length === 0}
-				<div class="bg-surface p-8 text-center" style="box-shadow: var(--shadow-elevated);">
-					<p class="text-text-secondary">No routines yet</p>
+			{#if filteredRoutines.length === 0}
+				<div
+					class="bg-surface border border-accent-track p-10 text-center space-y-4"
+					style="box-shadow: var(--shadow-elevated);"
+				>
+					<p class="text-text-secondary font-body">
+						{data.routines.length === 0
+							? 'No routines yet.'
+							: 'No routines match your filter.'}
+					</p>
+					{#if searchQuery || filterMode !== 'all'}
+						<button
+							type="button"
+							onclick={() => {
+								searchQuery = '';
+								filterMode = 'all';
+							}}
+							class="inline-flex items-center gap-2 px-5 py-2.5 bg-surface-elevated hover:bg-accent-track text-text-primary transition-colors font-body text-sm uppercase tracking-wider"
+						>
+							Reset filters
+						</button>
+					{/if}
 				</div>
 			{:else}
-				<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-					{#each data.routines as routine}
+				<div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+					{#each filteredRoutines as routine (routine.id)}
 						<RoutineCard
 							routine={{
 								id: routine.id,
@@ -145,8 +201,8 @@
 								isCustom: routine.isCustom ?? null,
 								userId: routine.userId ?? null
 							}}
-							showActions={!!data.user}
-							onDelete={handleDelete}
+							showActions={!!data.user && routine.userId === data.user.id}
+							onDelete={(id) => (pendingDeleteId = id)}
 						/>
 					{/each}
 				</div>
@@ -154,12 +210,5 @@
 		</section>
 	</main>
 
-	<!-- Footer -->
-	<footer class="border-t-2 border-accent-track mt-auto">
-		<div class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-8">
-			<p class="text-text-muted text-sm text-center font-body">
-				STRTCHY — MOVE BETTER
-			</p>
-		</div>
-	</footer>
+	<AppFooter user={data.user} />
 </div>
