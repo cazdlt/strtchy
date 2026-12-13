@@ -31,7 +31,7 @@ Single source of truth for where **Strtchy** stands today, what is next in the b
   - BetterAuth v1 email/password authentication with CSRF protection, secure production cookies, rate limiting (`src/hooks.server.ts`), and Resend-backed password reset emails.
   - Multi-tenant ownership isolation on all user queries and mutations; built-in seed records (`isCustom: false`) are protected from user modification.
   - **Guest Practice Mode**: unauthenticated visitors can browse and practice built-in routines via an HttpOnly `strtchy_guest_id` cookie; guest practices are automatically claimed on signup/login.
-  - Public English landing page (`/`) and legal pages (`/terms`, `/privacy`); no cookie banner required (strictly necessary session/guest cookies only).
+  - Public English landing page (`/`), legal pages (`/terms`, `/privacy`), and custom error pages (`+error.svelte`, `error.html` with `requestId` reference); no cookie banner required (strictly necessary session/guest cookies only).
 - **API & AI Integration**
   - Authenticated REST API (`/api/movements`, `/api/routines`, `/api/practices`, `/api/practices/stats`) supporting both session cookies and `Authorization: Bearer strtchy_...` API keys managed in `/profile`.
   - Streamable HTTP **MCP Server** (`/api/mcp`) exposing 16 tools, 3 resources, and 1 prompt (`design-recovery-routine`) for AI assistants.
@@ -63,6 +63,7 @@ Items still to verify/enable in live production:
 
 ### P2 — Product & Content
 
+- **Multi-language (`en` / `es`)**: Expand `src/lib/i18n/` beyond landing copy and add a user locale switcher.
 - **3D Art Next Tiers**: Evaluate looping exercise videos and/or live Three.js playback beyond static renders (see `spikes/3d-figures/FINDINGS.md`).
 - **Practice History & Analytics**: Richer streaks, volume/time trends, and routine completion insights on `/practices`.
 - **Routine Sharing / Templates**: Shareable read-only routine links or importable templates.

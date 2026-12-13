@@ -24,8 +24,10 @@ Technical reference for how **Strtchy** is structured and implemented. For visua
 src/
 ├── hooks.server.ts           # Sentry init/handle, request logging, rate limiting, session, route guards
 ├── hooks.client.ts           # Client Sentry + error-only Session Replay
+├── error.html                # Static fallback page for fatal root-layout errors
 ├── routes/
 │   ├── +layout.svelte        # Global shell, theme, Umami script
+│   ├── +error.svelte         # App error boundary (404/403/429/500+) with requestId reference
 │   ├── +page.svelte          # Landing page (anon) or dashboard (authenticated)
 │   ├── login/, register/, forgot-password/, reset-password/
 │   ├── movements/, movement/[id]/, movement/[id]/edit/, movement/create/
@@ -49,6 +51,7 @@ src/
     ├── api/                  # Bearer token auth, API key hashing, error formatting
     ├── composables/          # PracticeSession.svelte.ts, PracticeTimer.svelte.ts
     ├── db/                   # Drizzle client, schema.ts, helpers/
+    ├── i18n/                 # Typed copy dictionaries (landing.ts)
     ├── mcp/server.ts         # MCP tools, resources, and prompts
     ├── seed/                 # Built-in seed data (37 movements, 6 routines)
     ├── server/               # guest.ts, logger.ts, rate-limit.ts
