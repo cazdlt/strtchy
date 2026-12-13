@@ -34,6 +34,7 @@ Concise operating rules and pointers for AI agents working in this repo. Detaile
 - **Auth & Guards**: `src/lib/auth.ts` (BetterAuth v1 + official `better-auth/adapters/drizzle` + Resend password reset), `src/hooks.server.ts` (Sentry, JSON request logging, rate limiting, session, route guards), `src/lib/server/guest.ts` (guest cookie & claim).
 - **Practice Player**: `src/lib/composables/PracticeSession.svelte.ts`, `src/lib/composables/PracticeTimer.svelte.ts`, `src/lib/utils/audio.ts`, `src/lib/utils/wakeLock.ts`, `src/routes/practice/[id]/+page.svelte`.
 - **3D Art & Cues**: `src/lib/art/` (`index.ts`, `manifest.json`, `aliases.ts`), `static/assets/`, `static/audio/cues/`.
+- **UI Shell & Landing i18n**: `src/components/ui/PageHeader.svelte`, `src/components/ui/AppFooter.svelte`, `src/components/ui/RoutineCard.svelte`, `src/components/ui/MovementCard.svelte`, `src/lib/components/LandingPage.svelte`, `src/lib/i18n/landing.ts`.
 - **API & MCP**: `src/routes/api/`, `src/lib/api/`, `src/lib/mcp/server.ts`, `src/lib/validation/`.
 - **Observability**: `src/hooks.server.ts`, `src/hooks.client.ts`, `src/lib/server/logger.ts`, `src/lib/analytics.ts`.
 
@@ -71,5 +72,6 @@ npm run db:push        # Dev-only schema sync
 ## Known Quirks
 
 - PostCSS warnings during Vite build are expected and harmless.
+- **Tailwind v4 `text-base` color collision**: `tailwind.config.js` maps `colors.base = "var(--color-base)"`, so Tailwind's `text-base` / `sm:text-base` compiles to `color: var(--color-base)` instead of `font-size: 1rem`. Never use `text-base` for font size — use `text-[1rem]` / `sm:text-[1rem]` (or omit to inherit body 1rem).
 - `docs/internal/` is gitignored and holds local cost/deploy scratch notes.
 - `src/lib/db/schema.ts` retains plural alias exports (`users`, `sessions`, `accounts`, `verifications`) temporarily for backward compatibility with older imports.

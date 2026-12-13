@@ -3,7 +3,10 @@
 
 declare global {
   namespace App {
-    // interface Error {}
+    interface Error {
+      message: string;
+      requestId?: string;
+    }
     interface Locals {
       user: any | null;
       session: any | null;

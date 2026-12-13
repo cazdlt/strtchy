@@ -191,8 +191,10 @@ font-mono text-sm text-accent-primary
 **Body**:
 
 ```css
-font-body text-base text-text-secondary
+font-body text-[1rem] text-text-secondary
 ```
+
+> **Tailwind v4 Warning (`text-base`)**: `tailwind.config.js` maps `colors.base` to `var(--color-base)`, so `text-base` / `sm:text-base` resolves to `color: var(--color-base)` (invisible on `bg-base`) instead of `font-size: 1rem`. Always use `text-[1rem]` / `sm:text-[1rem]` for 16px text, or rely on the inherited body font size.
 
 **Button Text**:
 
@@ -240,12 +242,12 @@ rounded-none
 border-radius: 0;
 ```
 
-### 3. Top Border Accents
+### 3. Hairline Borders & Editorial Framing
 
-Cards feature a thick top border accent in the primary blue:
+Cards and containers use crisp `1px` track borders (`border border-accent-track`) paired with warm `--shadow-elevated`. Reserve thick `border-t-4` accents for active or highlighted elements (such as selected tabs or primary practice-player states) rather than repeating heavy bars on every card.
 
 ```css
-border-t-4 border-t-accent-primary
+border border-accent-track
 ```
 
 ### 4. Elevation & Shadows
@@ -335,31 +337,21 @@ transition-colors
 
 ### Cards
 
-**Routine Card** (Primary focus):
+**Routine & Movement Cards** (Editorial media stage + clean footer):
 
 ```css
-group relative bg-surface p-5
-hover:-translate-y-0.5 transition-all duration-200
-border-t-4 border-t-accent-primary
+group bg-surface border border-accent-track
+hover:border-accent-primary/60 hover:-translate-y-0.5
+transition-all duration-200 flex flex-col overflow-hidden
 style="box-shadow: var(--shadow-elevated);"
-```
-
-**With blue glow overlay**:
-
-```css
-<!-- Blue glow on hover -->
-<div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" 
-     style="box-shadow: inset 0 0 30px rgba(91, 141, 184, 0.1);"></div>
 ```
 
 **List Item** (Recent activity, practices):
 
 ```css
-group flex items-center gap-4 p-4
-bg-surface hover:bg-surface-elevated
-transition-colors duration-150
-border-b border-accent-track last:border-b-0
-style="box-shadow: var(--shadow-elevated);" <!-- on first item -->
+group flex items-center gap-4 p-4 sm:p-5
+hover:bg-surface-elevated transition-colors duration-150
+/* inside a bg-surface border border-accent-track divide-y divide-accent-track container */
 ```
 
 **Quick Action Card**:
@@ -417,27 +409,29 @@ focus:border-accent-primary focus:outline-none
 <Play weight="fill" size={14} class="text-accent-primary" />
 ```
 
-### Navigation
+### Navigation & Shell
 
-**Page Header**:
+**Page Header (`PageHeader.svelte`)**:
 
-- Fixed top, minimal
-- Logo: Geometric wordmark (if present)
-- Nav items: Uppercase, tracking-wide
+- Sticky top bar (`bg-base/95 backdrop-blur-md border-b border-accent-track`)
+- Logo wordmark (`STRTCHY`) or contextual `backUrl`
+- Desktop nav (`Routines`, `Movements`, plus `History` & `Profile` when signed in, or `Log in` & `Sign up` for guests) with active route highlighting
 - Theme toggle: Sun/moon icon
+- Mobile drawer (`md:hidden`) triggered by the menu button and closed via `Escape` or navigation
 
-**Mobile Nav**:
+**App Footer (`AppFooter.svelte`)**:
 
-- Hamburger menu on small screens
-- Full-screen overlay
+- Minimal editorial footer shared across landing and inner pages (`STRTCHY | Move better, every day.` + consistent navigation & legal links)
 
 ---
 
 ## Page Patterns
 
-### Hero Section
+### Hero & Section Headings
 
-**Stats Bar** (for logged-in users):
+- Avoid decorative eyebrow kickers above `<h1>` headings (`"Routine"`, `"Movement"`, `"Legal"`, `"Get started"`). Lead directly with the page title and concise supporting context or metadata.
+- Keep creation CTAs (`New Routine`, `New Movement`) inline in the page header bar rather than dedicating a separate section above the grid.
+- Use monogram initials (`Bebas Neue`) instead of emojis for user avatars and UI icons.
 
 ```css
 <div class="flex items-center gap-8 py-4">
@@ -575,8 +569,8 @@ html, body, div, span, p, a, button, input, textarea {
 ✅ **Sharp corners** - NO rounded corners, geometric aesthetic  
 ✅ **Warm-tinted shadows** - coral/orange undertones, not harsh black  
 ✅ **Athletic display typography** - Bebas Neue for impact  
-✅ **Track lines** - gymnasium-inspired separators  
-✅ **Top border accents** - blue accent on cards  
+✅ **Track lines & hairline framing** - gymnasium-inspired separators and `1px` card borders  
+✅ **No eyebrow kickers** - direct headlines without decorative pre-titles  
 ✅ **Generous spacing** - breathing room, not dense  
 ✅ **Direct language** - uppercase, tracking-wide, no corporate jargon  
 ✅ **Geometric minimalism** - clean lines, no ornamentation

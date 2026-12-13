@@ -236,6 +236,7 @@ const baseHandleError: HandleServerError = ({
 
   return {
     message: status === 404 ? "Not found" : "An unexpected error occurred",
+    requestId,
   };
 };
 
