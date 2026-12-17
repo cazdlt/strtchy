@@ -98,12 +98,13 @@
 	}
 
 	// Audio controller
-	const audio = createAudioController(session.settings.audioEnabled, session.settings.voiceEnabled);
+	const audio = createAudioController(session.settings.audioEnabled, session.settings.voiceEnabled, getLocale());
 	session.setAudio(audio);
 
 	$effect(() => {
 		audio.setEnabled(session.settings.audioEnabled);
 		audio.setVoiceEnabled(session.settings.voiceEnabled);
+		audio.setLocale(locale);
 	});
 
 	// Hydrate from existing server data or localStorage

@@ -58,7 +58,7 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 - **Google OAuth** *(done)*: Live in production (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` configured in VM), automatic guest claim on OAuth callback, and "Continue with Google" button on `/login` and `/register`.
 - **Litestream B2 Restore Drill** *(done `2026-12-13 UTC`)*: Verified active replication to `strtchy-prod` B2 bucket and non-destructive restore (`PRAGMA integrity_check = ok`).
 - **Uptime Monitor** *(done `2026-12-13 UTC`)*: Sentry Uptime Monitor `Strtchy Health` (`#11258524`) active polling `GET https://strtchy.kolibrika.com/api/health` every 60s.
-- **Mobile Web & PWA Audit** *(human device testing)*: End-to-end test and polish on real phones (iOS Safari + Android Chrome) — landing, guest flow, Practice Player touch controls, Wake Lock, audio cues, safe areas, and PWA installability.
+- **Mobile Web & PWA Audit** *(human device testing — only PWA installability left)*: End-to-end test on real phones (iOS Safari + Android Chrome) — landing, guest flow, Practice Player touch controls, Wake Lock, audio cues, and safe areas verified; only **PWA installability** check remains.
 
 ### P1 — Acquisition Assets (Fast to Ship, Unlock Distribution)
 
@@ -66,12 +66,13 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 - **Niche Hook Routines** *(done)*: Added 4 built-in routines (*Post-Run Mobility*, *Desk Neck & Back Reset*, *Pre-Squat Warmup*, *Before-Bed Unwind*) reusing existing movements.
 - **Public Integrations / MCP Docs Page** *(done)*: Public `/integrations` page with copy-paste Claude Code / Claude Desktop / Cursor / HTTP MCP configs, Hevy/Garmin workflow example, and REST API reference.
 - **Multi-language (`en` / `es`) — UI, SEO & Catalog** *(done)*: `/es/...` routing via SvelteKit `reroute`, SSR `<html lang>` + cookie persistence, `EN / ES` switcher, bilingual `hreflang` + `/sitemap.xml`, full UI/docs/legal translations, and Spanish catalog for all 37 built-in movements & 8 routines.
-- **Spanish Voice Cues (Audio MP3s)**: Generate and wire localized Spanish voice cues (`static/audio/cues/es/*.mp3` + utility cues) for the Practice Player so Spanish sessions are fully hands-free.
+- **Spanish Voice Cues (Audio MP3s)** *(done)*: Generated all 44 normalized Spanish voice cues (`static/audio/cues/es/*.mp3`, macOS `Paulina` + `-19 LUFS` loudnorm) and wired locale-aware cue loading in `AudioController` (`src/lib/utils/audio.ts`) + `/practice/[id]`.
 
 ### Pendientes Humanos / Ops (Solo intervención manual)
 
-1. **Auditoría en dispositivo real (Mobile Web & PWA)**:
-   - Probar en **iOS Safari** y **Android Chrome**: flujo invitado desde landing o `/routine/[id]/play`, controles táctiles del player, Wake Lock, voice cues con pantalla bloqueada/silencio, safe areas e instalación PWA.
+1. **Auditoría en dispositivo real (solo falta PWA)**:
+   - Ya validados en móvil: flujo invitado, controles táctiles del player, Wake Lock, voice cues y safe areas.
+   - Pendiente: verificar instalación **PWA** en **iOS Safari** y **Android Chrome**.
    - *(Opcional futuro)* Si en algún momento quieres redundancia externa fuera de Sentry, desplegar **Uptime Kuma** en tu home server apuntando a `https://strtchy.kolibrika.com/api/health`.
 
 ### Distribution & Growth Track (Main Human Bottleneck — Starts Right After P0)

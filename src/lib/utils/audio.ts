@@ -1,4 +1,5 @@
 import { resolveAudioCueSlug, isKnownAudioCue, type MovementInput } from '$lib/art/aliases';
+import type { Locale } from '$lib/i18n';
 
 export type SoundType =
   | "countdown"
@@ -20,13 +21,15 @@ export class AudioController {
   audioContext: AudioContext | null = null;
   isEnabled = true;
   isVoiceEnabled = true;
+  locale: Locale = 'en';
 
   private bufferCache = new Map<string, AudioBuffer>();
   private activeSources: AudioBufferSourceNode[] = [];
 
-  constructor(enabled = true, voiceEnabled = true) {
+  constructor(enabled = true, voiceEnabled = true, locale: Locale = 'en') {
     this.isEnabled = enabled;
     this.isVoiceEnabled = voiceEnabled;
+    this.locale = locale;
   }
 
   ensureAudioContext(): AudioContext | null {
@@ -58,6 +61,16 @@ export class AudioController {
     this.isVoiceEnabled = enabled;
   }
 
+  setLocale(locale: Locale) {
+    if (this.locale === locale) return;
+    this.locale = locale;
+    this.bufferCache.clear();
+  }
+
+  private getCueUrl(slug: string, locale = this.locale): string {
+    return locale === 'es' ? `/audio/cues/es/${slug}.mp3` : `/audio/cues/${slug}.mp3`;
+  }
+
   /**
    * Preloads an audio cue buffer into memory for zero-latency playback.
    */
@@ -78,7 +91,10 @@ export class AudioController {
     if (!ctx) return null;
 
     try {
-      const res = await fetch(`/audio/cues/${slug}.mp3`);
+      let res = await fetch(this.getCueUrl(slug));
+      if (!res.ok && this.locale !== 'en') {
+        res = await fetch(this.getCueUrl(slug, 'en'));
+      }
       if (!res.ok) return null;
       const arrayBuffer = await res.arrayBuffer();
       const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
@@ -160,7 +176,7 @@ export class AudioController {
     if (typeof window !== "undefined") {
       setTimeout(() => {
         try {
-          const sound = new Audio(`/audio/cues/${slug}.mp3`);
+          const sound = new Audio(this.getCueUrl(slug));
           sound.volume = 0.45;
           sound.play().catch(() => {});
         } catch {}
@@ -411,7 +427,8 @@ export class AudioController {
 
 export function createAudioController(
   enabled = true,
-  voiceEnabled = true
+  voiceEnabled = true,
+  locale: Locale = 'en'
 ): AudioController {
-  return new AudioController(enabled, voiceEnabled);
+  return new AudioController(enabled, voiceEnabled, locale);
 }
