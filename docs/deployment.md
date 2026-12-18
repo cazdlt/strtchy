@@ -59,6 +59,18 @@ Then SSH in, create `.env.production` (`chmod 600`), and initialize the database
 ./scripts/docker/deploy.sh --seed
 ```
 
+### 4. Promote or Demote an Admin User
+
+Use `scripts/db/set-admin.ts` (uses `better-sqlite3` directly so it runs inside the production container):
+
+```bash
+# Local dev
+npx tsx scripts/db/set-admin.ts you@example.com admin
+
+# Production VM (inside SSH session)
+docker compose --env-file .env.production exec -T -e DATABASE_URL=/app/data/prod/local.db strtchy npx tsx scripts/db/set-admin.ts you@example.com admin
+```
+
 ---
 
 ## Environment Variables & Secrets

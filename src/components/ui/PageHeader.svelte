@@ -17,7 +17,7 @@
 		maxWidth = 'max-w-5xl',
 		children = undefined
 	}: {
-		user?: { id: string; name?: string | null; image?: string | null } | null;
+		user?: { id: string; name?: string | null; image?: string | null; role?: string | null } | null;
 		showNav?: boolean;
 		backUrl?: string | null;
 		backText?: string | null;
@@ -42,6 +42,15 @@
 	);
 	const isHistoryActive = $derived(pathname.startsWith('/practices'));
 	const isProfileActive = $derived(pathname.startsWith('/profile'));
+	const isAdminActive = $derived(pathname.startsWith('/admin'));
+	const isAdminUser = $derived(
+		Boolean(
+			user?.role
+				?.split(',')
+				.map((r) => r.trim())
+				.includes('admin')
+		)
+	);
 
 	function closeMobileMenu() {
 		mobileMenuOpen = false;
@@ -172,6 +181,16 @@
 								<User weight="duotone" size={18} />
 								<span class="hidden lg:inline">{m.nav.profile}</span>
 							</a>
+							{#if isAdminUser}
+								<a
+									href="/admin"
+									class="px-3.5 py-2 transition-colors duration-150 text-sm font-mono uppercase tracking-wider whitespace-nowrap {isAdminActive
+										? 'text-accent-primary bg-surface'
+										: 'text-text-muted hover:text-text-primary hover:bg-surface'}"
+								>
+									Admin
+								</a>
+							{/if}
 						{:else}
 							<a
 								href={lhref('/login', locale)}
@@ -247,6 +266,17 @@
 					>
 						{m.nav.profile}
 					</a>
+					{#if isAdminUser}
+						<a
+							href="/admin"
+							onclick={closeMobileMenu}
+							class="py-3 px-3 transition-colors font-mono text-sm uppercase tracking-wider border-t border-accent-track {isAdminActive
+								? 'text-accent-primary bg-surface-elevated'
+								: 'text-text-muted hover:text-text-primary hover:bg-surface-elevated'}"
+						>
+							Admin
+						</a>
+					{/if}
 				{:else}
 					<a
 						href={lhref('/login', locale)}

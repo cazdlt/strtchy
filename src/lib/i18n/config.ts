@@ -22,7 +22,9 @@ const NON_LOCALIZED_PREFIXES = [
 	'/registerSW.js',
 	'/sitemap.xml',
 	'/robots.txt',
-	'/og-image.png'
+	'/og-image.png',
+	'/admin',
+	'/admin/'
 ];
 
 export function isLocale(value: unknown): value is Locale {

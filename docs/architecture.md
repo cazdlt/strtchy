@@ -125,14 +125,20 @@ Every request passes through `sequence(Sentry.sentryHandle(), requestObservabili
    - Auth `POST` endpoints (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/api/auth/*`): **15 req/min per IP+path**.
    - `/api/*`: **60 req/min per IP**.
 3. **Session Resolution**: Fetches BetterAuth session into `event.locals.user` / `event.locals.session` and tags Sentry user ID.
-4. **Route Guards**: Unauthenticated requests to `/routine/create`, `/routine/*/edit`, `/movement/create`, `/movement/*/edit`, `/practices`, and `/profile` redirect to `/login?redirectTo=...`.
+4. **Route Guards**: Unauthenticated requests to `/routine/create`, `/routine/*/edit`, `/movement/create`, `/movement/*/edit`, `/practices`, `/profile`, and `/admin` redirect to `/login?redirectTo=...`. Authenticated non-admin requests to `/admin` return `403 Forbidden`.
 
 ### BetterAuth (`src/lib/auth.ts`)
 
-- Uses official `drizzleAdapter(db, { schema, provider: "sqlite" })` and `sveltekitCookies(getRequestEvent)`.
+- Uses official `drizzleAdapter(db, { schema, provider: "sqlite" })`, the `admin({ defaultRole: "user", adminRoles: ["admin"] })` plugin, and `sveltekitCookies(getRequestEvent)`.
 - Enforces `BETTER_AUTH_SECRET` on startup in production (`NODE_ENV === "production"` and `!building`).
 - Enforces `disableCSRFCheck: false` and `useSecureCookies: process.env.NODE_ENV === "production"`.
 - Password reset emails are sent via **Resend** (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`); if unset locally, reset URLs log to stdout as JSON.
+
+### Admin Console & RBAC (`src/lib/server/admin.ts`, `/admin`)
+
+- `user.role` (`user` | `admin`) and `user.banned` / `banReason` / `banExpires` are managed by BetterAuth's `admin` plugin.
+- `isAdmin`, `requireAdmin`, and `requireAdminApi` guard server loads, form actions, and admin endpoints; `validateApiKey` rejects banned users.
+- `/admin` (English-only, `noindex`, excluded from localization/sitemap) provides operational overview metrics, a filterable feedback inbox, and user role/ban management with self-demote and self-ban protections.
 
 ### Multi-Tenancy & Ownership
 
