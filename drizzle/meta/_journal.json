@@ -50,6 +50,13 @@
       "when": 1797555469792,
       "tag": "0006_early_gauntlet",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797557712793,
+      "tag": "0007_cuddly_silver_sable",
+      "breakpoints": true
     }
   ]
 }
