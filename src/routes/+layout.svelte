@@ -32,9 +32,17 @@
 		}
 	});
 
-	// Initialize theme on mount
+	// Initialize theme and sync IANA timezone cookie for DST-safe streak calculations
 	onMount(() => {
 		initTheme();
+		try {
+			const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+			if (tz && !document.cookie.includes(`strtchy_tz=${encodeURIComponent(tz)}`)) {
+				document.cookie = `strtchy_tz=${encodeURIComponent(tz)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+			}
+		} catch {
+			// Ignore environments without Intl timeZone support
+		}
 	});
 </script>
 

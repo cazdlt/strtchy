@@ -1,0 +1,2 @@
+CREATE INDEX `idx_practice_data_log_status` ON `practice_data` (`practice_log_id`,`status`);--> statement-breakpoint
+CREATE INDEX `idx_practice_logs_user_started` ON `practice_logs` (`user_id`,`started_at`);

@@ -2,6 +2,7 @@ import { json } from "@sveltejs/kit";
 import { validateBearerToken, requireAuth } from "$lib/api/auth";
 import { formatApiError } from "$lib/api/errors";
 import { getPracticeStats, ForbiddenError } from "$lib/db/helpers/practices";
+import { parseAnalyticsRange, resolveTimeZone } from "$lib/utils/practice-analytics";
 import type { RequestEvent } from "./$types";
 
 async function getAuthUser(event: RequestEvent) {
@@ -12,15 +13,24 @@ async function getAuthUser(event: RequestEvent) {
   return user;
 }
 
-// GET /api/practices/stats - Get aggregated practice statistics (authenticated)
+/**
+ * GET /api/practices/stats - Get aggregated practice analytics (authenticated).
+ * Accepts `?range=7d|30d|90d|all` (default `30d`) and `?tz=<IANA>`.
+ */
 export async function GET(event: RequestEvent) {
   try {
     const user = await getAuthUser(event);
     requireAuth(user);
 
-    const daysParam = event.url.searchParams.get("days");
-    const days = daysParam ? Math.max(1, parseInt(daysParam, 10)) : 30;
-    const stats = await getPracticeStats(days, user.id);
+    const range = parseAnalyticsRange(event.url.searchParams.get("range"));
+    const timeZone = resolveTimeZone(
+      event.url.searchParams.get("tz") ?? event.cookies.get("strtchy_tz"),
+    );
+    const stats = await getPracticeStats({
+      userId: user.id,
+      range,
+      timeZone,
+    });
 
     return json({ success: true, stats });
   } catch (err) {

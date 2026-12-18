@@ -197,3 +197,6 @@ Practice execution state is managed by Svelte 5 rune-based classes rather than m
   - Cookieless script loaded directly from `PUBLIC_UMAMI_SRC` (`https://cloud.umami.is/script.js` by default) only when `PUBLIC_UMAMI_WEBSITE_ID` is set — intentionally not proxied first-party so user adblockers and tracking protection are respected.
   - Custom product events: `practice_started`, `practice_completed`, `guest_claimed`, `signup`, `routine_created`.
   - **Cloudflare Web Analytics (RUM)** auto-injection is disabled on the `kolibrika.com` zone (`rum: off`, `auto_install: false`) to avoid duplicating Umami and triggering CORS/SRI console errors when `static.cloudflareinsights.com` is blocked by DNS/adblockers.
+- **Practice Analytics Engine (`src/lib/utils/practice-analytics.ts`, `src/lib/db/helpers/practices.ts`)**:
+  - Pure aggregation for `active_today` / `at_risk` / `inactive` streaks, 84-day (12-week) consistency matrix, range-adaptive volume series (`7d` / `30d` / `90d` / `all`), and period-over-period deltas.
+  - Uses the `strtchy_tz` IANA time zone cookie (synced from the client) for DST-accurate day bucketing, backed by composite SQLite indexes on `practice_logs(user_id, started_at)` and `practice_data(practice_log_id, status)`.

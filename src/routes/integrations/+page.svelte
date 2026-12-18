@@ -122,8 +122,8 @@
 			id: 'curl-stats',
 			title: t.integrations.rest.curlTitles.fetchStats,
 			method: 'GET',
-			path: '/api/practices/stats?days=30',
-			code: `curl -s "${SITE_URL}/api/practices/stats?days=30" \\
+			path: '/api/practices/stats?range=30d',
+			code: `curl -s "${SITE_URL}/api/practices/stats?range=30d" \\
   -H "Authorization: Bearer strtchy_YOUR_API_KEY"`
 		}
 	]);

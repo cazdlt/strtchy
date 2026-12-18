@@ -240,7 +240,7 @@ EOF
     echo ""
     echo "=== Testing Practice Endpoints ==="
     test_endpoint "GET all practices" "GET" "/api/practices" "200"
-    test_endpoint "GET practice stats" "GET" "/api/practices/stats?days=30" "200"
+    test_endpoint "GET practice stats" "GET" "/api/practices/stats?range=30d" "200"
 
     if [ -n "$NATIVE_ROUTINE_ID" ]; then
         test_endpoint "POST log practice" "POST" "/api/practices" "201" "{\"routineId\":\"$NATIVE_ROUTINE_ID\",\"notes\":\"Post-workout stretch\",\"rating\":5}" "$API_KEY"

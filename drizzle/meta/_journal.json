@@ -43,6 +43,13 @@
       "when": 1797555034455,
       "tag": "0005_bent_sphinx",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797555469792,
+      "tag": "0006_early_gauntlet",
+      "breakpoints": true
     }
   ]
 }

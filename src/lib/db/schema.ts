@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
 
 // BetterAuth tables
@@ -151,45 +151,57 @@ export const routineMovements = sqliteTable("routine_movements", {
   notes: text("notes"),
 });
 
-export const practiceLogs = sqliteTable("practice_logs", {
-  id: text("id").primaryKey(),
-  routineId: text("routine_id")
-    .references(() => routines.id)
-    .notNull(),
-  userId: text("user_id").references(() => users.id),
-  guestId: text("guest_id"),
-  startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
-  completedAt: integer("completed_at", { mode: "timestamp" }),
-  duration: integer("duration"), // in seconds
-  notes: text("notes"),
-});
+export const practiceLogs = sqliteTable(
+  "practice_logs",
+  {
+    id: text("id").primaryKey(),
+    routineId: text("routine_id")
+      .references(() => routines.id)
+      .notNull(),
+    userId: text("user_id").references(() => users.id),
+    guestId: text("guest_id"),
+    startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    duration: integer("duration"), // in seconds
+    notes: text("notes"),
+  },
+  (table) => [
+    index("idx_practice_logs_user_started").on(table.userId, table.startedAt),
+  ],
+);
 
-export const practiceData = sqliteTable("practice_data", {
-  id: text("id").primaryKey(),
-  practiceLogId: text("practice_log_id")
-    .references(() => practiceLogs.id, { onDelete: "cascade" })
-    .notNull(),
-  // Snapshot of movement metadata at practice time (self-contained historical record)
-  movementId: text("movement_id").notNull(),
-  movementName: text("movement_name").notNull(),
-  movementType: text("movement_type", {
-    enum: ["timed", "reps", "weighted", "resistance_band"],
-  }).notNull(),
-  targetType: text("target_type", { enum: ["time", "reps"] }).notNull(),
-  targetValue: integer("target_value").notNull(),
-  order: integer("order").notNull(),
-  setNumber: integer("set_number").notNull(),
-  side: text("side", { enum: ["left", "right"] }),
-  value: integer("value").notNull(),
-  weight: integer("weight"),
-  weightUnit: text("weight_unit", { enum: ["lbs", "kg", "bodyweight"] }),
-  customMeasurement: text("custom_measurement"),
-  rating: integer("rating"),
-  status: text("status", { enum: ["completed", "skipped"] })
-    .notNull()
-    .default("completed"),
-  completedAt: integer("completed_at", { mode: "timestamp" }).notNull(),
-});
+export const practiceData = sqliteTable(
+  "practice_data",
+  {
+    id: text("id").primaryKey(),
+    practiceLogId: text("practice_log_id")
+      .references(() => practiceLogs.id, { onDelete: "cascade" })
+      .notNull(),
+    // Snapshot of movement metadata at practice time (self-contained historical record)
+    movementId: text("movement_id").notNull(),
+    movementName: text("movement_name").notNull(),
+    movementType: text("movement_type", {
+      enum: ["timed", "reps", "weighted", "resistance_band"],
+    }).notNull(),
+    targetType: text("target_type", { enum: ["time", "reps"] }).notNull(),
+    targetValue: integer("target_value").notNull(),
+    order: integer("order").notNull(),
+    setNumber: integer("set_number").notNull(),
+    side: text("side", { enum: ["left", "right"] }),
+    value: integer("value").notNull(),
+    weight: integer("weight"),
+    weightUnit: text("weight_unit", { enum: ["lbs", "kg", "bodyweight"] }),
+    customMeasurement: text("custom_measurement"),
+    rating: integer("rating"),
+    status: text("status", { enum: ["completed", "skipped"] })
+      .notNull()
+      .default("completed"),
+    completedAt: integer("completed_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("idx_practice_data_log_status").on(table.practiceLogId, table.status),
+  ],
+);
 
 export const feedback = sqliteTable("feedback", {
   id: text("id").primaryKey(),

@@ -6,9 +6,22 @@ import {
   routineMovements,
   movements,
 } from "$lib/db/schema";
-import { eq, desc, asc, and, gte, lte, isNotNull, sql, count } from "drizzle-orm";
+import { eq, desc, asc, and, gte, lte, isNotNull, inArray, sql, count } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { calculateRoutineDuration, formatDuration } from "$lib/utils/formatting";
+import {
+  buildConsistencyGrid,
+  buildVolumeSeries,
+  computePeriodDelta,
+  computeStreaks,
+  parseAnalyticsRange,
+  rangeToDays,
+  resolveTimeZone,
+  shiftDayKey,
+  toLocalDayKey,
+  type AnalyticsRange,
+  type PracticeAnalytics,
+} from "$lib/utils/practice-analytics";
 import { getTargetTypeMap } from "$lib/validation/helpers/parsers";
 import type {
   PracticeCreateInput,
@@ -387,10 +400,20 @@ export async function deletePractice(practiceId: string, userId?: string) {
     .where(and(eq(practiceLogs.id, practiceId), eq(practiceLogs.userId, validUserId)));
 }
 
-export async function getPracticeStats(days: number = 30, userId?: string) {
-  const validUserId = requireValidUserId(userId);
+/**
+ * Computes full practice analytics (streaks, 12-week consistency grid, volume series,
+ * period deltas, and top routines/movements) in the user's IANA time zone.
+ */
+export async function getPracticeStats(options: {
+  userId?: string;
+  range?: AnalyticsRange | string | null;
+  timeZone?: string | null;
+}): Promise<PracticeAnalytics> {
+  const validUserId = requireValidUserId(options.userId);
+  const range = parseAnalyticsRange(options.range);
+  const timeZone = resolveTimeZone(options.timeZone);
   const now = new Date();
-  const cutoffDate = new Date(now.getTime() - days * 86400000);
+  const todayKey = toLocalDayKey(now, timeZone);
 
   const allCompleted = await db
     .select({
@@ -411,95 +434,254 @@ export async function getPracticeStats(days: number = 30, userId?: string) {
     )
     .orderBy(desc(practiceLogs.startedAt));
 
-  const recentPractices = allCompleted.filter(
-    (p) => p.startedAt >= cutoffDate,
-  );
-
   const totalDurationSeconds = allCompleted.reduce(
     (sum, p) => sum + (p.duration ?? 0),
     0,
   );
-  const periodDurationSeconds = recentPractices.reduce(
+  const lastPractice = allCompleted[0] ?? null;
+  const firstPractice = allCompleted[allCompleted.length - 1] ?? null;
+  const daysSinceLastPractice = lastPractice
+    ? Math.max(
+        0,
+        Math.floor((now.getTime() - lastPractice.startedAt.getTime()) / 86400000),
+      )
+    : null;
+
+  // Group all completed sessions by local calendar day for streaks & 12-week grid
+  const sessionsByDay = new Map<
+    string,
+    { sessions: number; durationSeconds: number }
+  >();
+  for (const p of allCompleted) {
+    const dayKey = toLocalDayKey(p.startedAt, timeZone);
+    const prev = sessionsByDay.get(dayKey) ?? { sessions: 0, durationSeconds: 0 };
+    prev.sessions += 1;
+    prev.durationSeconds += p.duration ?? 0;
+    sessionsByDay.set(dayKey, prev);
+  }
+
+  const streaks = computeStreaks(sessionsByDay.keys(), todayKey);
+  const consistencyGrid = buildConsistencyGrid(sessionsByDay, todayKey);
+
+  // Filter period & previous-period sessions using local calendar keys
+  const days = rangeToDays(range);
+  const startKey = days ? shiftDayKey(todayKey, -(days - 1)) : null;
+  const prevEndKey = startKey ? shiftDayKey(startKey, -1) : null;
+  const prevStartKey =
+    days && prevEndKey ? shiftDayKey(prevEndKey, -(days - 1)) : null;
+
+  const periodPractices = startKey
+    ? allCompleted.filter((p) => toLocalDayKey(p.startedAt, timeZone) >= startKey)
+    : allCompleted;
+
+  const previousPractices =
+    prevStartKey && prevEndKey
+      ? allCompleted.filter((p) => {
+          const k = toLocalDayKey(p.startedAt, timeZone);
+          return k >= prevStartKey && k <= prevEndKey;
+        })
+      : [];
+
+  const periodDurationSeconds = periodPractices.reduce(
+    (sum, p) => sum + (p.duration ?? 0),
+    0,
+  );
+  const prevDurationSeconds = previousPractices.reduce(
     (sum, p) => sum + (p.duration ?? 0),
     0,
   );
 
-  const lastPractice = allCompleted[0] ?? null;
-  const daysSinceLastPractice = lastPractice
-    ? Math.floor(
-        (now.getTime() - lastPractice.startedAt.getTime()) / 86400000,
-      )
-    : null;
+  const periodActiveDays = new Set(
+    periodPractices.map((p) => toLocalDayKey(p.startedAt, timeZone)),
+  ).size;
+
+  const avgDurationSeconds =
+    periodPractices.length > 0
+      ? Math.round(periodDurationSeconds / periodPractices.length)
+      : 0;
+
+  // Query set-level data only for sessions in the active period (or volume window)
+  const volumeCutoffKey =
+    range === "7d"
+      ? shiftDayKey(todayKey, -6)
+      : range === "30d"
+        ? shiftDayKey(todayKey, -35)
+        : range === "90d"
+          ? shiftDayKey(todayKey, -91)
+          : null;
+
+  const relevantIds = new Set<string>();
+  for (const p of periodPractices) relevantIds.add(p.id);
+  if (volumeCutoffKey) {
+    for (const p of allCompleted) {
+      if (toLocalDayKey(p.startedAt, timeZone) >= volumeCutoffKey) {
+        relevantIds.add(p.id);
+      }
+    }
+  }
+
+  const periodIdSet = new Set(periodPractices.map((p) => p.id));
+  const setsByPracticeId = new Map<string, number>();
+  let setsCompleted = 0;
+  let setsSkipped = 0;
+
+  const movementMap = new Map<
+    string,
+    {
+      movementId: string;
+      movementName: string;
+      movementType: "timed" | "reps" | "weighted" | "resistance_band";
+      setsCompleted: number;
+      setsSkipped: number;
+      totalValue: number;
+    }
+  >();
+
+  if (relevantIds.size > 0) {
+    const dataRows = await db
+      .select({
+        practiceLogId: practiceData.practiceLogId,
+        movementId: practiceData.movementId,
+        movementName: practiceData.movementName,
+        movementType: practiceData.movementType,
+        status: practiceData.status,
+        value: practiceData.value,
+      })
+      .from(practiceData)
+      .where(inArray(practiceData.practiceLogId, Array.from(relevantIds)));
+
+    for (const row of dataRows) {
+      if (row.status === "completed") {
+        setsByPracticeId.set(
+          row.practiceLogId,
+          (setsByPracticeId.get(row.practiceLogId) ?? 0) + 1,
+        );
+      }
+
+      if (!periodIdSet.has(row.practiceLogId)) continue;
+
+      if (row.status === "completed") {
+        setsCompleted += 1;
+      } else {
+        setsSkipped += 1;
+      }
+
+      const existing = movementMap.get(row.movementId) ?? {
+        movementId: row.movementId,
+        movementName: row.movementName,
+        movementType: row.movementType,
+        setsCompleted: 0,
+        setsSkipped: 0,
+        totalValue: 0,
+      };
+      if (row.status === "completed") {
+        existing.setsCompleted += 1;
+        existing.totalValue += row.value;
+      } else {
+        existing.setsSkipped += 1;
+      }
+      movementMap.set(row.movementId, existing);
+    }
+  }
+
+  const totalSetsAttempted = setsCompleted + setsSkipped;
+  const completionRatePercent =
+    totalSetsAttempted > 0
+      ? Math.round((setsCompleted / totalSetsAttempted) * 100)
+      : null;
 
   // Top routines in period
   const routineCounts = new Map<
     string,
-    { routineId: string; routineName: string; count: number; totalDuration: number }
+    {
+      routineId: string;
+      routineName: string;
+      sessions: number;
+      totalDurationSeconds: number;
+    }
   >();
-  for (const p of recentPractices) {
-    const key = p.routineId;
-    const prev = routineCounts.get(key) ?? {
+  for (const p of periodPractices) {
+    const prev = routineCounts.get(p.routineId) ?? {
       routineId: p.routineId,
       routineName: p.routineName ?? "Unknown",
-      count: 0,
-      totalDuration: 0,
+      sessions: 0,
+      totalDurationSeconds: 0,
     };
-    prev.count += 1;
-    prev.totalDuration += p.duration ?? 0;
-    routineCounts.set(key, prev);
+    prev.sessions += 1;
+    prev.totalDurationSeconds += p.duration ?? 0;
+    routineCounts.set(p.routineId, prev);
   }
 
-  // Top movements in period
-  const topMovementsRows = await db
-    .select({
-      movementId: practiceData.movementId,
-      movementName: practiceData.movementName,
-      movementType: practiceData.movementType,
-      setsCompleted: count(practiceData.id),
-      totalValue: sql<number>`sum(${practiceData.value})`,
-    })
-    .from(practiceData)
-    .innerJoin(practiceLogs, eq(practiceData.practiceLogId, practiceLogs.id))
-    .where(
-      and(
-        eq(practiceData.status, "completed"),
-        gte(practiceLogs.startedAt, cutoffDate),
-        eq(practiceLogs.userId, validUserId),
-      ),
-    )
-    .groupBy(practiceData.movementId, practiceData.movementName)
-    .orderBy(desc(count(practiceData.id)))
-    .limit(10);
+  const topRoutines = Array.from(routineCounts.values())
+    .sort((a, b) => b.sessions - a.sessions || b.totalDurationSeconds - a.totalDurationSeconds)
+    .slice(0, 6)
+    .map((r) => ({
+      ...r,
+      totalDurationFormatted: formatDuration(r.totalDurationSeconds),
+      avgDurationSeconds:
+        r.sessions > 0 ? Math.round(r.totalDurationSeconds / r.sessions) : 0,
+      sharePercent:
+        periodPractices.length > 0
+          ? Math.round((r.sessions / periodPractices.length) * 100)
+          : 0,
+    }));
+
+  const topMovements = Array.from(movementMap.values())
+    .filter((m) => m.setsCompleted > 0)
+    .sort((a, b) => b.setsCompleted - a.setsCompleted || b.totalValue - a.totalValue)
+    .slice(0, 6)
+    .map((m) => {
+      const total = m.setsCompleted + m.setsSkipped;
+      return {
+        ...m,
+        completionRatePercent: total > 0 ? Math.round((m.setsCompleted / total) * 100) : 100,
+      };
+    });
+
+  const volumeSeries = buildVolumeSeries(
+    allCompleted,
+    setsByPracticeId,
+    range,
+    timeZone,
+    todayKey,
+  );
 
   return {
-    periodDays: days,
+    range,
+    timeZone,
     allTime: {
-      totalPractices: allCompleted.length,
+      totalSessions: allCompleted.length,
       totalDurationSeconds,
       totalDurationFormatted: formatDuration(totalDurationSeconds),
+      firstPracticeAt: firstPractice?.startedAt ?? null,
+      lastPracticeAt: lastPractice?.startedAt ?? null,
+      daysSinceLastPractice,
     },
-    recentPeriod: {
-      practicesCount: recentPractices.length,
+    period: {
+      sessions: periodPractices.length,
+      activeDays: periodActiveDays,
       totalDurationSeconds: periodDurationSeconds,
       totalDurationFormatted: formatDuration(periodDurationSeconds),
+      avgDurationSeconds,
+      avgDurationFormatted: formatDuration(avgDurationSeconds),
+      setsCompleted,
+      setsSkipped,
+      completionRatePercent,
+      deltaDurationPercent: computePeriodDelta(
+        periodDurationSeconds,
+        prevDurationSeconds,
+        range,
+      ),
+      deltaSessionsPercent: computePeriodDelta(
+        periodPractices.length,
+        previousPractices.length,
+        range,
+      ),
     },
-    lastPractice: lastPractice
-      ? {
-          id: lastPractice.id,
-          routineId: lastPractice.routineId,
-          routineName: lastPractice.routineName,
-          startedAt: lastPractice.startedAt,
-          duration: lastPractice.duration,
-          durationFormatted:
-            lastPractice.duration != null
-              ? formatDuration(lastPractice.duration)
-              : null,
-          daysAgo: daysSinceLastPractice,
-        }
-      : null,
-    topRoutines: Array.from(routineCounts.values()).sort(
-      (a, b) => b.count - a.count,
-    ),
-    topMovements: topMovementsRows,
+    streaks,
+    consistencyGrid,
+    volumeSeries,
+    topRoutines,
+    topMovements,
   };
 }

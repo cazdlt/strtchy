@@ -722,21 +722,26 @@ const tools: McpToolDefinition<any>[] = [
   {
     name: "get_practice_stats",
     description:
-      "Get aggregated stretching and recovery statistics: total practices, total time stretched, days since last practice, top routines, and most practiced movements.",
+      "Get aggregated stretching and recovery analytics: streaks, 12-week consistency, volume series, period deltas, top routines, and most practiced movements.",
     requiresAuth: true,
     annotations: { readOnlyHint: true },
     schema: z.object({
-      days: z
-        .number()
-        .int()
-        .min(1)
-        .max(3650)
-        .default(30)
-        .describe("Number of days for the recent period breakdown (default 30)"),
+      range: z
+        .enum(["7d", "30d", "90d", "all"])
+        .default("30d")
+        .describe("Analytics time window: 7d, 30d, 90d, or all (default 30d)"),
+      timeZone: z
+        .string()
+        .optional()
+        .describe("Optional IANA time zone (e.g. 'America/Bogota', defaults to UTC)"),
     }),
     handler: async (args, ctx) => {
       const user = requireMcpUser(ctx);
-      return await getPracticeStats(args.days, user.id);
+      return await getPracticeStats({
+        userId: user.id,
+        range: args.range,
+        timeZone: args.timeZone,
+      });
     },
   },
 ];
@@ -998,7 +1003,7 @@ export async function handleJsonRpcMessage(
               },
             };
           }
-          const stats = await getPracticeStats(30, ctx.user.id);
+          const stats = await getPracticeStats({ userId: ctx.user.id, range: "30d" });
           return {
             jsonrpc: "2.0",
             id,

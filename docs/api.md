@@ -49,7 +49,7 @@ Enforced in `src/hooks.server.ts`:
 | `/api/routines/[id]` | `GET`, `PATCH`, `DELETE` | Required | Get, update (including `movementsData`), or delete a routine |
 | `/api/practices` | `GET`, `POST` | Required | List or log practice sessions |
 | `/api/practices/[id]` | `GET`, `PATCH`, `DELETE` | Required | Get, update, or delete a practice session |
-| `/api/practices/stats` | `GET` | Required | Aggregated practice statistics (`?days=30`) |
+| `/api/practices/stats` | `GET` | Required | Aggregated practice analytics (`?range=30d&tz=UTC`) |
 | `/api/mcp` | `GET`, `POST`, `DELETE`, `OPTIONS` | Optional for reads, required for writes | Streamable HTTP MCP server (JSON-RPC 2.0) |
 
 ---
@@ -227,10 +227,11 @@ Deletes a user-owned practice log and cascades its `practiceData`.
 
 ### `GET /api/practices/stats`
 
-Returns aggregated practice statistics for the authenticated user.
+Returns aggregated practice analytics (`PracticeAnalytics`) for the authenticated user, including streaks, 12-week consistency grid, time-bucketed volume series, period deltas, and top routines/movements.
 
 **Query Parameters:**
-- `days` — lookback window in days (default `30`, min `1`).
+- `range` — lookback window: `7d`, `30d` (default), `90d`, or `all`.
+- `tz` — optional IANA time zone (e.g. `America/Bogota`; falls back to `strtchy_tz` cookie or `UTC`).
 
 ---
 
@@ -284,7 +285,7 @@ curl -s -X POST https://strtchy.kolibrika.com/api/movements \
   -d '{"name":"Calf Stretch","type":"timed","defaultValue":30,"isBilateral":true}'
 
 # Practice stats (last 30 days)
-curl -s "https://strtchy.kolibrika.com/api/practices/stats?days=30" \
+curl -s "https://strtchy.kolibrika.com/api/practices/stats?range=30d" \
   -H "Authorization: Bearer strtchy_YOUR_API_KEY"
 ```
 
