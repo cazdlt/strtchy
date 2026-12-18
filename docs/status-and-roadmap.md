@@ -88,8 +88,8 @@ Must-haves before sending external traffic to `strtchy.kolibrika.com`:
 
 - **Practice Reminders**: Web Push notifications and/or optional email reminders (via Resend) to drive repeat sessions.
 - **MCP Server Expansion**: Add prompts, tools, and workflow ergonomics based on real usage from early AI/fitness users.
-- **Practice History & Analytics**: Richer streaks, volume/time trends, and routine completion insights on `/practices` once users accumulate multi-week history.
-- **IAM & Role-Based Access Control (RBAC)**: Flexible role/permission model (initial example: `admin`, `instructor`/`coach`, `user` — exact roles TBD) via BetterAuth, enabling admin accounts for platform/content management and future instructor/trainer accounts alongside standard user accounts.
+- **Practice History & Analytics** *(done)*: Streaks (`active_today` / `at_risk` / `inactive` in IANA time zone), 12-week consistency grid, range-adaptive volume trends (`7d`/`30d`/`90d`/`all`), period deltas, and interactive routine/movement breakdowns on `/practices` + `/api/practices/stats` + MCP.
+- **IAM & Role-Based Access Control (RBAC)** *(admin done; coach deferred)*: BetterAuth `admin` plugin (`user` / `admin` roles, ban enforcement across sessions & API keys, `scripts/db/set-admin.ts`, and `/admin` console for metrics, feedback triage, and user access). Instructor/coach accounts remain deferred until demand is validated.
 
 ### P3 — Later (After Validated Repeat Usage)
 

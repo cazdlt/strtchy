@@ -81,6 +81,58 @@ export interface PracticeMessages {
 		previous: string;
 		next: string;
 	};
+	analytics: {
+		ranges: {
+			'7d': string;
+			'30d': string;
+			'90d': string;
+			all: string;
+		};
+		momentumBanner: string;
+		kpi: {
+			currentStreak: string;
+			daySingular: string;
+			dayPlural: string;
+			activeToday: string;
+			atRisk: string;
+			bestStreak: string;
+			timeLabel: string;
+			sessionsLabel: string;
+			avgCompletion: string;
+			activeDays: string;
+			setsCompleted: string;
+			vsPrev: string;
+			allTimeTotal: string;
+		};
+		consistency: {
+			title: string;
+			less: string;
+			more: string;
+			dayLabels: [string, string, string]; // Mon, Wed, Fri
+			noSessions: string;
+			sessionsCount: string;
+			sessionSingular: string;
+			tapHint: string;
+		};
+		volume: {
+			title: string;
+			modeTime: string;
+			modeSessions: string;
+			setsCount: string;
+			tapHint: string;
+		};
+		breakdown: {
+			topRoutines: string;
+			topMovements: string;
+			filterHint: string;
+			clearFilter: string;
+			filteringBy: string;
+			sessionLog: string;
+			setsLabel: string;
+			completionRate: string;
+			noDataInPeriod: string;
+		};
+	};
 	relativeTime: {
 		justNow: string;
 		minutesAgo: string;
@@ -298,6 +350,58 @@ export const practiceEn: PracticeMessages = {
 		previous: 'Previous',
 		next: 'Next'
 	},
+	analytics: {
+		ranges: {
+			'7d': '7D',
+			'30d': '30D',
+			'90d': '90D',
+			all: 'ALL'
+		},
+		momentumBanner: 'Off to a strong start. Practice again tomorrow to build your first streak.',
+		kpi: {
+			currentStreak: 'CURRENT STREAK',
+			daySingular: '{count} DAY',
+			dayPlural: '{count} DAYS',
+			activeToday: 'Active today',
+			atRisk: 'Practice today to keep it alive',
+			bestStreak: 'Best: {count}d',
+			timeLabel: 'TIME ({range})',
+			sessionsLabel: 'SESSIONS ({range})',
+			avgCompletion: 'AVG / COMPLETION',
+			activeDays: '{count} active days',
+			setsCompleted: '{count} sets completed',
+			vsPrev: '{delta}% vs prev',
+			allTimeTotal: 'All-time: {total}'
+		},
+		consistency: {
+			title: 'CONSISTENCY · LAST 12 WEEKS',
+			less: 'Less',
+			more: 'More',
+			dayLabels: ['M', 'W', 'F'],
+			noSessions: 'Rest day',
+			sessionsCount: '{count} sessions',
+			sessionSingular: '1 session',
+			tapHint: 'Select a day to inspect'
+		},
+		volume: {
+			title: 'VOLUME TREND',
+			modeTime: 'Time',
+			modeSessions: 'Sessions',
+			setsCount: '{count} sets',
+			tapHint: 'Select a bar to inspect'
+		},
+		breakdown: {
+			topRoutines: 'TOP ROUTINES',
+			topMovements: 'TOP MOVEMENTS',
+			filterHint: 'Click a routine to filter log',
+			clearFilter: 'Clear filter',
+			filteringBy: 'Filtered:',
+			sessionLog: 'SESSION LOG',
+			setsLabel: '{count} sets',
+			completionRate: '{rate}% done',
+			noDataInPeriod: 'No completed sessions in this range.'
+		}
+	},
 	relativeTime: {
 		justNow: 'Just now',
 		minutesAgo: '{n}m ago',
@@ -514,6 +618,58 @@ export const practiceEs: PracticeMessages = {
 		inProgress: 'En curso',
 		previous: 'Anterior',
 		next: 'Siguiente'
+	},
+	analytics: {
+		ranges: {
+			'7d': '7D',
+			'30d': '30D',
+			'90d': '90D',
+			all: 'TODO'
+		},
+		momentumBanner: 'Buen comienzo. Practica mañana para iniciar tu primera racha.',
+		kpi: {
+			currentStreak: 'RACHA ACTUAL',
+			daySingular: '{count} DÍA',
+			dayPlural: '{count} DÍAS',
+			activeToday: 'Activo hoy',
+			atRisk: 'Practica hoy para mantenerla',
+			bestStreak: 'Mejor: {count}d',
+			timeLabel: 'TIEMPO ({range})',
+			sessionsLabel: 'SESIONES ({range})',
+			avgCompletion: 'PROMEDIO / CUMPLIMIENTO',
+			activeDays: '{count} días activos',
+			setsCompleted: '{count} series completadas',
+			vsPrev: '{delta}% vs anterior',
+			allTimeTotal: 'Histórico: {total}'
+		},
+		consistency: {
+			title: 'CONSTANCIA · ÚLTIMAS 12 SEMANAS',
+			less: 'Menos',
+			more: 'Más',
+			dayLabels: ['L', 'X', 'V'],
+			noSessions: 'Día de descanso',
+			sessionsCount: '{count} sesiones',
+			sessionSingular: '1 sesión',
+			tapHint: 'Toca un día para ver detalle'
+		},
+		volume: {
+			title: 'TENDENCIA DE VOLUMEN',
+			modeTime: 'Tiempo',
+			modeSessions: 'Sesiones',
+			setsCount: '{count} series',
+			tapHint: 'Toca una barra para ver detalle'
+		},
+		breakdown: {
+			topRoutines: 'RUTINAS PRINCIPALES',
+			topMovements: 'MOVIMIENTOS PRINCIPALES',
+			filterHint: 'Toca una rutina para filtrar',
+			clearFilter: 'Quitar filtro',
+			filteringBy: 'Filtro:',
+			sessionLog: 'REGISTRO DE SESIONES',
+			setsLabel: '{count} series',
+			completionRate: '{rate}% comp.',
+			noDataInPeriod: 'Sin sesiones completadas en este período.'
+		}
 	},
 	relativeTime: {
 		justNow: 'Justo ahora',

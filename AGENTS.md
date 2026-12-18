@@ -31,8 +31,8 @@ Concise operating rules and pointers for AI agents working in this repo. Detaile
 ## Key Code Pointers
 
 - **Schema & DB**: `src/lib/db/schema.ts`, `src/lib/db/helpers/`, `scripts/db/run-migrations.ts`, `src/lib/seed/data.json` (37 movements, 6 routines).
-- **Auth & Guards**: `src/lib/auth.ts` (BetterAuth v1 + official `better-auth/adapters/drizzle` + Resend password reset), `src/hooks.server.ts` (Sentry, JSON request logging, rate limiting, session, route guards), `src/lib/server/guest.ts` (guest cookie & claim).
-- **Practice Player**: `src/lib/composables/PracticeSession.svelte.ts`, `src/lib/composables/PracticeTimer.svelte.ts`, `src/lib/utils/audio.ts`, `src/lib/utils/wakeLock.ts`, `src/routes/practice/[id]/+page.svelte`.
+- **Auth & Guards**: `src/lib/auth.ts` (BetterAuth v1 + `admin` plugin + official `better-auth/adapters/drizzle` + Resend password reset), `src/hooks.server.ts` (Sentry, JSON request logging, rate limiting, session, route guards), `src/lib/server/admin.ts` (`isAdmin`, `requireAdmin`), `scripts/db/set-admin.ts`, `src/lib/server/guest.ts` (guest cookie & claim).
+- **Practice Player & Analytics**: `src/lib/composables/PracticeSession.svelte.ts`, `src/lib/composables/PracticeTimer.svelte.ts`, `src/lib/utils/audio.ts`, `src/lib/utils/wakeLock.ts`, `src/lib/utils/practice-analytics.ts`, `src/routes/practice/[id]/+page.svelte`, `src/routes/practices/+page.svelte`.
 - **3D Art & Cues**: `src/lib/art/` (`index.ts`, `manifest.json`, `aliases.ts`), `static/assets/`, `static/audio/cues/`.
 - **UI Shell & Landing i18n**: `src/components/ui/PageHeader.svelte`, `src/components/ui/AppFooter.svelte`, `src/components/ui/RoutineCard.svelte`, `src/components/ui/MovementCard.svelte`, `src/lib/components/LandingPage.svelte`, `src/lib/i18n/landing.ts`.
 - **API & MCP**: `src/routes/api/`, `src/lib/api/`, `src/lib/mcp/server.ts`, `src/lib/validation/`.
