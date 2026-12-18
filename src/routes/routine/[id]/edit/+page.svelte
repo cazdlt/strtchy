@@ -1,8 +1,8 @@
 <script lang="ts">
-	import RoutineForm from '$lib/components/forms/RoutineForm.svelte';
+	import RoutineForm from '#lib/components/forms/RoutineForm.svelte';
 	import type { PageData, ActionData } from './$types';
-	import { getLocale } from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	import { getLocale } from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 

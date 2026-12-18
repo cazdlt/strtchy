@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { Play, Pause, CircleNotch } from 'phosphor-svelte';
-	import { formatMessage, getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { formatMessage, getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+
+	interface Props {
+		completedSets: number;
+		totalSets: number;
+		onCompleteWorkout?: () => void;
+		isCompletingWorkout?: boolean;
+		onTogglePause?: () => void;
+		isPaused?: boolean;
+	}
 
 	let {
 		completedSets,
@@ -10,14 +19,7 @@
 		isCompletingWorkout = false,
 		onTogglePause = () => {},
 		isPaused = false
-	} = $props<{
-		completedSets: number;
-		totalSets: number;
-		onCompleteWorkout?: () => void;
-		isCompletingWorkout?: boolean;
-		onTogglePause?: () => void;
-		isPaused?: boolean;
-	}>();
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

@@ -1,6 +1,6 @@
 import { error, redirect } from "@sveltejs/kit";
-import { ForbiddenError } from "$lib/db/helpers/routines";
-import { localizePath, type Locale } from "$lib/i18n/config";
+import { ForbiddenError } from "#lib/db/helpers/routines.ts";
+import { localizePath, type Locale } from "#lib/i18n/config.ts";
 
 export interface RoleUser {
   id: string;

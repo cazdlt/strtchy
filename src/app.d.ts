@@ -1,5 +1,5 @@
-import type { Locale } from "$lib/i18n/config";
-import type { Session, User } from "$lib/auth";
+import type { Locale } from "#lib/i18n/config.ts";
+import type { Session, User } from "#lib/auth.ts";
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces

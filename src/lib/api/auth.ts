@@ -1,5 +1,5 @@
-import { db } from "$lib/db";
-import { user } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { user } from "#lib/db/schema.ts";
 import { eq } from "drizzle-orm";
 import type { RequestEvent } from "@sveltejs/kit";
 import { extractApiKeyFromHeader, validateApiKey } from "./apiKey";

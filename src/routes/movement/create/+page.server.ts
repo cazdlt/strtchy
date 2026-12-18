@@ -1,7 +1,7 @@
 import { redirect, fail } from "@sveltejs/kit";
-import { createMovement } from "$lib/db/helpers/movements";
-import { movementSchema } from "$lib/validation/schemas/movement";
-import { checkboxParser } from "$lib/validation/helpers/parsers";
+import { createMovement } from "#lib/db/helpers/movements.ts";
+import { movementSchema } from "#lib/validation/schemas/movement.ts";
+import { checkboxParser } from "#lib/validation/helpers/parsers.ts";
 import type { RequestEvent } from "./$types";
 
 export const load = async ({ locals }: { locals: App.Locals }) => {

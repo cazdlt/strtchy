@@ -1,16 +1,16 @@
 import { json } from "@sveltejs/kit";
-import { db } from "$lib/db";
-import { movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { movements } from "#lib/db/schema.ts";
 import { eq } from "drizzle-orm";
-import { validateBearerToken, requireAuth } from "$lib/api/auth";
-import { formatZodError, formatApiError } from "$lib/api/errors";
-import { movementUpdateSchema } from "$lib/validation/schemas/movement";
+import { validateBearerToken, requireAuth } from "#lib/api/auth.ts";
+import { formatZodError, formatApiError } from "#lib/api/errors.ts";
+import { movementUpdateSchema } from "#lib/validation/schemas/movement.ts";
 import {
   getMovementById,
   updateMovement,
   deleteMovement,
   ForbiddenError,
-} from "$lib/db/helpers/movements";
+} from "#lib/db/helpers/movements.ts";
 import type { RequestEvent } from "./$types";
 
 async function getAuthUser(event: RequestEvent) {

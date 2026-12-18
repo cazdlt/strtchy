@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
-	import { formatTime } from '$lib/utils/formatting';
-	import { getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
-	import type { PracticeSession } from '$lib/composables/PracticeSession.svelte';
+	import { formatTime } from '#lib/utils/formatting.ts';
+	import { getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+	import type { PracticeSession } from '#lib/composables/PracticeSession.svelte.ts';
 
 	let {
 		id = '',

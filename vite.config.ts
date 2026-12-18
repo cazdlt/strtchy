@@ -1,8 +1,9 @@
+import adapter from "@sveltejs/adapter-node";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { sentrySvelteKit } from "@sentry/sveltekit/vite";
-import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
-import { VitePWA } from "vite-plugin-pwa";
+import { withPwa } from "@vite-pwa/sveltekit";
 
 export default defineConfig({
   plugins: [
@@ -13,8 +14,17 @@ export default defineConfig({
       authToken: process.env.SENTRY_AUTH_TOKEN,
     }),
     tailwindcss(),
-    sveltekit(),
-    VitePWA({
+    withPwa(
+      {
+        preprocess: vitePreprocess(),
+        adapter: adapter() /* Ya no usa adapter-auto */,
+        prerender: {
+          handleHttpError: ({ path, referrer, message }) => {
+            console.warn(`${message} - ${path} (${referrer})`);
+          },
+        },
+      },
+      {
       registerType: "autoUpdate",
       includeAssets: [
         "favicon.svg",
@@ -32,21 +42,9 @@ export default defineConfig({
         display: "standalone",
         orientation: "portrait",
         icons: [
-          {
-            src: "/favicon.svg",
-            sizes: "any",
-            type: "image/svg+xml",
-          },
-          {
-            src: "/icon-192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "/icon-512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
+          { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
           {
             src: "/maskable-512.png",
             sizes: "512x512",
@@ -55,8 +53,9 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+      generateSW: {
+        globStrict: false,
+        globPatterns: ["client/**/*.{js,css,html,ico,png,svg,woff,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/.*/,
@@ -71,7 +70,8 @@ export default defineConfig({
           },
         ],
       },
-    }),
+    },
+    ),
   ],
   ssr: {
     noExternal: ["phosphor-svelte"],

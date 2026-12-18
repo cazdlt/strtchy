@@ -3,7 +3,7 @@
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import RoutineCard from '../../components/ui/RoutineCard.svelte';
-	import GuestBanner from '$lib/components/GuestBanner.svelte';
+	import GuestBanner from '#lib/components/GuestBanner.svelte';
 	import { Plus, MagnifyingGlass, X } from 'phosphor-svelte';
 	import {
 		getLocale,
@@ -13,8 +13,8 @@
 		tRoutineName,
 		tRoutineDescription,
 		SITE_URL
-	} from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	} from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	let { data, form }: { data: PageData; form?: { error?: string } } = $props();
 

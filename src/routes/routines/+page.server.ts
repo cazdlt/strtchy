@@ -1,9 +1,9 @@
-import { db } from "$lib/db";
-import { routines, routineMovements, movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { routines, routineMovements, movements } from "#lib/db/schema.ts";
 import { desc, eq, or } from "drizzle-orm";
-import { calculateRoutineDuration } from "$lib/utils/formatting";
+import { calculateRoutineDuration } from "#lib/utils/formatting.ts";
 import { redirect, fail } from "@sveltejs/kit";
-import { deleteRoutine, ForbiddenError } from "$lib/db/helpers/routines";
+import { deleteRoutine, ForbiddenError } from "#lib/db/helpers/routines.ts";
 import type { PageServerLoad, Actions } from "./$types";
 
 export const load: PageServerLoad = async ({ locals }) => {

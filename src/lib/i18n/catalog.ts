@@ -1,5 +1,5 @@
 import type { Locale } from './config';
-import { resolveCanonicalMovementName } from '$lib/art/aliases';
+import { resolveCanonicalMovementName } from '#lib/art/aliases.ts';
 import { movementCatalogEs, routineCatalogEs, type MovementCatalogEs } from './catalog.es';
 
 interface LocalizableMovement {

@@ -9,8 +9,8 @@
 		tMovementName,
 		tMovementDescription,
 		tMovementEquipment
-	} from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	} from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	interface Movement {
 		id: string;

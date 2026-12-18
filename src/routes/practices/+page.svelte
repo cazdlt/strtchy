@@ -16,14 +16,14 @@
 	import ConsistencyGrid from '../../components/analytics/ConsistencyGrid.svelte';
 	import VolumeChart from '../../components/analytics/VolumeChart.svelte';
 	import TopBreakdown from '../../components/analytics/TopBreakdown.svelte';
-	import { movementArt } from '$lib/art';
-	import { formatMessage, getLocale, lhref, tRoutineName } from '$lib/i18n';
-	import { formatRelativeTime, getPracticeMessages } from '$lib/i18n/messages/practice';
-	import type { AnalyticsRange } from '$lib/utils/practice-analytics';
+	import { movementArt } from '#lib/art/index.ts';
+	import { formatMessage, getLocale, lhref, tRoutineName } from '#lib/i18n/index.ts';
+	import { formatRelativeTime, getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+	import type { AnalyticsRange } from '#lib/utils/practice-analytics.ts';
 
 	const restingArt = movementArt({ name: 'Butterfly Stretch' });
 
-	let { data } = $props<{ data: import('./$types').PageData }>();
+	let { data }: { data: import('./$types').PageData } = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));
@@ -56,8 +56,7 @@
 	function toggleRoutineFilter(routineId: string) {
 		const nextRoutine = data.routineFilter?.id === routineId ? null : routineId;
 		goto(buildPracticesHref({ routine: nextRoutine, page: 1 }), {
-			keepFocus: true,
-			noScroll: true
+			reset: false
 		});
 	}
 </script>

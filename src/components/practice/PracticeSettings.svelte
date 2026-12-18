@@ -1,16 +1,9 @@
 <script lang="ts">
 	import { X, CircleNotch } from 'phosphor-svelte';
-	import { getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 
-	let {
-		show,
-		settings,
-		onSave,
-		onCancel,
-		isSaving = false,
-		error = null
-	} = $props<{
+	interface Props {
 		show: boolean;
 		settings: {
 			autoPlay: boolean;
@@ -22,7 +15,16 @@
 		onCancel: () => void;
 		isSaving?: boolean;
 		error?: string | null;
-	}>();
+	}
+
+	let {
+		show,
+		settings,
+		onSave,
+		onCancel,
+		isSaving = false,
+		error = null
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

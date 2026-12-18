@@ -1,4 +1,4 @@
-import { auth } from "$lib/auth";
+import { auth } from "#lib/auth.ts";
 import { fail, redirect } from "@sveltejs/kit";
 import type { RequestEvent } from "./$types";
 

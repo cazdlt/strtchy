@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { X, CheckCircle, PaperPlaneTilt } from 'phosphor-svelte';
-	import { getLocale } from '$lib/i18n';
-	import { getHomeMessages } from '$lib/i18n/messages/home';
+	import { getLocale } from '#lib/i18n/index.ts';
+	import { getHomeMessages } from '#lib/i18n/messages/home.ts';
 
 	type FeedbackCategory = 'bug' | 'idea' | 'friction' | 'other';
 

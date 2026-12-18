@@ -1,14 +1,14 @@
-import { db } from "$lib/db";
+import { db } from "#lib/db/index.ts";
 import {
   practiceLogs,
   practiceData,
   routines,
   routineMovements,
   movements,
-} from "$lib/db/schema";
+} from "#lib/db/schema.ts";
 import { eq, desc, asc, and, gte, lte, isNotNull, inArray, sql, count } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { calculateRoutineDuration, formatDuration } from "$lib/utils/formatting";
+import { calculateRoutineDuration, formatDuration } from "#lib/utils/formatting.ts";
 import {
   buildConsistencyGrid,
   buildVolumeSeries,
@@ -21,13 +21,13 @@ import {
   toLocalDayKey,
   type AnalyticsRange,
   type PracticeAnalytics,
-} from "$lib/utils/practice-analytics";
-import { getTargetTypeMap } from "$lib/validation/helpers/parsers";
+} from "#lib/utils/practice-analytics.ts";
+import { getTargetTypeMap } from "#lib/validation/helpers/parsers.ts";
 import type {
   PracticeCreateInput,
   PracticeUpdateInput,
   PracticeDataEntryInput,
-} from "$lib/validation/schemas/practice";
+} from "#lib/validation/schemas/practice.ts";
 import { ForbiddenError } from "./routines";
 
 export { ForbiddenError };

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { PencilSimple, Trash, Clock, Play } from 'phosphor-svelte';
-	import { routineCover } from '$lib/art';
+	import { routineCover } from '#lib/art/index.ts';
 	import {
 		getLocale,
 		lhref,
 		formatMessage,
 		tRoutineName,
 		tRoutineDescription
-	} from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	} from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	interface Routine {
 		id: string;

@@ -1,4 +1,4 @@
-import type { Locale } from '$lib/i18n/config';
+import type { Locale } from '#lib/i18n/config.ts';
 
 export function formatTime(seconds: number): string {
   const mins = Math.floor(seconds / 60);

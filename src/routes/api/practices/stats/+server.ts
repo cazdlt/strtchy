@@ -1,8 +1,8 @@
 import { json } from "@sveltejs/kit";
-import { validateBearerToken, requireAuth } from "$lib/api/auth";
-import { formatApiError } from "$lib/api/errors";
-import { getPracticeStats, ForbiddenError } from "$lib/db/helpers/practices";
-import { parseAnalyticsRange, resolveTimeZone } from "$lib/utils/practice-analytics";
+import { validateBearerToken, requireAuth } from "#lib/api/auth.ts";
+import { formatApiError } from "#lib/api/errors.ts";
+import { getPracticeStats, ForbiddenError } from "#lib/db/helpers/practices.ts";
+import { parseAnalyticsRange, resolveTimeZone } from "#lib/utils/practice-analytics.ts";
 import type { RequestEvent } from "./$types";
 
 async function getAuthUser(event: RequestEvent) {

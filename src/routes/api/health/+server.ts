@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { sql } from "drizzle-orm";
-import { db } from "$lib/db";
-import { logger } from "$lib/server/logger";
+import { db } from "#lib/db/index.ts";
+import { logger } from "#lib/server/logger.ts";
 import type { RequestHandler } from "./$types";
 
 function toMb(bytes: number): number {

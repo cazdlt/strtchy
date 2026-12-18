@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getLocale, getMessages, switchLocale, type Locale } from '$lib/i18n';
+	import { getLocale, getMessages, switchLocale, type Locale } from '#lib/i18n/index.ts';
 
 	let {
 		compact = false

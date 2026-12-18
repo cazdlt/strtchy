@@ -1,12 +1,12 @@
-import { auth } from "$lib/auth";
-import { db } from "$lib/db";
-import { user } from "$lib/db/schema";
+import { auth } from "#lib/auth.ts";
+import { db } from "#lib/db/index.ts";
+import { user } from "#lib/db/schema.ts";
 import { eq } from "drizzle-orm";
 import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "./$types";
-import { generateApiKey } from "$lib/api/apiKey";
-import { claimGuestPractices } from "$lib/server/guest";
-import { logEvent, logger } from "$lib/server/logger";
+import { generateApiKey } from "#lib/api/apiKey.ts";
+import { claimGuestPractices } from "#lib/server/guest.ts";
+import { logEvent, logger } from "#lib/server/logger.ts";
 
 function getSafeRedirectTo(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {

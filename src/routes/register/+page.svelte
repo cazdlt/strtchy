@@ -1,8 +1,8 @@
 <script lang="ts">
 	import PageHeader from '../../components/ui/PageHeader.svelte';
-	import { trackEvent } from '$lib/analytics';
-	import { getLocale, lhref } from '$lib/i18n';
-	import { getAccountMessages, translateAccountServerMessage } from '$lib/i18n/messages/account';
+	import { trackEvent } from '#lib/analytics.ts';
+	import { getLocale, lhref } from '#lib/i18n/index.ts';
+	import { getAccountMessages, translateAccountServerMessage } from '#lib/i18n/messages/account.ts';
 	import { ArrowRight, UserCirclePlus, CheckCircle } from 'phosphor-svelte';
 
 	let { data, form } = $props();

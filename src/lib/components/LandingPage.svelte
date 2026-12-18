@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import favicon from '$lib/assets/favicon.svg';
-	import { theme } from '$lib/theme.svelte';
-	import { movementArt, routineCover } from '$lib/art';
+	import favicon from '#lib/assets/favicon.svg';
+	import { theme } from '#lib/theme.svelte.ts';
+	import { movementArt, routineCover } from '#lib/art/index.ts';
 	import {
 		getLocale,
 		lhref,
 		tRoutineDescription,
 		tRoutineName,
 		type Locale
-	} from '$lib/i18n';
-	import { getLandingCopy } from '$lib/i18n/landing';
+	} from '#lib/i18n/index.ts';
+	import { getLandingCopy } from '#lib/i18n/landing.ts';
 	import LocaleSwitcher from '../../components/ui/LocaleSwitcher.svelte';
-	import { trackEvent } from '$lib/analytics';
+	import { trackEvent } from '#lib/analytics.ts';
 	import {
 		ArrowRight,
 		ArrowsLeftRight,

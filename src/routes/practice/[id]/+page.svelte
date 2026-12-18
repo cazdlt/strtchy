@@ -3,21 +3,21 @@
 	import { goto } from '$app/navigation';
 	import { nanoid } from 'nanoid';
 	import type { PageData } from './$types';
-	import { PracticeSession } from '$lib/composables/PracticeSession.svelte';
-	import { formatTime } from '$lib/utils/formatting';
-	import { createAudioController } from '$lib/utils/audio';
-	import { trackEvent } from '$lib/analytics';
-	import { routineCover } from '$lib/art';
+	import { PracticeSession } from '#lib/composables/PracticeSession.svelte.ts';
+	import { formatTime } from '#lib/utils/formatting.ts';
+	import { createAudioController } from '#lib/utils/audio.ts';
+	import { trackEvent } from '#lib/analytics.ts';
+	import { routineCover } from '#lib/art/index.ts';
 	import {
 		getLocale,
 		lhref,
 		tMovementEquipment,
 		tRoutineName
-	} from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	} from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 	import { Plus } from 'phosphor-svelte';
 	import type { InferSelectModel } from 'drizzle-orm';
-	import type { routineMovements, movements, practiceData } from '$lib/db/schema';
+	import type { routineMovements, movements, practiceData } from '#lib/db/schema.ts';
 
 	// Components
 	import PracticeHeader from '../../../components/practice/PracticeHeader.svelte';
@@ -30,7 +30,7 @@
 	import AddMovementModal from '../../../components/practice/AddMovementModal.svelte';
 	import MovementDetailModal from '../../../components/practice/MovementDetailModal.svelte';
 
-	let { data } = $props<{ data: PageData }>();
+	let { data }: { data: PageData } = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

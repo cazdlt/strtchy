@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { formatDuration } from '$lib/utils/formatting';
+	import { formatDuration } from '#lib/utils/formatting.ts';
 	import type { PageData } from './$types';
 	import PageHeader from '../components/ui/PageHeader.svelte';
 	import AppFooter from '../components/ui/AppFooter.svelte';
 	import RoutineCard from '../components/ui/RoutineCard.svelte';
 	import { ListChecks, Plus, Clock, PersonSimple, ArrowRight } from 'phosphor-svelte';
-	import { movementArt } from '$lib/art';
-	import LandingPage from '$lib/components/LandingPage.svelte';
+	import { movementArt } from '#lib/art/index.ts';
+	import LandingPage from '#lib/components/LandingPage.svelte';
 	import {
 		SITE_URL,
 		formatMessage,
@@ -15,8 +15,8 @@
 		lhref,
 		tMovementName,
 		tRoutineName
-	} from '$lib/i18n';
-	import { getHomeMessages } from '$lib/i18n/messages/home';
+	} from '#lib/i18n/index.ts';
+	import { getHomeMessages } from '#lib/i18n/messages/home.ts';
 
 	const restingArt = movementArt({ name: 'Butterfly Stretch' });
 	const ogImage = `${SITE_URL}/og-image.png`;

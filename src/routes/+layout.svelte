@@ -1,29 +1,20 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
-	import { initTheme } from '$lib/theme.svelte';
-	import { getAlternateUrls, getLocale, stripLocalePrefix } from '$lib/i18n';
+	import favicon from '#lib/assets/favicon.svg';
+	import { initTheme } from '#lib/theme.svelte.ts';
+	import { getAlternateUrls, getLocale, stripLocalePrefix } from '#lib/i18n/index.ts';
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_UMAMI_WEBSITE_ID, PUBLIC_UMAMI_SRC } from '$app/env/public';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
 
-	const umamiWebsiteId = env.PUBLIC_UMAMI_WEBSITE_ID;
-	const umamiSrc = env.PUBLIC_UMAMI_SRC || 'https://cloud.umami.is/script.js';
+	const umamiWebsiteId = PUBLIC_UMAMI_WEBSITE_ID;
+	const umamiSrc = PUBLIC_UMAMI_SRC || 'https://cloud.umami.is/script.js';
 
 	const locale = $derived(getLocale());
 	const cleanPathname = $derived(stripLocalePrefix(page.url.pathname));
-	const isPublicIndexable = $derived(
-		cleanPathname === '/' ||
-			cleanPathname === '/routines' ||
-			cleanPathname === '/movements' ||
-			cleanPathname === '/integrations' ||
-			cleanPathname === '/terms' ||
-			cleanPathname === '/privacy' ||
-			/^\/routine\/[^/]+$/.test(cleanPathname) ||
-			/^\/movement\/[^/]+$/.test(cleanPathname)
-	);
+	const isPublicIndexable = $derived(cleanPathname === '/' || cleanPathname === '/routines' || cleanPathname === '/movements' || cleanPathname === '/integrations' || cleanPathname === '/terms' || cleanPathname === '/privacy' || (/^\/routine\/[^/]+$/).test(cleanPathname) || (/^\/movement\/[^/]+$/).test(cleanPathname));
 	const alternates = $derived(getAlternateUrls(cleanPathname));
 
 	$effect(() => {
@@ -48,10 +39,31 @@
 
 <svelte:head>
 	<link rel="icon" type="image/svg+xml" href={favicon} />
-	<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+
+	<link
+		rel="icon"
+		type="image/png"
+		sizes="192x192"
+		href="/icon-192.png"
+	/>
+
+	<link
+		rel="apple-touch-icon"
+		sizes="180x180"
+		href="/apple-touch-icon.png"
+	/>
+
+	<link
+		rel="preconnect"
+		href="https://fonts.googleapis.com"
+	/>
+
+	<link
+		rel="preconnect"
+		href="https://fonts.gstatic.com"
+		crossorigin="anonymous"
+	/>
+
 	<link
 		rel="stylesheet"
 		href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"

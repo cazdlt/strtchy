@@ -1,8 +1,25 @@
 <script lang="ts">
 	import SetRow from './SetRow.svelte';
 	import RestRow from './RestRow.svelte';
-	import { getLocale, getMessages } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { getLocale, getMessages } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+
+	interface Props {
+		movementIndex: number;
+		routineMovementId: string;
+		movementName: string;
+		movementType: 'timed' | 'reps' | 'weighted' | 'resistance_band';
+		description?: string | null;
+		targetValue: number;
+		sets: number;
+		isBilateral: boolean;
+		switchSidesDuration: number;
+		weight?: number | null;
+		weightUnit?: string | null;
+		notes?: string | null;
+		restBetweenSetsDuration?: number;
+		previousStats?: any;
+	}
 
 	let {
 		movementIndex,
@@ -19,22 +36,7 @@
 		notes = null,
 		restBetweenSetsDuration = 0,
 		previousStats = null
-	} = $props<{
-		movementIndex: number;
-		routineMovementId: string;
-		movementName: string;
-		movementType: 'timed' | 'reps' | 'weighted' | 'resistance_band';
-		description?: string | null;
-		targetValue: number;
-		sets: number;
-		isBilateral: boolean;
-		switchSidesDuration: number;
-		weight?: number | null;
-		weightUnit?: string | null;
-		notes?: string | null;
-		restBetweenSetsDuration?: number;
-		previousStats?: any;
-	}>();
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const m = $derived(getMessages(locale));

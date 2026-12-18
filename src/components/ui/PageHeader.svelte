@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { theme } from '$lib/theme.svelte';
-	import { getLocale, getMessages, lhref, stripLocalePrefix } from '$lib/i18n';
+	import { theme } from '#lib/theme.svelte.ts';
+	import { getLocale, getMessages, lhref, stripLocalePrefix } from '#lib/i18n/index.ts';
 	import LocaleSwitcher from './LocaleSwitcher.svelte';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	import { ArrowLeft, Sun, Moon, List, X, User } from 'phosphor-svelte';
 
 	let {

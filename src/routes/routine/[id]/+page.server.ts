@@ -1,19 +1,19 @@
-import { db } from "$lib/db";
+import { db } from "#lib/db/index.ts";
 import {
   routines,
   routineMovements,
   practiceLogs,
   practiceData,
   movements,
-} from "$lib/db/schema";
+} from "#lib/db/schema.ts";
 import { eq, desc, and, or } from "drizzle-orm";
 import type { PageData, ActionsFailure, RequestEvent } from "./$types";
 import { fail, redirect, error } from "@sveltejs/kit";
 import { nanoid } from "nanoid";
-import { calculateRoutineDuration } from "$lib/utils/formatting";
-import { deleteRoutine, ForbiddenError } from "$lib/db/helpers/routines";
-import { getOrCreateGuestId } from "$lib/server/guest";
-import { logEvent } from "$lib/server/logger";
+import { calculateRoutineDuration } from "#lib/utils/formatting.ts";
+import { deleteRoutine, ForbiddenError } from "#lib/db/helpers/routines.ts";
+import { getOrCreateGuestId } from "#lib/server/guest.ts";
+import { logEvent } from "#lib/server/logger.ts";
 
 // Helper to get previous workout stats for a movement
 async function getPreviousStats(

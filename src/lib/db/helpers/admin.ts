@@ -1,5 +1,5 @@
-import { db } from "$lib/db";
-import { feedback, practiceLogs, user } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { feedback, practiceLogs, user } from "#lib/db/schema.ts";
 import { and, count, desc, eq, gte, isNotNull, isNull, like, or, sql } from "drizzle-orm";
 
 export type FeedbackCategoryFilter = "all" | "bug" | "idea" | "friction" | "other";

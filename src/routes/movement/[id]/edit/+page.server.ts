@@ -1,10 +1,10 @@
 import { redirect, fail } from "@sveltejs/kit";
-import { db } from "$lib/db";
-import { movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { movements } from "#lib/db/schema.ts";
 import { eq } from "drizzle-orm";
-import { updateMovement, ForbiddenError } from "$lib/db/helpers/movements";
-import { movementUpdateSchema } from "$lib/validation/schemas/movement";
-import { checkboxParser } from "$lib/validation/helpers/parsers";
+import { updateMovement, ForbiddenError } from "#lib/db/helpers/movements.ts";
+import { movementUpdateSchema } from "#lib/validation/schemas/movement.ts";
+import { checkboxParser } from "#lib/validation/helpers/parsers.ts";
 import type { PageServerLoad, Actions } from "./$types";
 
 export const load: PageServerLoad = async ({ params, locals }) => {

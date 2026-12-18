@@ -1,11 +1,24 @@
 <script lang="ts">
 	import { ArrowsLeftRight, FlagCheckered, Leaf, Timer } from 'phosphor-svelte';
-	import { formatTime } from '$lib/utils/formatting';
+	import { formatTime } from '#lib/utils/formatting.ts';
 	import MovementArt from '../ui/MovementArt.svelte';
-	import { movementArt } from '$lib/art';
-	import { getLocale, tMovementName } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
-	import type { MovementSnapshot } from '$lib/composables/PracticeSession.svelte';
+	import { movementArt } from '#lib/art/index.ts';
+	import { getLocale, tMovementName } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+	import type { MovementSnapshot } from '#lib/composables/PracticeSession.svelte.ts';
+
+	interface Props {
+		remainingTime: number;
+		totalDuration: number;
+		type: 'between-sets' | 'between-movements' | 'get-ready';
+		nextExerciseName?: string;
+		nextMovement?: MovementSnapshot | null;
+		onSkip?: () => void;
+		onAdjustTime?: (delta: number) => void;
+		isActive?: boolean;
+		isCompleted?: boolean;
+		isPaused?: boolean;
+	}
 
 	let {
 		remainingTime,
@@ -18,18 +31,7 @@
 		isActive = false,
 		isCompleted = false,
 		isPaused = false
-	} = $props<{
-		remainingTime: number;
-		totalDuration: number;
-		type: 'between-sets' | 'between-movements' | 'get-ready';
-		nextExerciseName?: string;
-		nextMovement?: MovementSnapshot | null;
-		onSkip?: () => void;
-		onAdjustTime?: (delta: number) => void;
-		isActive?: boolean;
-		isCompleted?: boolean;
-		isPaused?: boolean;
-	}>();
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatTime } from '$lib/utils/formatting';
-	import { getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { formatTime } from '#lib/utils/formatting.ts';
+	import { getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 
 	let {
 		label,

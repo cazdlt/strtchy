@@ -1,9 +1,9 @@
-import { db } from "$lib/db";
-import { practiceLogs, practiceData } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { practiceLogs, practiceData } from "#lib/db/schema.ts";
 import { eq, asc } from "drizzle-orm";
 import { redirect, error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { canAccessPractice } from "$lib/server/guest";
+import { canAccessPractice } from "#lib/server/guest.ts";
 
 export const load: PageServerLoad = async ({ params, locals, cookies }) => {
   const practice = await db.query.practiceLogs.findFirst({

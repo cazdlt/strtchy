@@ -1,14 +1,14 @@
-import { db } from "$lib/db";
-import { movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { movements } from "#lib/db/schema.ts";
 import { eq, and, or, asc } from "drizzle-orm";
 import type {
   MovementInput,
   MovementUpdateInput,
-} from "$lib/validation/schemas/movement";
-import { checkDuplicateMovementName } from "$lib/validation/helpers/duplicates";
+} from "#lib/validation/schemas/movement.ts";
+import { checkDuplicateMovementName } from "#lib/validation/helpers/duplicates.ts";
 import { handleIllustrationUpload, deleteIllustration } from "./files";
-import { getTargetTypeMap } from "$lib/validation/helpers/parsers";
-import { generateMovementId } from "$lib/utils/id";
+import { getTargetTypeMap } from "#lib/validation/helpers/parsers.ts";
+import { generateMovementId } from "#lib/utils/id.ts";
 import { ForbiddenError } from "./routines";
 
 export { ForbiddenError };

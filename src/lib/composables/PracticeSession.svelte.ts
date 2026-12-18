@@ -1,6 +1,6 @@
 import { PracticeTimer } from './PracticeTimer.svelte';
-import { createAudioController, type AudioController } from '$lib/utils/audio';
-import { createWakeLockManager, type WakeLockManager } from '$lib/utils/wakeLock';
+import { createAudioController, type AudioController } from '#lib/utils/audio.ts';
+import { createWakeLockManager, type WakeLockManager } from '#lib/utils/wakeLock.ts';
 
 export type Side = 'left' | 'right' | null;
 

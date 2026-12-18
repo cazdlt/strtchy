@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { formatMessage, getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
-	import { formatDuration } from '$lib/utils/formatting';
-	import type { ConsistencyCell } from '$lib/utils/practice-analytics';
+	import { formatMessage, getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+	import { formatDuration } from '#lib/utils/formatting.ts';
+	import type { ConsistencyCell } from '#lib/utils/practice-analytics.ts';
 
 	let { cells }: { cells: ConsistencyCell[] } = $props();
 

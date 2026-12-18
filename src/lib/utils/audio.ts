@@ -1,5 +1,5 @@
-import { resolveAudioCueSlug, isKnownAudioCue, type MovementInput } from '$lib/art/aliases';
-import type { Locale } from '$lib/i18n';
+import { resolveAudioCueSlug, isKnownAudioCue, type MovementInput } from '#lib/art/aliases.ts';
+import type { Locale } from '#lib/i18n/index.ts';
 
 export type SoundType =
   | "countdown"

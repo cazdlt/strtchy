@@ -1,9 +1,5 @@
-import type { Reroute } from '@sveltejs/kit';
-import {
-	getLocaleFromPathname,
-	isNonLocalizedPath,
-	stripLocalePrefix
-} from '$lib/i18n/config';
+import type { Reroute } from '@sveltejs/kit/hooks';
+import { getLocaleFromPathname, isNonLocalizedPath, stripLocalePrefix } from '#lib/i18n/config.ts';
 
 export const reroute: Reroute = ({ url }) => {
 	const urlLocale = getLocaleFromPathname(url.pathname);

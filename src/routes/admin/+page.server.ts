@@ -1,16 +1,16 @@
 import { fail } from "@sveltejs/kit";
-import { auth } from "$lib/auth";
-import { db } from "$lib/db";
-import { user } from "$lib/db/schema";
+import { auth } from "#lib/auth.ts";
+import { db } from "#lib/db/index.ts";
+import { user } from "#lib/db/schema.ts";
 import {
   deleteFeedback,
   getAdminOverviewStats,
   listFeedback,
   listUsers,
   type FeedbackCategoryFilter,
-} from "$lib/db/helpers/admin";
-import { requireAdmin } from "$lib/server/admin";
-import { logger } from "$lib/server/logger";
+} from "#lib/db/helpers/admin.ts";
+import { requireAdmin } from "#lib/server/admin.ts";
+import { logger } from "#lib/server/logger.ts";
 import { eq } from "drizzle-orm";
 import type { Actions, PageServerLoad } from "./$types";
 

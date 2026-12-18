@@ -2,8 +2,8 @@
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../components/ui/AppFooter.svelte';
 	import { X, Trash } from 'phosphor-svelte';
-	import { getLocale, formatMessage } from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	import { getLocale, formatMessage } from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	interface MovementData {
 		name: string;

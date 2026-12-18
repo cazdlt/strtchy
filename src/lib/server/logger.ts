@@ -1,13 +1,13 @@
-import { building } from "$app/environment";
+import { building } from "$app/env";
 
 export type LogLevel = "info" | "warn" | "error";
 
-export type ProductEventName =
-  | "practice_started"
-  | "practice_completed"
-  | "guest_claimed"
-  | "signup"
-  | "routine_created";
+export type ProductEventName = 
+  "practice_started" |
+  "practice_completed" |
+  "guest_claimed" |
+  "signup" |
+  "routine_created";
 
 const SERVICE = "strtchy";
 const ENV = process.env.NODE_ENV || "development";
@@ -61,7 +61,7 @@ export const logger = {
   error(msg: string, error?: unknown, meta?: Record<string, unknown>): void {
     emit("error", msg, {
       ...meta,
-      ...(error !== undefined ? { error: serializeError(error) } : {}),
+      ...error !== undefined ? { error: serializeError(error) } : {}
     });
   },
 };

@@ -1,8 +1,8 @@
-import { db } from "$lib/db";
-import { movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { movements } from "#lib/db/schema.ts";
 import { desc, eq, or } from "drizzle-orm";
 import { redirect, fail } from "@sveltejs/kit";
-import { deleteMovement, ForbiddenError } from "$lib/db/helpers/movements";
+import { deleteMovement, ForbiddenError } from "#lib/db/helpers/movements.ts";
 import type { PageServerLoad, Actions } from "./$types";
 
 export const load: PageServerLoad = async ({ locals }) => {

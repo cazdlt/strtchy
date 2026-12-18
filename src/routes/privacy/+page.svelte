@@ -1,8 +1,8 @@
 <script lang="ts">
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
-	import { getAlternateUrls, getLocale, lhref } from '$lib/i18n';
-	import { getAccountMessages } from '$lib/i18n/messages/account';
+	import { getAlternateUrls, getLocale, lhref } from '#lib/i18n/index.ts';
+	import { getAccountMessages } from '#lib/i18n/messages/account.ts';
 
 	const locale = $derived(getLocale());
 	const t = $derived(getAccountMessages(locale));

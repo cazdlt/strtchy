@@ -8,14 +8,14 @@
 		X
 	} from 'phosphor-svelte';
 	import MovementArt from '../ui/MovementArt.svelte';
-	import { movementArt } from '$lib/art';
+	import { movementArt } from '#lib/art/index.ts';
 	import {
 		getLocale,
 		tMovementDescription,
 		tMovementEquipment,
 		tMovementName
-	} from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	} from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 
 	interface Movement {
 		id: string;

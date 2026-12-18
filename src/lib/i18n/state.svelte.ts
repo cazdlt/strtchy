@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import {
@@ -50,6 +50,6 @@ export async function switchLocale(target: Locale): Promise<void> {
 	const nextHref = localizePath(currentHref, target);
 
 	if (nextHref !== currentHref) {
-		await goto(nextHref, { invalidateAll: true, keepFocus: true, noScroll: true });
+		await goto(nextHref, { refreshAll: true, reset: false });
 	}
 }

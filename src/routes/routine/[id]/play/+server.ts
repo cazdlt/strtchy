@@ -1,11 +1,11 @@
 import { error, redirect } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { db } from "$lib/db";
-import { practiceLogs, routines } from "$lib/db/schema";
-import { getOrCreateGuestId } from "$lib/server/guest";
-import { logEvent } from "$lib/server/logger";
-import { localizePath } from "$lib/i18n/config";
+import { db } from "#lib/db/index.ts";
+import { practiceLogs, routines } from "#lib/db/schema.ts";
+import { getOrCreateGuestId } from "#lib/server/guest.ts";
+import { logEvent } from "#lib/server/logger.ts";
+import { localizePath } from "#lib/i18n/config.ts";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ params, locals, cookies }) => {

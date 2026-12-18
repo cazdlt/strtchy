@@ -1,9 +1,9 @@
-import { db } from "$lib/db";
-import { practiceData, practiceLogs, routines } from "$lib/db/schema";
-import { getPracticeStats } from "$lib/db/helpers/practices";
-import { parseAnalyticsRange, resolveTimeZone } from "$lib/utils/practice-analytics";
+import { db } from "#lib/db/index.ts";
+import { practiceData, practiceLogs, routines } from "#lib/db/schema.ts";
+import { getPracticeStats } from "#lib/db/helpers/practices.ts";
+import { parseAnalyticsRange, resolveTimeZone } from "#lib/utils/practice-analytics.ts";
 import { and, count, desc, eq, sql } from "drizzle-orm";
-import { formatDuration, getRelativeTime } from "$lib/utils/formatting";
+import { formatDuration, getRelativeTime } from "#lib/utils/formatting.ts";
 import { redirect } from "@sveltejs/kit";
 
 const PAGE_SIZE = 20;

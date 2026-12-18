@@ -1,10 +1,10 @@
-import { db } from "$lib/db";
-import { user, movements, routines, practiceLogs } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { user, movements, routines, practiceLogs } from "#lib/db/schema.ts";
 import { eq, count } from "drizzle-orm";
 import { fail, redirect } from "@sveltejs/kit";
 import type { RequestEvent } from "./$types";
-import { auth } from "$lib/auth";
-import { generateApiKey } from "$lib/api/apiKey";
+import { auth } from "#lib/auth.ts";
+import { generateApiKey } from "#lib/api/apiKey.ts";
 
 export async function load({ locals }: { locals: App.Locals }) {
   if (!locals.user) {

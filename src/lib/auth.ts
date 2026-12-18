@@ -2,10 +2,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
-import { building } from "$app/environment";
+import { building } from "$app/env";
 import { getRequestEvent } from "$app/server";
-import { db } from "$lib/db";
-import * as schema from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import * as schema from "#lib/db/schema.ts";
 
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET;
 if (!betterAuthSecret && !building && process.env.NODE_ENV === "production") {
@@ -21,20 +21,15 @@ export const googleOAuthEnabled = Boolean(googleClientId && googleClientSecret);
 
 export const auth = betterAuth({
   secret: betterAuthSecret || "dev-secret-change-in-production",
-  database: drizzleAdapter(db, {
-    schema,
-    provider: "sqlite",
-  }),
-  ...(googleClientId && googleClientSecret
+  database: drizzleAdapter(db, { schema, provider: "sqlite" }),
+  ...googleClientId && googleClientSecret
     ? {
-        socialProviders: {
-          google: {
-            clientId: googleClientId,
-            clientSecret: googleClientSecret,
-          },
-        },
+      socialProviders: {
+        google: { clientId: googleClientId, clientSecret: googleClientSecret }
       }
-    : {}),
+    }
+    : {},
+
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

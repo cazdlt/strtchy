@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getLocale, getMessages, lhref } from '$lib/i18n';
+	import { getLocale, getMessages, lhref } from '#lib/i18n/index.ts';
 	import FeedbackModal from './FeedbackModal.svelte';
 
 	let {

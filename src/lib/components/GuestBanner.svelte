@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getLocale, lhref } from '$lib/i18n';
-	import { getHomeMessages } from '$lib/i18n/messages/home';
+	import { getLocale, lhref } from '#lib/i18n/index.ts';
+	import { getHomeMessages } from '#lib/i18n/messages/home.ts';
 
 	const locale = $derived(getLocale());
 	const t = $derived(getHomeMessages(locale).guestBanner);

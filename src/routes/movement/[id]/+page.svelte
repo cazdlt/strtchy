@@ -2,7 +2,7 @@
 	import type { PageData } from './$types';
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../components/ui/AppFooter.svelte';
-	import GuestBanner from '$lib/components/GuestBanner.svelte';
+	import GuestBanner from '#lib/components/GuestBanner.svelte';
 	import {
 		PersonSimple,
 		ArrowsLeftRight,
@@ -12,7 +12,7 @@
 		Stack
 	} from 'phosphor-svelte';
 	import MovementArt from '../../../components/ui/MovementArt.svelte';
-	import { movementArt } from '$lib/art';
+	import { movementArt } from '#lib/art/index.ts';
 	import {
 		getLocale,
 		getMessages,
@@ -22,8 +22,8 @@
 		tMovementDescription,
 		tMovementEquipment,
 		SITE_URL
-	} from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	} from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	let { data }: { data: PageData } = $props();
 

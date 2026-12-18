@@ -1,4 +1,4 @@
-import { db } from "$lib/db";
+import { db } from "#lib/db/index.ts";
 import {
   practiceLogs,
   practiceData,
@@ -6,13 +6,13 @@ import {
   routines,
   movements,
   user,
-} from "$lib/db/schema";
+} from "#lib/db/schema.ts";
 import { eq, desc, and, sql, or } from "drizzle-orm";
 import { fail, redirect, error } from "@sveltejs/kit";
 import type { PageServerLoad, RequestEvent } from "./$types";
 import { nanoid } from "nanoid";
-import { canAccessPractice } from "$lib/server/guest";
-import { logEvent } from "$lib/server/logger";
+import { canAccessPractice } from "#lib/server/guest.ts";
+import { logEvent } from "#lib/server/logger.ts";
 
 export const load: PageServerLoad = async ({
   params,

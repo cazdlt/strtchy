@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { calculateRoutineDuration } from '$lib/utils/formatting';
+	import { calculateRoutineDuration } from '#lib/utils/formatting.ts';
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../components/ui/AppFooter.svelte';
-	import GuestBanner from '$lib/components/GuestBanner.svelte';
-	import { trackEvent } from '$lib/analytics';
+	import GuestBanner from '#lib/components/GuestBanner.svelte';
+	import { trackEvent } from '#lib/analytics.ts';
 	import { nanoid } from 'nanoid';
-	import { routineCover } from '$lib/art';
+	import { routineCover } from '#lib/art/index.ts';
 	import {
 		PencilSimple,
 		Play,
@@ -43,8 +43,8 @@
 		tMovementName,
 		tMovementEquipment,
 		SITE_URL
-	} from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	} from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	let { data }: { data: PageData } = $props();
 

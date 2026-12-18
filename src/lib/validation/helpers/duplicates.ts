@@ -1,5 +1,5 @@
-import { db } from "$lib/db";
-import { movements, routines } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { movements, routines } from "#lib/db/schema.ts";
 import { eq, and, ne } from "drizzle-orm";
 
 export async function checkDuplicateMovementName(

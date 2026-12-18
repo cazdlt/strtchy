@@ -1,8 +1,20 @@
 <script lang="ts">
-	import { theme } from '$lib/theme.svelte';
+	import { theme } from '#lib/theme.svelte.ts';
 	import { Sun, Moon, ArrowLeft, X, GearSix } from 'phosphor-svelte';
-	import { getLocale, getMessages } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { getLocale, getMessages } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+
+	interface Props {
+		routineName?: string;
+		totalSets?: number;
+		completedSets?: number;
+		duration?: number;
+		currentMovementIndex?: number;
+		totalMovements?: number;
+		isPreview?: boolean;
+		onExit?: () => void;
+		onSettings?: () => void;
+	}
 
 	let {
 		routineName = '',
@@ -14,17 +26,7 @@
 		isPreview = false,
 		onExit = () => {},
 		onSettings = () => {}
-	} = $props<{
-		routineName?: string;
-		totalSets?: number;
-		completedSets?: number;
-		duration?: number;
-		currentMovementIndex?: number;
-		totalMovements?: number;
-		isPreview?: boolean;
-		onExit?: () => void;
-		onSettings?: () => void;
-	}>();
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const m = $derived(getMessages(locale));

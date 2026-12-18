@@ -2,15 +2,15 @@
 	import PageHeader from '../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../components/ui/AppFooter.svelte';
 	import { enhance } from '$app/forms';
-	import { trackEvent } from '$lib/analytics';
+	import { trackEvent } from '#lib/analytics.ts';
 	import { ArrowUp, ArrowDown, X, Plus, MagnifyingGlass } from 'phosphor-svelte';
 	import {
 		getLocale,
 		formatMessage,
 		tMovementName,
 		tMovementDescription
-	} from '$lib/i18n';
-	import { getLibraryMessages } from '$lib/i18n/messages/library';
+	} from '#lib/i18n/index.ts';
+	import { getLibraryMessages } from '#lib/i18n/messages/library.ts';
 
 	interface Movement {
 		id: string;

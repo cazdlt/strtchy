@@ -1,16 +1,9 @@
 <script lang="ts">
 	import { ArrowLeft, Play, Stack, SpeakerHigh, Sun, Barbell } from 'phosphor-svelte';
-	import { formatMessage, getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { formatMessage, getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 
-	let {
-		routineName,
-		totalSets,
-		settings,
-		equipment,
-		routineCoverUrl = null,
-		onStart
-	} = $props<{
+	interface Props {
 		routineName: string;
 		totalSets: number;
 		settings: {
@@ -22,7 +15,16 @@
 		equipment: string[];
 		routineCoverUrl?: string | null;
 		onStart: () => void;
-	}>();
+	}
+
+	let {
+		routineName,
+		totalSets,
+		settings,
+		equipment,
+		routineCoverUrl = null,
+		onStart
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

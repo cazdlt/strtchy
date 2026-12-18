@@ -1,5 +1,5 @@
-import { db } from "$lib/db";
-import { movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { movements } from "#lib/db/schema.ts";
 import { eq } from "drizzle-orm";
 import type { PageData } from "./$types";
 import { error } from "@sveltejs/kit";

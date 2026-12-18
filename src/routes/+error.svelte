@@ -2,9 +2,9 @@
 	import { page } from '$app/state';
 	import PageHeader from '../components/ui/PageHeader.svelte';
 	import AppFooter from '../components/ui/AppFooter.svelte';
-	import { movementArt } from '$lib/art';
-	import { getLocale, lhref } from '$lib/i18n';
-	import { getHomeMessages } from '$lib/i18n/messages/home';
+	import { movementArt } from '#lib/art/index.ts';
+	import { getLocale, lhref } from '#lib/i18n/index.ts';
+	import { getHomeMessages } from '#lib/i18n/messages/home.ts';
 	import { ArrowLeft, ArrowClockwise, House, ListChecks, SignIn } from 'phosphor-svelte';
 
 	const restingArt = movementArt({ name: 'Butterfly Stretch' });

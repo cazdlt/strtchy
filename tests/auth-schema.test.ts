@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import test from "node:test";
+import { test } from "vitest";
 import Database from "better-sqlite3";
 import { getAuthTables } from "better-auth/db";
 import { admin } from "better-auth/plugins";

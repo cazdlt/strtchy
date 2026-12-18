@@ -1,23 +1,23 @@
 import { z } from "zod";
-import { db } from "$lib/db";
+import { db } from "#lib/db/index.ts";
 import {
   movements,
   routines,
   routineMovements,
   practiceData,
   practiceLogs,
-} from "$lib/db/schema";
+} from "#lib/db/schema.ts";
 import { desc, eq, asc, or } from "drizzle-orm";
 import {
   createMovement,
   updateMovement,
   deleteMovement,
-} from "$lib/db/helpers/movements";
+} from "#lib/db/helpers/movements.ts";
 import {
   createRoutine,
   updateRoutine,
   deleteRoutine,
-} from "$lib/db/helpers/routines";
+} from "#lib/db/helpers/routines.ts";
 import {
   listPractices,
   getPracticeById,
@@ -25,13 +25,13 @@ import {
   updatePractice,
   deletePractice,
   getPracticeStats,
-} from "$lib/db/helpers/practices";
+} from "#lib/db/helpers/practices.ts";
 import {
   calculateRoutineDuration,
   formatDuration,
-} from "$lib/utils/formatting";
-import { routineMovementConfigSchema } from "$lib/validation/schemas/routine";
-import { practiceDataEntrySchema } from "$lib/validation/schemas/practice";
+} from "#lib/utils/formatting.ts";
+import { routineMovementConfigSchema } from "#lib/validation/schemas/routine.ts";
+import { practiceDataEntrySchema } from "#lib/validation/schemas/practice.ts";
 
 export interface McpAuthContext {
   user: { id: string; email?: string; name?: string | null } | null;

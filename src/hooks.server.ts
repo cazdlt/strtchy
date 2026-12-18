@@ -1,7 +1,14 @@
+import { redirect } from "@sveltejs/kit";
 import * as Sentry from "@sentry/sveltekit";
-import { sequence } from "@sveltejs/kit/hooks";
-import { env as publicEnv } from "$env/dynamic/public";
-import { auth } from "$lib/auth";
+import { sequence, type Handle, type HandleServerError } from "@sveltejs/kit/hooks";
+
+import {
+  PUBLIC_SENTRY_DSN,
+  PUBLIC_SENTRY_ENVIRONMENT,
+  PUBLIC_SENTRY_TRACES_SAMPLE_RATE
+} from "$app/env/public";
+
+import { auth } from "#lib/auth.ts";
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
@@ -10,30 +17,21 @@ import {
   localizePath,
   stripLocalePrefix,
   type Locale,
-} from "$lib/i18n/config";
-import { checkRateLimit } from "$lib/server/rate-limit";
-import { claimGuestPractices, getGuestId } from "$lib/server/guest";
-import { isAdmin } from "$lib/server/admin";
-import { logger } from "$lib/server/logger";
+} from "#lib/i18n/config.ts";
+import { checkRateLimit } from "#lib/server/rate-limit.ts";
+import { claimGuestPractices, getGuestId } from "#lib/server/guest.ts";
+import { isAdmin } from "#lib/server/admin.ts";
+import { logger } from "#lib/server/logger.ts";
 import { svelteKitHandler } from "better-auth/svelte-kit";
-import { building } from "$app/environment";
-import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
+import { building } from "$app/env";
 
-const sentryDsn = publicEnv.PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN;
+const sentryDsn = PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN;
 
 if (!building && sentryDsn) {
   Sentry.init({
     dsn: sentryDsn,
-    environment:
-      publicEnv.PUBLIC_SENTRY_ENVIRONMENT ||
-      process.env.SENTRY_ENVIRONMENT ||
-      process.env.NODE_ENV ||
-      "development",
-    tracesSampleRate: Number(
-      publicEnv.PUBLIC_SENTRY_TRACES_SAMPLE_RATE ||
-        process.env.SENTRY_TRACES_SAMPLE_RATE ||
-        "0.1",
-    ),
+    environment: PUBLIC_SENTRY_ENVIRONMENT || process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || "development",
+    tracesSampleRate: Number(PUBLIC_SENTRY_TRACES_SAMPLE_RATE || process.env.SENTRY_TRACES_SAMPLE_RATE || "0.1")
   });
 }
 
@@ -74,10 +72,7 @@ function getClientIp(event: Parameters<Handle>[0]["event"]): string {
   try {
     return event.getClientAddress();
   } catch {
-    return (
-      event.request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown"
-    );
+    return event.request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   }
 }
 
@@ -86,12 +81,9 @@ function isProtectedRoute(pathname: string): boolean {
 }
 
 const requestObservabilityHandle: Handle = async ({ event, resolve }) => {
-  const requestId =
-    event.request.headers.get("cf-ray") ||
-    event.request.headers.get("x-request-id") ||
-    crypto.randomUUID().slice(0, 8);
-  event.locals.requestId = requestId;
+  const requestId = event.request.headers.get("cf-ray") || event.request.headers.get("x-request-id") || crypto.randomUUID().slice(0, 8);
 
+  event.locals.requestId = requestId;
   Sentry.setTag("requestId", requestId);
 
   const start = performance.now();
@@ -252,8 +244,8 @@ const appHandle: Handle = async ({ event, resolve }) => {
 
   const resolveWithLang: Parameters<Handle>[0]["resolve"] = (ev, opts) =>
     resolve(ev, {
-      ...opts,
-      transformPageChunk: ({ html, done }) => {
+    ...opts,
+    transformPageChunk: ({ html, done }) => {
         const transformed = opts?.transformPageChunk
           ? opts.transformPageChunk({ html, done })
           : html;
@@ -261,7 +253,7 @@ const appHandle: Handle = async ({ event, resolve }) => {
           ? transformed.replace("%lang%", locale)
           : transformed;
       },
-    });
+  });
 
   return svelteKitHandler({ event, resolve: resolveWithLang, auth, building });
 };
@@ -272,13 +264,19 @@ export const handle = sequence(
   appHandle,
 );
 
-const baseHandleError: HandleServerError = ({
-  error,
-  event,
-  status,
-  message,
-}) => {
+const baseHandleError: HandleServerError = ({ kind, error, event }) => {
   const requestId = event.locals.requestId;
+  const status =
+    kind === "unknown"
+      ? 500
+      : typeof (error as { status?: unknown })?.status === "number"
+        ? (error as { status: number }).status
+        : 500;
+  const message =
+    typeof (error as { message?: unknown })?.message === "string"
+      ? (error as { message: string }).message
+      : "Unknown error";
+
   if (status >= 500) {
     logger.error("unhandled_server_error", error, {
       requestId,

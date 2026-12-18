@@ -1,7 +1,7 @@
-import { auth } from "$lib/auth";
+import { auth } from "#lib/auth.ts";
 import { fail, redirect } from "@sveltejs/kit";
 import type { RequestEvent } from "./$types";
-import { claimGuestPractices } from "$lib/server/guest";
+import { claimGuestPractices } from "#lib/server/guest.ts";
 
 function getSafeRedirectTo(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {

@@ -1,6 +1,6 @@
-import { db } from "$lib/db";
-import { user } from "$lib/db/schema";
-import { isUserBanned } from "$lib/server/admin";
+import { db } from "#lib/db/index.ts";
+import { user } from "#lib/db/schema.ts";
+import { isUserBanned } from "#lib/server/admin.ts";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
 

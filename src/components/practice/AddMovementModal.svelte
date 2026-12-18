@@ -5,8 +5,8 @@
 		getLocale,
 		tMovementDescription,
 		tMovementName
-	} from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	} from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 
 	interface Movement {
 		id: string;
@@ -16,6 +16,15 @@
 		isCustom?: boolean | null;
 	}
 
+	interface Props {
+		isOpen: boolean;
+		isLoading: boolean;
+		isPaused: boolean;
+		groupedMovements: Record<string, Movement[]>;
+		onAdd: (movementId: string) => void;
+		onClose: () => void;
+	}
+
 	let {
 		isOpen,
 		isLoading,
@@ -23,14 +32,7 @@
 		groupedMovements,
 		onAdd,
 		onClose
-	} = $props<{
-		isOpen: boolean;
-		isLoading: boolean;
-		isPaused: boolean;
-		groupedMovements: Record<string, Movement[]>;
-		onAdd: (movementId: string) => void;
-		onClose: () => void;
-	}>();
+	}: Props = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

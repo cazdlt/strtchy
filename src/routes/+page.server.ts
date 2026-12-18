@@ -1,7 +1,7 @@
-import { db } from "$lib/db";
-import { routines, practiceLogs, movements, routineMovements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { routines, practiceLogs, movements, routineMovements } from "#lib/db/schema.ts";
 import { desc, eq, sql, or } from "drizzle-orm";
-import { formatDuration, getRelativeTime } from "$lib/utils/formatting";
+import { formatDuration, getRelativeTime } from "#lib/utils/formatting.ts";
 import { redirect } from "@sveltejs/kit";
 
 export async function load({ locals }: { locals: App.Locals }) {

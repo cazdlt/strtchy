@@ -1,11 +1,11 @@
 import { json } from "@sveltejs/kit";
 import { nanoid } from "nanoid";
 import { z } from "zod";
-import { db } from "$lib/db";
-import { feedback } from "$lib/db/schema";
-import { getGuestId } from "$lib/server/guest";
-import { checkRateLimit } from "$lib/server/rate-limit";
-import { logger } from "$lib/server/logger";
+import { db } from "#lib/db/index.ts";
+import { feedback } from "#lib/db/schema.ts";
+import { getGuestId } from "#lib/server/guest.ts";
+import { checkRateLimit } from "#lib/server/rate-limit.ts";
+import { logger } from "#lib/server/logger.ts";
 import type { RequestEvent } from "./$types";
 
 const FEEDBACK_RATE_LIMIT = 5;

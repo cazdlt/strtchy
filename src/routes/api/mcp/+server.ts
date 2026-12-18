@@ -1,12 +1,12 @@
 import { json } from "@sveltejs/kit";
-import { validateBearerToken } from "$lib/api/auth";
-import { validateApiKey } from "$lib/api/apiKey";
+import { validateBearerToken } from "#lib/api/auth.ts";
+import { validateApiKey } from "#lib/api/apiKey.ts";
 import {
   handleJsonRpcMessage,
   SERVER_INFO,
   type JsonRpcRequest,
   type McpAuthContext,
-} from "$lib/mcp/server";
+} from "#lib/mcp/server.ts";
 import type { RequestEvent } from "./$types";
 
 const CORS_HEADERS = {

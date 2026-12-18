@@ -1,13 +1,13 @@
 import { json } from "@sveltejs/kit";
-import { validateBearerToken, requireAuth } from "$lib/api/auth";
-import { formatZodError, formatApiError } from "$lib/api/errors";
-import { practiceCreateSchema } from "$lib/validation/schemas/practice";
+import { validateBearerToken, requireAuth } from "#lib/api/auth.ts";
+import { formatZodError, formatApiError } from "#lib/api/errors.ts";
+import { practiceCreateSchema } from "#lib/validation/schemas/practice.ts";
 import {
   listPractices,
   createPractice,
   getPracticeById,
   ForbiddenError,
-} from "$lib/db/helpers/practices";
+} from "#lib/db/helpers/practices.ts";
 import type { RequestEvent } from "./$types";
 
 async function getAuthUser(event: RequestEvent) {

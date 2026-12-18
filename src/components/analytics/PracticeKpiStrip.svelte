@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Fire, Clock, CheckCircle, TrendUp, ArrowRight } from 'phosphor-svelte';
-	import { formatMessage, getLocale, lhref } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
-	import type { PracticeAnalytics } from '$lib/utils/practice-analytics';
+	import { formatMessage, getLocale, lhref } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+	import type { PracticeAnalytics } from '#lib/utils/practice-analytics.ts';
 
 	let { analytics }: { analytics: PracticeAnalytics } = $props();
 

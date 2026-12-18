@@ -4,10 +4,10 @@
 	import SetRow from './SetRow.svelte';
 	import RestRow from './RestRow.svelte';
 	import MovementArt from '../ui/MovementArt.svelte';
-	import { movementArt } from '$lib/art';
-	import { formatMessage, getLocale, tMovementName } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
-	import type { PracticeSession, MovementSnapshot } from '$lib/composables/PracticeSession.svelte';
+	import { movementArt } from '#lib/art/index.ts';
+	import { formatMessage, getLocale, tMovementName } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
+	import type { PracticeSession, MovementSnapshot } from '#lib/composables/PracticeSession.svelte.ts';
 
 	interface Props {
 		movement: MovementSnapshot;

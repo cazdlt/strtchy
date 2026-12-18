@@ -1,9 +1,9 @@
 import type { Cookies } from "@sveltejs/kit";
 import { nanoid } from "nanoid";
 import { and, eq, isNull } from "drizzle-orm";
-import { db } from "$lib/db";
-import { practiceLogs } from "$lib/db/schema";
-import { logEvent } from "$lib/server/logger";
+import { db } from "#lib/db/index.ts";
+import { practiceLogs } from "#lib/db/schema.ts";
+import { logEvent } from "#lib/server/logger.ts";
 
 export const GUEST_COOKIE_NAME = "strtchy_guest_id";
 

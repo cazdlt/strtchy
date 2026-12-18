@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { PersonSimple } from 'phosphor-svelte';
-	import { theme } from '$lib/theme.svelte';
-	import { movementArt } from '$lib/art';
+	import { theme } from '#lib/theme.svelte.ts';
+	import { movementArt } from '#lib/art/index.ts';
 
 	// Movement picture: the looping 3D preview (animated) or its still, falling
 	// back to the stored illustration (SVG markup or an uploaded image).

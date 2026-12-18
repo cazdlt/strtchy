@@ -1,17 +1,17 @@
-import { db } from "$lib/db";
+import { db } from "#lib/db/index.ts";
 import {
   routines,
   routineMovements,
   movements,
-} from "$lib/db/schema";
+} from "#lib/db/schema.ts";
 import { eq, and, or, asc, desc } from "drizzle-orm";
-import { checkDuplicateRoutineName } from "$lib/validation/helpers/duplicates";
-import { generateRoutineId, generateRoutineMovementId } from "$lib/utils/id";
+import { checkDuplicateRoutineName } from "#lib/validation/helpers/duplicates.ts";
+import { generateRoutineId, generateRoutineMovementId } from "#lib/utils/id.ts";
 import type {
   RoutineInput,
   RoutineUpdateInput,
   RoutineMovementConfig,
-} from "$lib/validation/schemas/routine";
+} from "#lib/validation/schemas/routine.ts";
 
 export class ForbiddenError extends Error {
   constructor(message = "Forbidden") {

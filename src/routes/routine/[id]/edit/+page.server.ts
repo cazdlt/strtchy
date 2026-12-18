@@ -1,15 +1,15 @@
 import { redirect, fail } from "@sveltejs/kit";
-import { db } from "$lib/db";
-import { routines, routineMovements, movements } from "$lib/db/schema";
+import { db } from "#lib/db/index.ts";
+import { routines, routineMovements, movements } from "#lib/db/schema.ts";
 import { eq, or } from "drizzle-orm";
-import { updateRoutine, ForbiddenError } from "$lib/db/helpers/routines";
+import { updateRoutine, ForbiddenError } from "#lib/db/helpers/routines.ts";
 import {
   routineUpdateSchema,
   routineMovementConfigSchema,
-} from "$lib/validation/schemas/routine";
+} from "#lib/validation/schemas/routine.ts";
 import { z } from "zod";
 import type { PageServerLoad, Actions } from "./$types";
-import type { RoutineMovementConfig } from "$lib/validation/schemas/routine";
+import type { RoutineMovementConfig } from "#lib/validation/schemas/routine.ts";
 
 // Transform flat frontend structure to nested backend structure
 function transformMovementsData(rawData: unknown[]): RoutineMovementConfig[] {

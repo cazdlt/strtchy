@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
-	import { trackEvent } from '$lib/analytics';
-	import { formatMessage, getLocale } from '$lib/i18n';
-	import { getAccountMessages, translateAccountServerMessage } from '$lib/i18n/messages/account';
+	import { trackEvent } from '#lib/analytics.ts';
+	import { formatMessage, getLocale } from '#lib/i18n/index.ts';
+	import { getAccountMessages, translateAccountServerMessage } from '#lib/i18n/messages/account.ts';
 	import PageHeader from '../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../components/ui/AppFooter.svelte';
 	import {

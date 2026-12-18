@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { formatDuration, formatTime } from '$lib/utils/formatting';
+	import { formatDuration, formatTime } from '#lib/utils/formatting.ts';
 	import {
 		formatMessage,
 		getLocale,
 		lhref,
 		tMovementName,
 		tRoutineName
-	} from '$lib/i18n';
+	} from '#lib/i18n/index.ts';
 	import {
 		formatRelativeTime,
 		getPracticeMessages
-	} from '$lib/i18n/messages/practice';
+	} from '#lib/i18n/messages/practice.ts';
 	import type { PageData } from './$types';
 	import PageHeader from '../../../../components/ui/PageHeader.svelte';
 	import AppFooter from '../../../../components/ui/AppFooter.svelte';

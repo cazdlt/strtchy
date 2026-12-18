@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { Pause, Play } from 'phosphor-svelte';
-	import { getLocale } from '$lib/i18n';
-	import { getPracticeMessages } from '$lib/i18n/messages/practice';
+	import { getLocale } from '#lib/i18n/index.ts';
+	import { getPracticeMessages } from '#lib/i18n/messages/practice.ts';
 
-	let { show, onResume } = $props<{
+	interface Props {
 		show: boolean;
 		onResume: () => void;
-	}>();
+	}
+
+	let { show, onResume }: Props = $props();
 
 	const locale = $derived(getLocale());
 	const pm = $derived(getPracticeMessages(locale));

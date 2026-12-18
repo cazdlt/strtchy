@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
-import { db } from '$lib/db';
-import { movements, routines } from '$lib/db/schema';
-import { SITE_URL, getAlternateUrls } from '$lib/i18n/config';
+import { db } from '#lib/db/index.ts';
+import { movements, routines } from '#lib/db/schema.ts';
+import { SITE_URL, getAlternateUrls } from '#lib/i18n/config.ts';
 import type { RequestHandler } from './$types';
 
 const STATIC_ROUTES = [
