@@ -13,6 +13,7 @@ import {
 } from "$lib/i18n/config";
 import { checkRateLimit } from "$lib/server/rate-limit";
 import { claimGuestPractices, getGuestId } from "$lib/server/guest";
+import { isAdmin } from "$lib/server/admin";
 import { logger } from "$lib/server/logger";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { building } from "$app/environment";
@@ -47,6 +48,7 @@ const PROTECTED_ROUTE_PATTERNS = [
   /^\/movement\/[^/]+\/edit(\/.*)?$/,
   /^\/practices(\/.*)?$/,
   /^\/profile(\/.*)?$/,
+  /^\/admin(\/.*)?$/,
 ];
 
 const NOISY_ASSET_PREFIXES = [
@@ -235,6 +237,17 @@ const appHandle: Handle = async ({ event, resolve }) => {
   if (!event.locals.user && isProtectedRoute(canonicalPath)) {
     const redirectTo = encodeURIComponent(pathname + event.url.search);
     redirect(302, localizePath(`/login?redirectTo=${redirectTo}`, locale));
+  }
+
+  if (
+    (canonicalPath === "/admin" || canonicalPath.startsWith("/admin/")) &&
+    event.locals.user &&
+    !isAdmin(event.locals.user)
+  ) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   const resolveWithLang: Parameters<Handle>[0]["resolve"] = (ev, opts) =>

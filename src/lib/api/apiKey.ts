@@ -1,5 +1,6 @@
 import { db } from "$lib/db";
 import { user } from "$lib/db/schema";
+import { isUserBanned } from "$lib/server/admin";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
 
@@ -50,7 +51,7 @@ export async function validateApiKey(
     where: eq(user.apiKeyHash, hash),
   });
 
-  if (!userData) {
+  if (!userData || isUserBanned(userData)) {
     return null;
   }
 

@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { admin } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { building } from "$app/environment";
 import { getRequestEvent } from "$app/server";
@@ -98,7 +99,13 @@ export const auth = betterAuth({
       enabled: false,
     },
   },
-  plugins: [sveltekitCookies(getRequestEvent)],
+  plugins: [
+    admin({
+      defaultRole: "user",
+      adminRoles: ["admin"],
+    }),
+    sveltekitCookies(getRequestEvent),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

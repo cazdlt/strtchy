@@ -25,6 +25,11 @@ export const user = sqliteTable("user", {
   apiKeyPrefix: text("api_key_prefix"),
   apiKeyCreatedAt: integer("api_key_created_at", { mode: "timestamp" }),
   apiKeyLastUsedAt: integer("api_key_last_used_at", { mode: "timestamp" }),
+  // BetterAuth admin plugin fields
+  role: text("role").notNull().default("user"),
+  banned: integer("banned", { mode: "boolean" }).notNull().default(false),
+  banReason: text("ban_reason"),
+  banExpires: integer("ban_expires", { mode: "timestamp" }),
 });
 
 export const session = sqliteTable("session", {
@@ -38,6 +43,7 @@ export const session = sqliteTable("session", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
+  impersonatedBy: text("impersonated_by"),
 });
 
 export const account = sqliteTable("account", {
